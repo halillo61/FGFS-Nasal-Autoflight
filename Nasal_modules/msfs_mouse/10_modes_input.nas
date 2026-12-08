@@ -1,0 +1,436 @@
+# --- Force Trim (Alt + T veya Mode 1 Shift + Orta Tik) ---
+
+var onForceTrim = func {
+    if (isFlightControlsFrozen()) return;
+    var curE = getprop("/controls/flight/elevator") or 0.0;
+    var curT = getprop("/controls/flight/elevator-trim") or 0.0;
+    var newT = math.clamp(curT + (curE * 0.85), -1.0, 1.0);
+    setprop("/controls/flight/elevator-trim", newT);
+
+    elevDirty = 0;
+    targetElev = 0.0;
+    curElev = 0.0;
+    interpolate("/controls/flight/elevator", 0.0, 0.14);
+    lastYokeNormY = 0.0;
+
+    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1 and !yokeLocked) {
+        armYokePickupIfNeeded(lastYokeNormX, 0.0, 0);
+    }
+    gui.popupTip(sprintf("Force Trim: %+.0f%%", newT * 100.0), 1.6);
+};
+
+var resetTrim = func {
+    if (isFlightControlsFrozen()) return;
+    interpolate("/controls/flight/elevator-trim", 0.0, 0.18);
+    interpolate("/controls/flight/aileron-trim", 0.0, 0.18);
+    gui.popupTip("Trim Sifirlandi (0%)", 1.5);
+};
+
+# --- Hidrolik Giris Yumusatma Filtresi (~60 Hz, FPS'den Bagimsiz) ---
+
+var smoothStep = func {
+    var nowRt = systime();
+    var realDt = (lastSmoothRt > 0.0) ? math.clamp(nowRt - lastSmoothRt, 0.004, 0.12) : SMOOTH_DT;
+    lastSmoothRt = nowRt;
+
+    updateHeadMotion();
+
+    if (!cfgSmoothOn.getBoolValue()) return;
+    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) != 1) return;
+    if (yokeLocked or yokePickup or isFlightControlsFrozen()) return;
+
+    var tau = math.clamp(cfgSmoothTau.getValue() or 0.035, 0.005, 0.15);
+    var alpha = 1.0 - math.exp(-realDt / tau);
+
+    if (ailDirty) {
+        curAil += (targetAil - curAil) * alpha;
+        if (math.abs(targetAil - curAil) < 0.0008) {
+            curAil = targetAil;
+            ailDirty = 0;
+        }
+        setprop("/controls/flight/aileron", curAil);
+    }
+
+    if (elevDirty) {
+        curElev += (targetElev - curElev) * alpha;
+        if (math.abs(targetElev - curElev) < 0.0008) {
+            curElev = targetElev;
+            elevDirty = 0;
+        }
+        setprop("/controls/flight/elevator", curElev);
+    }
+
+    if (rudDirty) {
+        curRud += (targetRud - curRud) * alpha;
+        if (math.abs(targetRud - curRud) < 0.0008) {
+            curRud = targetRud;
+            rudDirty = 0;
+        }
+        setprop("/controls/flight/rudder", curRud);
+    }
+};
+
+# --- MODE 1: MSFS Tarzi Mouse Yoke + Gaz + Ince Tekerlek ---
+
+var onYokeX = func {
+    var m = getMouseState();
+    if (getprop("/devices/status/mice/mouse[0]/button[1]")) {
+        checkMidDrag(m[2], m[3]);
+        return;
+    }
+    if (yokeLocked or isFlightControlsFrozen()) return;
+    if (!checkYokePickup(m[0], m[1])) return;
+
+    lastYokeNormX = m[0];
+    var val = applyCurve(m[0], getEffectiveDeadzone(), getEffectiveCubic());
+    if (getprop("/devices/status/mice/mouse[0]/button[0]")) {
+        val = scaleRudderForGround(val);
+        if (cfgSmoothOn.getBoolValue()) {
+            targetRud = val;
+            rudDirty = 1;
+        } else {
+            curRud = val;
+            targetRud = val;
+            setprop("/controls/flight/rudder", val);
+        }
+    } else {
+        if (cfgSmoothOn.getBoolValue()) {
+            targetAil = val;
+            ailDirty = 1;
+        } else {
+            curAil = val;
+            targetAil = val;
+            setprop("/controls/flight/aileron", val);
+        }
+    }
+};
+
+var onYokeY = func {
+    if (isFlightControlsFrozen()) return;
+
+    var m = getMouseState();
+
+    # 1) Orta tus basili surukleniyorsa: anlik throttle
+    if (getprop("/devices/status/mice/mouse[0]/button[1]")) {
+        checkMidDrag(m[2], m[3]);
+        if (midDragged) {
+            adjustThrottle(m[3], m[5]);
+        } else {
+            lastThrottleY = m[3];
+        }
+        return;
+    }
+
+    # 2) Orta tikla kilitlendiyse: fare yukari/asagi = throttle
+    if (yokeLocked) {
+        adjustThrottle(m[3], m[5]);
+        return;
+    }
+
+    if (!checkYokePickup(m[0], m[1])) return;
+
+    # 3) Normal ucus: Y ekseni = elevator
+    lastYokeNormY = m[1];
+    var btn0 = getprop("/devices/status/mice/mouse[0]/button[0]") or 0;
+    if (!btn0 or getprop("/sim/mouse/mouse-rudder-elevator")) {
+        var val = applyCurve(m[1], getEffectiveDeadzone(), getEffectiveCubic());
+        if (cfgSmoothOn.getBoolValue()) {
+            targetElev = val;
+            elevDirty = 1;
+        } else {
+            curElev = val;
+            targetElev = val;
+            setprop("/controls/flight/elevator", val);
+        }
+    }
+};
+
+# Mode 1 Tekerlek: Gaz modunda ince gaz (%0.5 / %2 / %5), normalde Elevator Trim
+var onYokeWheel = func(dir, mode) {
+    if (isFlightControlsFrozen()) return;
+
+    var inThrottle = yokeLocked or (getprop("/devices/status/mice/mouse[0]/button[1]") or 0);
+    if (inThrottle) {
+        var step = 0.02;            # Normal: %2
+        if (mode == "fine") step = 0.005;   # Alt: %0.5
+        if (mode == "fast") step = 0.05;    # Shift: %5
+        stepThrottle(dir * step);
+    } else {
+        var trimStep = 0.001;
+        if (mode == "fine") trimStep = 0.0001;
+        if (mode == "fast") trimStep = 0.01;
+        controls.adjElevatorTrimWithFactor(dir * trimStep);
+    }
+};
+
+var onYokeLeftUp = func {
+    if (getEffectiveRudderAutoCenter() and !isFlightControlsFrozen()) {
+        rudDirty = 0;
+        targetRud = 0.0;
+        curRud = 0.0;
+        interpolate("/controls/flight/rudder", 0, 0.2);
+    }
+};
+
+var onYokeMiddleDown = func {
+    if (isFlightControlsFrozen()) return;
+    var m = getMouseState();
+    midPressed = 1;
+    midDragged = 0;
+    midDownX = m[2];
+    midDownY = m[3];
+    midDownNormX = lastYokeNormX;
+    midDownNormY = lastYokeNormY;
+    lastThrottleY = m[3];
+};
+
+var onYokeMiddleUp = func {
+    if (!midPressed or isFlightControlsFrozen()) {
+        midPressed = 0;
+        midDragged = 0;
+        return;
+    }
+    var wasDragged = midDragged;
+    midPressed = 0;
+    midDragged = 0;
+
+    if (wasDragged) {
+        if (!yokeLocked) {
+            lastThrottleY = nil;
+            armYokePickupIfNeeded(midDownNormX, midDownNormY, 1);
+        }
+        return;
+    }
+
+    yokeLocked = !yokeLocked;
+    if (yokeLocked) {
+        yokePickup = 0;
+        ailDirty = 0; elevDirty = 0; rudDirty = 0;
+        targetAil = 0.0; targetElev = 0.0; targetRud = 0.0;
+        curAil = 0.0; curElev = 0.0; curRud = 0.0;
+        interpolate("/controls/flight/aileron", 0, 0.15);
+        interpolate("/controls/flight/elevator", 0, 0.15);
+        interpolate("/controls/flight/rudder", 0, 0.15);
+        lastYokeNormX = 0.0;
+        lastYokeNormY = 0.0;
+        lastThrottleY = getprop("/devices/status/mice/mouse[0]/y") or 0;
+        gui.popupTip("Yoke Kilitli | Gaz: Fare veya Tekerlek", 2.0);
+    } else {
+        lastThrottleY = nil;
+        armYokePickupIfNeeded(0.0, 0.0, 1);
+    }
+};
+
+# --- MODE 2 & MODE 3: Ekran Sinir Tabanli Kamera + TrackIR Kafa Egilmesi ---
+
+var getBaseViewConfig = func {
+    var h = 0.0;
+    var p = 0.0;
+    var r = 0.0;
+    var x = 0.0;
+    if (contains(globals, "view") and view.current != nil) {
+        var cfg = view.current.getNode("config");
+        if (cfg != nil) {
+            var hn = cfg.getNode("heading-offset-deg");
+            var pn = cfg.getNode("pitch-offset-deg");
+            var rn = cfg.getNode("roll-offset-deg");
+            var xn = cfg.getNode("x-offset-m");
+            if (hn != nil and hn.getValue() != nil) h = hn.getValue();
+            if (pn != nil and pn.getValue() != nil) p = pn.getValue();
+            if (rn != nil and rn.getValue() != nil) r = rn.getValue();
+            if (xn != nil and xn.getValue() != nil) x = xn.getValue();
+        }
+    }
+    return [h, p, r, x];
+};
+
+# Ucak kendi dahili pilot_view_limiter kafa kaydirmasina sahipse (or. F-16) cakisma yapma
+var hasBuiltInHeadLean = func {
+    if (contains(globals, "view") and view.current != nil) {
+        var lim = view.current.getNode("config/limits");
+        if (lim != nil) {
+            var lx = lim.getNode("left/x-offset-max-m");
+            var rx = lim.getNode("right/x-offset-max-m");
+            if ((lx != nil and math.abs(lx.getValue() or 0) > 0.001) or
+                (rx != nil and math.abs(rx.getValue() or 0) > 0.001)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+};
+
+var leanBaseX = nil;
+
+var resetCockpitViewSmooth = func {
+    if (!isCockpitView()) return;
+    var base = getBaseViewConfig();
+    var curH = getprop("/sim/current-view/heading-offset-deg") or 0.0;
+    var diff = normdeg180(curH - base[0]);
+    setprop("/sim/current-view/heading-offset-deg", base[0] + diff);
+    interpolate("/sim/current-view/heading-offset-deg", base[0], COCKPIT_RESET_TIME);
+    interpolate("/sim/current-view/pitch-offset-deg", base[1], COCKPIT_RESET_TIME);
+    interpolate("/sim/current-view/roll-offset-deg", base[2], COCKPIT_RESET_TIME);
+
+    # Yalnizca ayni gorunumde bizim ekledigimiz kafa kaymasini geri al (drift-free)
+    var curVn = getCurrentViewNumber();
+    if (leanBaseX != nil and leanViewNum == curVn) {
+        var targetX = leanBaseX;
+        appliedHeadLean = 0.0;
+        interpolate("/sim/current-view/x-offset-m", targetX, COCKPIT_RESET_TIME);
+    } else {
+        appliedHeadLean = 0.0;
+        leanBaseX = nil;
+        leanViewNum = -1;
+    }
+};
+
+var onViewX = func {
+    if (getprop("/devices/status/mice/mouse[0]/button[0]")) return;
+    if (getprop("/devices/status/mice/mouse[0]/button[1]")) return;
+    if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
+
+    var m = getMouseState();
+    var span = 0.5 - VIEW_EDGE_MARGIN;
+    var nx = math.clamp(((m[2] / m[4]) - 0.5) / span, -1.0, 1.0);
+    var curved = applyCurve(nx, VIEW_DEADZONE, 0.0);
+    var base = getBaseViewConfig();
+    var relH = -(curved * VIEW_MAX_HEADING);
+    var heading = math.mod(base[0] + relH + 360.0, 360.0);
+    setprop("/sim/current-view/heading-offset-deg", heading);
+
+    # TrackIR tarzi dinamik kafa egilmesi (sadece ucagin kendi pilot_view_limiter'i yoksa!)
+    if (cfgHeadLeanOn.getBoolValue() and isCockpitView() and !hasBuiltInHeadLean()) {
+        var curVn = getCurrentViewNumber();
+        if (leanViewNum < 0 or curVn != leanViewNum) {
+            appliedHeadLean = 0.0;
+            leanBaseX = getprop("/sim/current-view/x-offset-m") or base[3];
+            leanViewNum = curVn;
+        } elsif (leanBaseX == nil) {
+            leanBaseX = (getprop("/sim/current-view/x-offset-m") or base[3]) - appliedHeadLean;
+        }
+
+        var absH = math.abs(relH);
+        var newLean = 0.0;
+        if (absH > 65.0) {
+            var frac = math.clamp((absH - 65.0) / 85.0, 0.0, 1.0);
+            var maxM = math.clamp(cfgHeadLeanMaxM.getValue() or 0.14, 0.0, 0.25);
+            # Sola bakis (relH > 0) -> kafa sola (-x); saga bakis (relH < 0) -> kafa saga (+x)
+            newLean = (relH > 0) ? -(frac * maxM) : (frac * maxM);
+        }
+        if (math.abs(newLean - appliedHeadLean) > 0.0005) {
+            setprop("/sim/current-view/x-offset-m", leanBaseX + newLean);
+            appliedHeadLean = newLean;
+        }
+    }
+};
+
+var onViewY = func {
+    if (getprop("/devices/status/mice/mouse[0]/button[0]")) return;
+    if (getprop("/devices/status/mice/mouse[0]/button[1]")) return;
+    if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
+
+    var m = getMouseState();
+    var span = 0.5 - VIEW_EDGE_MARGIN;
+    var ny = math.clamp((0.5 - (m[3] / m[5])) / span, -1.0, 1.0);
+    var curved = applyCurve(ny, VIEW_DEADZONE, 0.0);
+    var base = getBaseViewConfig();
+    var pitch = math.clamp(base[1] + (curved * VIEW_MAX_PITCH), -VIEW_PITCH_LIMIT, VIEW_PITCH_LIMIT);
+    setprop("/sim/current-view/pitch-offset-deg", pitch);
+};
+
+# --- Dinleyiciler ve Baslatma ---
+
+setlistener("/devices/status/mice/mouse[0]/button[0]", func(n) {
+    if (!n.getValue() and (getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1) {
+        onYokeLeftUp();
+    }
+}, 0, 0);
+
+setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
+    var pressed = n.getValue() or 0;
+    if (pressed) {
+        var m = getprop("/devices/status/mice/mouse[0]/mode") or 0;
+        if (!getprop("/sim/mouse/right-button-mode-cycle-enabled") and m != 2) {
+            wasRightLooking = 1;
+        }
+    } elsif (wasRightLooking) {
+        wasRightLooking = 0;
+        if (cfgGlanceReset.getBoolValue() and isCockpitView()) {
+            settimer(func { resetCockpitViewSmooth(); }, 0);
+        }
+        if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1 and !yokeLocked) {
+            armYokePickupIfNeeded(lastYokeNormX, lastYokeNormY, 0);
+        }
+    }
+}, 0, 0);
+
+setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
+    var prevMode = lastMouseMode;
+    var mode = n.getValue() or 0;
+    lastMouseMode = mode;
+
+    midPressed = 0;
+    midDragged = 0;
+
+    if (cfgGlanceReset.getBoolValue() and prevMode == 3 and mode != 3 and wasRightLooking and isCockpitView()) {
+        wasRightLooking = 0;
+        settimer(func { resetCockpitViewSmooth(); }, 0);
+    }
+
+    if (mode == 1) {
+        if (yokeLocked) {
+            lastThrottleY = getprop("/devices/status/mice/mouse[0]/y") or 0;
+            gui.popupTip("Yoke Kilitli | Gaz Aktif (Orta tik ile ac)", 2.0);
+        } else {
+            lastThrottleY = nil;
+            syncSmoothedFromProps();
+            if (prevMode == 3) {
+                armYokePickupIfNeeded(lastYokeNormX, lastYokeNormY, 0);
+            }
+        }
+    } else {
+        lastThrottleY = nil;
+        ailDirty = 0; elevDirty = 0; rudDirty = 0;
+    }
+}, 0, 0);
+
+setlistener(ROOT ~ "/profile-mode", func {
+    refreshProfile(0);
+}, 0, 0);
+
+setlistener("/sim/current-view/view-number", func {
+    # Gorunum degistiginde yeni kameranin ofsetine dokunmadan dahili ofset takibini sifirla
+    clearHeadMotion(0);
+    appliedHeadLean = 0.0;
+    leanViewNum = -1;
+}, 0, 0);
+
+setlistener("/sim/current-view/internal", func(n) {
+    if (!n.getValue()) {
+        clearHeadMotion(0);
+        appliedHeadLean = 0.0;
+        leanViewNum = -1;
+    }
+}, 0, 0);
+
+setlistener(ROOT ~ "/head-motion-enabled", func(n) {
+    if (!n.getValue()) clearHeadMotion(1);
+}, 0, 0);
+
+setlistener("/sim/signals/fdm-initialized", func(n) {
+    if (!n.getValue()) return;
+    refreshProfile(0);
+    syncSmoothedFromProps();
+    lastSmoothRt = systime();
+    if (smoothTimer == nil) {
+        smoothTimer = maketimer(SMOOTH_DT, smoothStep);
+        smoothTimer.start();
+    }
+    print("msfs_mouse: hazir | profil=", activeProfile,
+          " (algilanan=", detectedProfile, ")",
+          " constrained=[",
+          getprop("/input/mice/mouse[0]/mode[1]/constrained"), ",",
+          getprop("/input/mice/mouse[0]/mode[2]/constrained"), ",",
+          getprop("/input/mice/mouse[0]/mode[3]/constrained"), "]");
+}, 1, 0);
