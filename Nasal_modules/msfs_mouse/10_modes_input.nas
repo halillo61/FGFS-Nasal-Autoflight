@@ -206,11 +206,14 @@ var onYokeMiddleUp = func {
     if (yokeLocked) {
         yokePickup = 0;
         ailDirty = 0; elevDirty = 0; rudDirty = 0;
-        targetAil = 0.0; targetElev = 0.0; targetRud = 0.0;
-        curAil = 0.0; curElev = 0.0; curRud = 0.0;
+        targetAil = 0.0; targetElev = 0.0;
+        curAil = 0.0; curElev = 0.0;
         interpolate("/controls/flight/aileron", 0, 0.15);
         interpolate("/controls/flight/elevator", 0, 0.15);
-        interpolate("/controls/flight/rudder", 0, 0.15);
+        if (!isHoverModeActive()) {
+            targetRud = 0.0; curRud = 0.0;
+            interpolate("/controls/flight/rudder", 0, 0.15);
+        }
         lastYokeNormX = 0.0;
         lastYokeNormY = 0.0;
         lastThrottleY = getprop("/devices/status/mice/mouse[0]/y") or 0;

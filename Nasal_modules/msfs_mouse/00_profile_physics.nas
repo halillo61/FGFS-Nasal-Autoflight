@@ -270,7 +270,14 @@ var getEffectiveCubic = func {
     return base;
 };
 
+var isHoverModeActive = func {
+    if ((getprop("/fdm/jsbsim/fcs/auto-hover-cmd") or 0) > 0.5) return 1;
+    if ((getprop("/fdm/jsbsim/fcs/stovl-blend") or 0) > 0.5) return 1;
+    return 0;
+};
+
 var getEffectiveRudderAutoCenter = func {
+    if (isHoverModeActive()) return 0;
     var mode = cfgProfileMode.getValue() or "auto";
     if (mode == "auto" and activeProfile == "heli") return 0;
     return cfgRudderCenter.getBoolValue();
