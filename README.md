@@ -47,7 +47,22 @@ Tested end-to-end across GA piston trainers, jet trainers, classic swept-wing fi
 | **Tactical Radar & Kroki** | `Nasal/tactical_radar.nas`, `Nasal/tactical_radar_kroki.nas`, `Nasal_modules/tactical_radar*` | Compact & expanded airborne/ground tactical radar with ICAO navdb search, route preview, and in-place ground view switching. |
 | **Approach & 3D Airport HUD** | `Nasal/approach_hud.nas`, `Nasal/airport_hud.nas`, `Nasal_modules/approach_hud/` | Automatic glideslope & PAPI HUD, 3D target approach tunnel, 3D runway/airport perimeter overlays, and floating ICAO distance labels. |
 | **Flight Assist ("Butter Meter")** | `Nasal/flight_assist.nas` | Touchdown landing quality analysis card (vertical speed in fpm, peak G-force, touchdown IAS, centerline offset), gear/altitude callouts, minimalist top cruise strip, and `Alt+P` master panel toggle. |
-| **MSFS Mouse Yoke & Settings** | `Nasal/msfs_mouse.nas`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Smooth MSFS-style mouse yoke physics (hydraulic smoothing, cubic curve, speed-sensitive ground rudder), Control Input Monitor (`R/P/Y/THR/TRM`), and unified `Alt+J` settings menu. |
+| **MSFS Mouse Yoke & Camera Engine** | `msfs-mice.xml`, `Nasal/msfs_mouse.nas`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Unconstrained full-screen mouse yoke with anti-snap pickup guard, screen-edge stabilized camera, auto-centering cockpit glance, TrackIR-style head lean, Force Trim, and unified `Alt+J` settings panel. |
+
+---
+
+## MSFS-Style Mouse Yoke & Camera Engine (`msfs-mice.xml`)
+
+Mouse-flying in FlightGear is completely overhauled via a non-destructive user config (`msfs-mice.xml` — survives FlightGear updates without touching `/usr/share/flightgear/data/mice.xml`):
+
+- **Unconstrained Full-Screen Yoke Range:** Removes the default mouse-box constraint so your yoke spans the entire screen for dramatically finer pitch and roll resolution.
+- **Anti-Snap Yoke Pickup Guard:** After looking around in camera mode or unlocking throttle/yoke hold, the aircraft holds its exact attitude until your cursor smoothly aligns with ("picks up") the previous stick position — zero sudden snaps or roll jerks.
+- **Screen-Edge Stabilized Camera (No Overspin):** Mode 2 and Right-Click Mode 3 map camera look smoothly to screen bounds (`±150°` heading, `±70°` pitch with deadzone & edge margin), preventing unwanted 360° camera overspin and jitter.
+- **Auto-Center Cockpit View & TrackIR-Style Lean:** Releasing right-click in the cockpit smoothly auto-centers your view (`0.18s`), paired with TrackIR-style lateral head lean and cockpit-isolated G-force/touchdown head motion.
+- **FPS-Independent Hydraulic Smoothing (~60 Hz) & Auto Profiles:** Real-`dt` hydraulic input filter, cubic sensitivity curve, speed-sensitive ground rudder for taxi/takeoff, and automatic GA / Fighter Jet / Helicopter presets.
+- **Smart Middle-Click, Scroll Wheel & Force Trim:**
+  - **Middle-click (tap):** Lock yoke + toggle Throttle mode | **Hold & drag:** Live throttle | **`Ctrl + Middle`:** Reset zoom | **`Shift + Middle` or `Alt + T`:** Force Trim (transfers stick pitch to elevator trim; `Ctrl + Alt + T` resets trim).
+  - **Scroll wheel:** Elevator trim in normal flight, precision throttle in throttle mode (`±2%`, `Alt` = `±0.5%`, `Shift` = `±5%`), and `Ctrl + Wheel` for smooth Zoom In/Out.
 
 ---
 
