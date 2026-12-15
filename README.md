@@ -125,6 +125,16 @@ Each overlay stays clean and unobtrusive at the edges of the screen, and every f
 
 ---
 
+### 4. MSFS Mouse Yoke: Glance View & Anti-Snap Yoke Pickup Guard
+
+- **Manual Flight Glance View & Auto-Engaged Glideslope** — Right-click TrackIR-style lateral glance looking at `KHHR 3NM` with 3D runway bounds while maintaining manual flight attitude (`P +11%`, `THR 100%`):
+  ![Manual Flight Glance View](Previews/18_manual_flight_glance_view_3d_airport_bounds.jpg)
+
+- **Anti-Snap Yoke Pickup Guard (`CENTER CURSOR`)** — After releasing camera look, the aircraft holds its exact pitch/roll attitude while the amber target reticle guides your cursor back to the active stick position — zero sudden snaps:
+  ![Anti-Snap Yoke Pickup Guard](Previews/19_anti_snap_yoke_pickup_guard_center_cursor.jpg)
+
+---
+
 ## Quick Auto-Install (Recommended)
 
 ### Linux / macOS (One-Line Install)
