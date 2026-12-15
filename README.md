@@ -54,7 +54,7 @@ Once installed, FlightGear automatically loads the deterministic loaders in `Nas
 
 | Shortcut | Action |
 | :--- | :--- |
-| **`Alt + J`** | Open **MSFS Mouse Yoke & Suite Settings** panel (also under *View → MSFS Mouse Yoke Ayarlari*) |
+| **`Alt + J`** | Open **MSFS Mouse Yoke & Suite Settings** panel (also under *View → MSFS Mouse Yoke Settings...*) |
 | **`Alt + L`** | Toggle **Autoland** panel / controller |
 | **`Alt + M`** | Toggle **Tactical Radar** (includes ground view & Autotaxi controls) |
 | **`Alt + G`** | Toggle **Approach Tunnel & HUD** |
@@ -77,3 +77,6 @@ Or simply remove the installed files from `~/.fgfs/Nasal/` and `~/.fgfs/Nasal_mo
 ## Architecture
 - `Nasal/*.nas` — Lightweight, deterministic IIFE loaders that verify `$FG_HOME` and load modules in strict numeric order (`00_` → `90_`).
 - `Nasal_modules/<module>/*.nas` — Modular implementation files separated by responsibility.
+
+## License
+GNU General Public License v2.0 or later (`GPL-2.0-or-later`) — compatible with FlightGear and FGAddon. See [LICENSE](LICENSE) for details.
