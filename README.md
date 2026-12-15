@@ -1,17 +1,112 @@
-# FGFS Nasal Autoflight Suite
+# FGFS Nasal Autoflight & Avionics Suite
 
-A modular **FlightGear** Nasal autoflight, ground navigation, and cockpit avionics suite that works across aircraft without modifying aircraft files.
+A modular, aircraft-agnostic **FlightGear** Nasal avionics, flight-assistance, and autoflight suite designed to run across aircraft without modifying aircraft files.
 
-## What Does It Do?
+![Full Cockpit Overview](Previews/01_cockpit_full_suite_overview.jpg)
+
+---
+
+## Why This Suite?
+
+Every aircraft in FlightGear uses a different cockpit layout, HUD style, and autopilot logic. Learning a completely different autopilot workflow for every jet or GA aircraft creates friction — and flying manually on low-end graphics settings can make runway depth and distance perception difficult.
+
+**FGFS Nasal Autoflight & Avionics Suite** solves both problems with a clean, low-clutter, unified interface:
+
+- **Not Only Automation — Built for Manual Flying Too:** During manual flights, the suite automatically locks onto your engaged/approaching airport and displays a live glideslope (PAPI lights, centerline deviation, 3D approach tunnel, and 3D runway perimeter outline) without cluttering the cockpit.
+- **Enhanced Depth & Distance Perception on Low Graphics:** Crisp world-space 3D runway bounds, approach tunnels, and floating ICAO distance labels make spatial orientation effortless even on modest hardware with low scenery/graphics settings.
+- **Standardized, Transparent Pilot Telemetry:** Unifies flight telemetry across aircraft with completely different native HUDs — showing you *exactly* how much throttle, trim, roll, pitch, and yaw you (or the autopilot) are applying at every moment, alongside where you are in the world and every nearby airport, runway, and parking stand around you.
+- **One Consistent Workflow Across Diverse Aircraft:** Overcoming the complexity of aircraft-specific autopilots, every verified aircraft below can execute **Takeoff (TO/GA), Cruise/Hold/VNAV, Approach/Autoland/Flare/Rollout, and Ground Autotaxi** with the exact same interface and controls.
+- **100% Modular & Individually Toggleable:** Every single overlay, warning, and assist function can be evaluated, enabled, disabled, or tuned independently from the in-sim **`Alt + J`** Settings menu — or hidden/restored all at once with **`Alt + P`** (including the live Autoland/Auto-Cruise status banner).
+
+---
+
+## Verified & Tested Aircraft
+
+Tested end-to-end across GA piston trainers, jet trainers, classic swept-wing fighters, delta interceptors, and 5th-gen jets (plus automatic runtime system identification via `25_aircraft_sysid.nas` for other aircraft):
+
+- **Cessna 172P** (`c172p`)
+- **F-16 Fighting Falcon** (`f16` — Block 30 / Block 52)
+- **F-15C Eagle** (`F-15` / `f15c`)
+- **F-14B Tomcat** (`f-14b`)
+- **F-35B Lightning II** (`F-35B` & `F-35B-Pro`)
+- **A-10 Thunderbolt II** (`A-10`)
+- **Mirage 2000-5** (`Mirage-2000` / `m2000-5`)
+- **Saab JA 37 Viggen** (`JA37` / `ja37-viggen`)
+- **BAE Systems Hawk T1** (`HawkT1`)
+- **Mikoyan-Gurevich MiG-15bis** (`MiG-15`)
+- **Mikoyan-Gurevich MiG-21bis** (`MiG-21bis`)
+
+---
+
+## Modules Overview
 
 | Module | Files | Description |
 | :--- | :--- | :--- |
-| **Autoland** | `Nasal/autoland.nas`, `Nasal_modules/autoland/` | End-to-end automated takeoff/TOGA, cruise/hold, VNAV descent, ILS/visual approach, flare, touchdown, and rollout — with adaptive terrain awareness and automatic aircraft system identification (`25_aircraft_sysid.nas`). |
-| **Autotaxi** | `Nasal/autotaxi.nas`, `Nasal_modules/autotaxi/` | Automated ground taxiing with Dijkstra routing, `geodinfo` real-pavement centerline tracking, grass-strip blocking, runway-to-taxiway bridging, and a sparse-airport pavement scanner with disk cache. |
-| **Tactical Radar & Kroki** | `Nasal/tactical_radar.nas`, `Nasal/tactical_radar_kroki.nas`, `Nasal_modules/tactical_radar*` | Interactive airborne/ground tactical radar with navdb search, autoland kroki preview, and in-place ground view switch for Autotaxi. |
-| **Approach & Airport HUD** | `Nasal/approach_hud.nas`, `Nasal/airport_hud.nas`, `Nasal_modules/approach_hud/` | 3D target approach tunnel, Canvas approach HUD, and airport boundary overlays. |
-| **Flight Assist ("Butter Meter")** | `Nasal/flight_assist.nas` | Touchdown landing quality analysis card (vertical speed in fpm, G-force, touchdown speed) + minimalist top cruise strip. |
-| **MSFS Mouse Yoke & Settings** | `Nasal/msfs_mouse.nas`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Smooth MSFS-style mouse yoke physics, AeroSlate Pastel Yoke HUD, and a unified in-sim settings panel. |
+| **Autoland & Auto-Cruise** | `Nasal/autoland.nas`, `Nasal_modules/autoland/` | End-to-end automated TO/GA takeoff, cruise/hold, VNAV descent, adaptive terrain clearance, ILS/visual approach, flare, touchdown, and rollout — with automatic aircraft system identification (`25_aircraft_sysid.nas`). |
+| **Autotaxi & Ground Map** | `Nasal/autotaxi.nas`, `Nasal_modules/autotaxi/` | Interactive zoom/pan airport ground chart with Dijkstra pavement routing, `geodinfo` centerline tracking, grass-strip blocking, one-click `VACATE RWY`, and parking stand selection. |
+| **Tactical Radar & Kroki** | `Nasal/tactical_radar.nas`, `Nasal/tactical_radar_kroki.nas`, `Nasal_modules/tactical_radar*` | Compact & expanded airborne/ground tactical radar with ICAO navdb search, route preview, and in-place ground view switching. |
+| **Approach & 3D Airport HUD** | `Nasal/approach_hud.nas`, `Nasal/airport_hud.nas`, `Nasal_modules/approach_hud/` | Automatic glideslope & PAPI HUD, 3D target approach tunnel, 3D runway/airport perimeter overlays, and floating ICAO distance labels. |
+| **Flight Assist ("Butter Meter")** | `Nasal/flight_assist.nas` | Touchdown landing quality analysis card (vertical speed in fpm, peak G-force, touchdown IAS, centerline offset), gear/altitude callouts, minimalist top cruise strip, and `Alt+P` master panel toggle. |
+| **MSFS Mouse Yoke & Settings** | `Nasal/msfs_mouse.nas`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Smooth MSFS-style mouse yoke physics (hydraulic smoothing, cubic curve, speed-sensitive ground rudder), Control Input Monitor (`R/P/Y/THR/TRM`), and unified `Alt+J` settings menu. |
+
+---
+
+## Visual Walkthrough & Screenshots
+
+### 1. Standardized Cockpit HUD Components & Unified Settings
+
+Each overlay stays clean and unobtrusive at the edges of the screen, and every feature can be toggled individually via **`Alt + J`**:
+
+| Tactical Radar (`Alt+M`) | Approach & Glideslope HUD (`Alt+G`) |
+| :---: | :---: |
+| ![Tactical Radar Panel](Previews/02_tactical_radar_panel.png) | ![Approach HUD Panel](Previews/03_approach_hud_panel.png) |
+| *Nearby airports, range zoom, `VNAV`, `MAP`, `PARK/GND`, `TO/GA`, `AUTOLAND`* | *Auto-locked runway, distance/ETA, bearing arrow, live PAPI, centerline & wind* |
+
+| Control Input Monitor (`Alt+H`) | Unified Settings Menu (`Alt+J`) |
+| :---: | :---: |
+| ![Yoke Control Monitor](Previews/04_yoke_control_monitor.png) | ![Settings Panel](Previews/06_settings_panel_alt_j.png) |
+| *Exact real-time `THR`, `TRM`, stick deflection, rudder & `R/P/Y %`* | *Auto/GA/Fighter/Heli profiles, smoothing curves & per-module toggles* |
+
+**Minimalist Top Cruise Telemetry Strip (`Alt+K`):**
+
+![Minimalist Top Cruise Strip](Previews/05_top_cruise_strip.png)
+
+---
+
+### 2. Full Flight Flow: TO/GA Takeoff → 3D Spatial Awareness → Approach → Flare → Touchdown
+
+- **Automated TO/GA Takeoff Roll** — Live `TO/GA [TAKEOFF ROLL]` status banner with real-time autopilot stick & throttle feedback (`THR 96%`, `P -38%`):
+  ![TO/GA Takeoff Roll](Previews/07_toga_automated_takeoff_roll.jpg)
+
+- **3D Airport Boundaries & Floating ICAO Labels** — Instant world orientation (`KHHR 2NM`, `[KLGB] 14NM`) and depth cues even on low graphics settings:
+  ![3D Airport Bounds](Previews/08_autoland_base_3d_airport_bounds.jpg)
+
+- **Enroute 3D Runway Overlays & Tactical Radar Routing** — Passing over `KCPM 3NM` with 3D runway frame and radar descent waypoint altitudes (`1796ft` → `1197ft`):
+  ![Enroute 3D Runway Overlays](Previews/09_enroute_3d_runway_overlays_radar.jpg)
+
+- **Final Approach Glideslope & 3D Approach Tunnel** — Centered on `2.9° ON GS` (`2 White / 2 Red PAPI`, `CTR`) with 3D runway framing ahead:
+  ![Final Approach 3D Tunnel](Previews/10_final_approach_glideslope_3d_tunnel.jpg)
+
+- **Seamless External Camera Support** — Full telemetry, PAPI/glideslope, and radar stay crisp in chase/external views (`3.0° ON GS`, gear down):
+  ![External View Final Approach](Previews/11_external_view_autoland_final_approach.jpg)
+
+- **Short Final Runway Perimeter Highlight** — Precision depth alignment over the threshold (`0.07 NM`, `-1m` centerline offset, `GS -3ft`):
+  ![Short Final Runway Highlight](Previews/12_short_final_3d_runway_highlight_flare.jpg)
+
+- **Autoland Flare & Radar Altitude Callout** — Smooth flare (`19ft AGL`, `VS -389`) with `RADAR ALT: 30 FT` callout badge:
+  ![Autoland Flare & Callout](Previews/13_autoland_flare_radar_alt_callout.jpg)
+
+- **Touchdown Rollout & Landing Quality Analysis ("Butter Meter")** — Automatic rollout centerline tracking (`XTRK +3m`) and instant touchdown scoring (`VS: -367 fpm | G: 1.49 G | IAS: 143 kt | CENTERLINE: 2.4m R`):
+  ![Touchdown Rollout & Landing Analysis](Previews/14_touchdown_rollout_landing_analysis.jpg)
+
+---
+
+### 3. Expanded Radar, Interactive Airport Ground Map & Autotaxi
+
+| Expanded Tactical Radar (`ICAO` Search & Actions) | Expanded Ground Map (`VACATE RWY` & Parking Stands) | Active Autotaxi (Dijkstra Pavement Route) |
+| :---: | :---: | :---: |
+| ![Expanded Tactical Radar](Previews/16_tactical_radar_expanded_icao_mode.png) | ![Expanded Ground Map](Previews/15_ground_map_expanded_autotaxi_stands.png) | ![Autotaxi Live Route](Previews/17_autotaxi_live_dijkstra_routing.png) |
+| *`RDR 10NM`, `ICAO` lookup, `TO/GA`, `CRZ`, `LAND`, `CLR`* | *Zoom/pan airport layout, clickable runway ends & stands* | *Live cyan/yellow Dijkstra route to `West_Parking` (`970m`)* |
 
 ---
 
@@ -40,17 +135,13 @@ irm https://raw.githubusercontent.com/halillo61/FGFS-Nasal-Autoflight/main/insta
 ```
 
 ### Manual Installation
-1. Download `FGFS-Nasal-Autoflight-v1.0.zip` from [Releases](https://github.com/halillo61/FGFS-Nasal-Autoflight/releases).
-2. Extract both `Nasal/` and `Nasal_modules/` into your FlightGear home directory (`~/.fgfs/` on Linux/macOS, `%APPDATA%\flightgear.org\` on Windows).
+1. Clone the repository or download a release archive from [Releases](https://github.com/halillo61/FGFS-Nasal-Autoflight/releases).
+2. Copy both `Nasal/` and `Nasal_modules/` into your FlightGear home directory (`~/.fgfs/` on Linux/macOS, `%APPDATA%\flightgear.org\` on Windows).
 3. Restart FlightGear.
 
 ---
 
-## How to Use in FlightGear
-
-Once installed, FlightGear automatically loads the deterministic loaders in `Nasal/` on startup.
-
-### Keyboard Shortcuts
+## Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
@@ -58,9 +149,9 @@ Once installed, FlightGear automatically loads the deterministic loaders in `Nas
 | **`Alt + L`** | Toggle **Autoland** panel / controller |
 | **`Alt + M`** | Toggle **Tactical Radar** (includes ground view & Autotaxi controls) |
 | **`Alt + G`** | Toggle **Approach Tunnel & HUD** |
-| **`Alt + H`** | Toggle **Yoke HUD & Airport Boundaries** (active in Mouse Yoke mode) |
+| **`Alt + H`** | Toggle **Control Monitor / Yoke HUD & Airport Boundaries** |
 | **`Alt + K`** | Toggle **Minimalist Top Cruise Strip** |
-| **`Alt + P`** | Master toggle for **all avionics panels** at once |
+| **`Alt + P`** | Master toggle for **all avionics panels & active status banner** at once |
 
 ---
 
@@ -72,7 +163,9 @@ On Linux/macOS:
 ./install.sh --uninstall
 ```
 
-Or simply remove the installed files from `~/.fgfs/Nasal/` and `~/.fgfs/Nasal_modules/`.
+Or remove the installed files from `~/.fgfs/Nasal/` and `~/.fgfs/Nasal_modules/`.
+
+---
 
 ## Architecture
 - `Nasal/*.nas` — Lightweight, deterministic IIFE loaders that verify `$FG_HOME` and load modules in strict numeric order (`00_` → `90_`).
@@ -80,3 +173,7 @@ Or simply remove the installed files from `~/.fgfs/Nasal/` and `~/.fgfs/Nasal_mo
 
 ## License
 GNU General Public License v2.0 or later (`GPL-2.0-or-later`) — compatible with FlightGear and FGAddon. See [LICENSE](LICENSE) for details.
+
+---
+
+Enjoy your flights and happy landings!
