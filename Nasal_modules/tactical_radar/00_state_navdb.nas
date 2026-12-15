@@ -95,11 +95,11 @@ var isPavedSurface = func(s) {
 };
 
 var surfTag = func(s) {
-    if (s == 1 or (s >= 20 and s <= 38)) return "ASF";
-    if (s == 2 or (s >= 50 and s <= 57)) return "BET";
-    if (s == 3) return "CIM";
-    if (s == 4 or s == 5) return "TOP";
-    return "YUZ";
+    if (s == 1 or (s >= 20 and s <= 38)) return "ASP";
+    if (s == 2 or (s >= 50 and s <= 57)) return "CON";
+    if (s == 3) return "GRASS";
+    if (s == 4 or s == 5) return "DIRT";
+    return "SFC";
 };
 
 var safeField = func(obj, fn, defVal) {
@@ -367,9 +367,9 @@ var setManualTarget = func(icao) {
         if (contains(globals, "autotaxi") and contains(autotaxi, "startAirportBoundaryScan")) {
             autotaxi.startAirportBoundaryScan(icao, 0);
         }
-        gui.popupTip("Oncelikli Hedef: " ~ icao ~ " (10m zemin taramasi baslatildi)", 2.2);
+        gui.popupTip("Priority Target: " ~ icao ~ " (10m ground scan started)", 2.2);
     } else {
-        gui.popupTip("Hedef Iptal Edildi (Otomatik Mod)", 1.8);
+        gui.popupTip("Target Cleared (Auto Mode)", 1.8);
     }
     redrawActive();
 };

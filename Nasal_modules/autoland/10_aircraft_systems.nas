@@ -333,7 +333,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
                     call(tblFast[fKey], [], nil, tblFast, errF);
                     if (size(errF) == 0) {
                         togaCustomStartUsed = 1;
-                        print("autoland: [TO/GA] ucak Hizli-Autostart fonksiyonu kesfedildi ve baslatildi (" ~ nsFast ~ "." ~ fKey ~ "())");
+                        print("autoland: [TO/GA] aircraft quick-autostart function detected and started (" ~ nsFast ~ "." ~ fKey ~ "())");
                         break;
                     }
                 }
@@ -369,7 +369,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
                                     call(fn, [], nil, globals, runErr);
                                     if (size(runErr) == 0) {
                                         itemTriggered = 1;
-                                        print("autoland: [TO/GA] ucak menusu Autostart komutu tetiklendi (" ~ scr ~ ")");
+                                        print("autoland: [TO/GA] aircraft menu autostart command triggered (" ~ scr ~ ")");
                                     }
                                 }
                             } elsif (matchMenu and cmd == "property-assign") {
@@ -413,7 +413,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
                         call(nsTbl[fnKey], [], nil, nsTbl, errN);
                         if (size(errN) == 0) {
                             togaCustomStartUsed = 1;
-                            print("autoland: [TO/GA] ucak Nasal Autostart fonksiyonu kesfedildi ve baslatildi (" ~ nsKey ~ "." ~ fnKey ~ "())");
+                            print("autoland: [TO/GA] aircraft Nasal autostart function detected and started (" ~ nsKey ~ "." ~ fnKey ~ "())");
                             break;
                         }
                     }
@@ -428,7 +428,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
                                 call(subTbl[fnKey2], [], subTbl, subTbl, errS2);
                                 if (size(errS2) == 0) {
                                     togaCustomStartUsed = 1;
-                                    print("autoland: [TO/GA] ucak alt-Nasal Autostart fonksiyonu baslatildi (" ~ nsKey ~ "." ~ subKey ~ "." ~ fnKey2 ~ "())");
+                                    print("autoland: [TO/GA] aircraft sub-Nasal autostart function started (" ~ nsKey ~ "." ~ subKey ~ "." ~ fnKey2 ~ "())");
                                     break;
                                 }
                             }
@@ -514,7 +514,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
             if (props.globals.getNode("/controls/engines/engine[" ~ ei2 ~ "]/starter") != nil)
                 setprop("/controls/engines/engine[" ~ ei2 ~ "]/starter", 0);
         }
-        print("autoland: [TO/GA] dogrudan FDM motor calistirma (set-running) devreye alindi");
+        print("autoland: [TO/GA] direct FDM engine start (set-running) engaged");
     }
 };
 
@@ -565,7 +565,7 @@ var verifyAndFallbackGearDown = func(nowSec) {
                         var fn = call(compile, [scr, "autoland-gear-fallback"], nil, nil, err);
                         if (size(err) == 0 and fn != nil) {
                             call(fn, [], nil, globals, err);
-                            print("autoland: ozel ucak inis takimi komutu tetiklendi (Shift+G)");
+                            print("autoland: custom aircraft landing gear command triggered (Shift+G)");
                         }
                     }
                 } elsif (cmd == "property-assign") {
@@ -607,7 +607,7 @@ var applyStickCurve = func(u, dzPos, dzNeg, useSqrt = 0) {
 };
 
 var logPhase = func(newPhase, distNM, rightOffM, wheelAgl, vsFpm, iasKt, pitchDeg) {
-    var rwyStr = (size(targetRwyId) > 0) ? ("RWY " ~ targetRwyId) : "SEYIR";
+    var rwyStr = (size(targetRwyId) > 0) ? ("RWY " ~ targetRwyId) : "CRUISE";
     print(sprintf("autoland: [%s -> %s] %s %s | dist=%.2fNM xtrk=%+.1fm wAGL=%.0fft VS=%+.0ffpm IAS=%.0fkt pitch=%.1f° | adapt P=%.2fx R=%.2fx dz=%.3f mil=%.2f",
                   phase, newPhase, targetAptId, rwyStr, distNM, rightOffM, wheelAgl, vsFpm, iasKt, pitchDeg,
                   adaptPitchGain, adaptRollGain, adaptAilDz, adaptMilThr));

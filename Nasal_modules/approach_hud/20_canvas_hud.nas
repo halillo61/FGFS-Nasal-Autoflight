@@ -36,7 +36,7 @@ var createHud = func {
 
     # Sol sutun: ICAO + Pist
     txtHeader = hudRoot.createChild("text")
-        .setText("HAVAALANI ARANIYOR")
+        .setText("SEARCHING AIRPORT")
         .setAlignment("left-top")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(14.5)
@@ -60,7 +60,7 @@ var createHud = func {
         .setTranslation(14, 32);
 
     txtDist = hudRoot.createChild("text")
-        .setText("MESAFE: --")
+        .setText("DIST: --")
         .setAlignment("left-top")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(13.5)
@@ -68,7 +68,7 @@ var createHud = func {
         .setTranslation(14, 53);
 
     txtElev = hudRoot.createChild("text")
-        .setText("PIST: -- ft | UST: -- ft")
+        .setText("RWY: -- ft | REL: -- ft")
         .setAlignment("left-top")
         .setFont("LiberationFonts/LiberationSans-Regular.ttf")
         .setFontSize(11)
@@ -153,7 +153,7 @@ var createHud = func {
         .setTranslation(PANEL_W - 14, 136);
 
     hudRoot.createChild("text")
-        .setText("MERKEZ")
+        .setText("CENTER")
         .setAlignment("left-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(10.5)
@@ -177,7 +177,7 @@ var createHud = func {
         .setTranslation(midX, LOC_BAR_Y);
 
     txtLocHint = hudRoot.createChild("text")
-        .setText("ORTA")
+        .setText("CTR")
         .setAlignment("right-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(11)
@@ -196,7 +196,7 @@ var createHud = func {
         .setStrokeLineCap("round");
 
     txtWindInfo = hudRoot.createChild("text")
-        .setText("RZGR: -- kt | YAN: --")
+        .setText("WIND: -- kt | XW: --")
         .setAlignment("left-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(10.5)
@@ -240,7 +240,7 @@ var updateWindDisplay = func {
     if (wSpd < 1.0) {
         windArrow.reset();
         txtWindInfo.setColor(0.65, 0.90, 0.78, 0.85);
-        txtWindInfo.setText("RZGR: SAKIN (0 kt)");
+        txtWindInfo.setText("WIND: CALM (0 kt)");
         return;
     }
 
@@ -278,10 +278,10 @@ var updateWindDisplay = func {
         .moveTo(lwX, lwY).lineTo(tipX, tipY).lineTo(rwX, rwY)
         .setColor(cr, cg, cb, 0.96);
 
-    var xSide = (absXw < 1.5) ? "DUZ" : ((xwind > 0) ? sprintf("%.0fkt SAG", absXw) : sprintf("%.0fkt SOL", absXw));
-    var hwTag = (hwind >= 0) ? sprintf("BAS %.0f", hwind) : sprintf("ARKA %.0f", -hwind);
+    var xSide = (absXw < 1.5) ? "NONE" : ((xwind > 0) ? sprintf("%.0fkt R", absXw) : sprintf("%.0fkt L", absXw));
+    var hwTag = (hwind >= 0) ? sprintf("HW %.0f", hwind) : sprintf("TW %.0f", -hwind);
     txtWindInfo.setColor(cr, cg, cb, 0.95);
-    txtWindInfo.setText(sprintf("RZGR %.0fkt | YAN %s | %s", wSpd, xSide, hwTag));
+    txtWindInfo.setText(sprintf("WIND %.0fkt | XW %s | %s", wSpd, xSide, hwTag));
 };
 
 var updateGearAndCallouts = func {
@@ -321,7 +321,7 @@ var updateGearAndCallouts = func {
         warnBg.setColorFill(0.32, 0.04, 0.03, 0.84 * bright)
               .setColor(1.0, 0.25, 0.20, 0.98);
         warnTxt.setColor(1.0, 0.85, 0.25, 0.98)
-               .setText("! INIS TAKIMI KAPALI !");
+               .setText("! LANDING GEAR UP !");
         positionWarnBanner();
         if (!warnShown) { warnWin.show(); warnShown = 1; }
         prevCalloutAgl = agl;
@@ -416,11 +416,11 @@ var updateHomingCompass = func(bearingDeg, relBrgDeg) {
     txtBrg.setText(sprintf("BRG %03.0f°", normdeg360(bearingDeg)));
     txtTurn.setColor(r, g, b, 0.98);
     if (absRel <= 5.0) {
-        txtTurn.setText("DUZ");
+        txtTurn.setText("AHEAD");
     } elsif (relBrgDeg > 0) {
-        txtTurn.setText(sprintf("SAG %.0f°", absRel));
+        txtTurn.setText(sprintf("R %.0f°", absRel));
     } else {
-        txtTurn.setText(sprintf("SOL %.0f°", absRel));
+        txtTurn.setText(sprintf("L %.0f°", absRel));
     }
 };
 
@@ -432,10 +432,10 @@ var hudStep = func {
     updateWindDisplay();
 
     if (lockedAptId == nil or lockedThrCoord == nil or lockedTdCoord == nil) {
-        txtHeader.setText("HAVAALANI ARANIYOR");
-        txtSub.setText("En yakin pist taraniyor...");
-        txtDist.setText("MESAFE: --");
-        txtElev.setText("PIST: -- ft | UST: -- ft");
+        txtHeader.setText("SEARCHING AIRPORT");
+        txtSub.setText("Scanning nearest runway...");
+        txtDist.setText("DIST: --");
+        txtElev.setText("RWY: -- ft | REL: -- ft");
         txtBrg.setText("BRG ---");
         txtTurn.setText("--");
         homingArrow.reset();
@@ -465,13 +465,13 @@ var hudStep = func {
     if (lockedIsCarrier) {
         txtHeader.setColor(0.28, 0.96, 1.0, 0.98);
         txtHeader.setText(sprintf("CVN %s", truncText(lockedAptName, 14)));
-        txtSub.setText(tunnelEngaged ? "UCAK GEMISI | 3.5° TUNEL" : "UCAK GEMISI | DECK");
+        txtSub.setText(tunnelEngaged ? "CARRIER | 3.5° TUNNEL" : "CARRIER | DECK");
     } elsif (tunnelEngaged and isAirborne()) {
         txtHeader.setColor(0.20, 1.0, 0.48, 0.98);
         txtHeader.setText(sprintf("%s RWY %s%s", lockedAptId, lockedRwyId, badge));
-        txtSub.setText(sprintf("%s | %.0f ft | TUNEL", truncText(lockedAptName, 12), rwyLenFt));
+        txtSub.setText(sprintf("%s | %.0f ft | TUNNEL", truncText(lockedAptName, 12), rwyLenFt));
     } else {
-        if (lockedTargetTag == "HEDEF") {
+        if (lockedTargetTag == "TGT") {
             txtHeader.setColor(0.28, 0.96, 1.0, 0.98);
         } else {
             txtHeader.setColor(0.68, 0.94, 0.84, 0.92);
@@ -481,33 +481,33 @@ var hudStep = func {
     }
 
     var gsKt   = getprop("/velocities/groundspeed-kt") or 0.0;
-    var etaStr = "-- dk";
+    var etaStr = "-- min";
     if (gsKt >= 25.0) {
         var etaSec = (distNM / gsKt) * 3600.0;
         setprop("/sim/approach-assist/eta-sec", etaSec);
         if (etaSec < 60.0) {
-            etaStr = sprintf("~%d sn", int(math.round(etaSec)));
+            etaStr = sprintf("~%d sec", int(math.round(etaSec)));
         } elsif (etaSec < 3600.0) {
-            etaStr = sprintf("~%.1f dk", etaSec / 60.0);
+            etaStr = sprintf("~%.1f min", etaSec / 60.0);
         } else {
             var etaH = int(etaSec / 3600.0);
             var etaM = int(math.mod(etaSec, 3600.0) / 60.0);
-            etaStr = sprintf("~%dsa %02ddk", etaH, etaM);
+            etaStr = sprintf("~%dh %02dm", etaH, etaM);
         }
     } else {
         setprop("/sim/approach-assist/eta-sec", -1.0);
     }
 
     if (distNM < 1.0) {
-        txtDist.setText(sprintf("MESAFE: %.2f NM | %s", distNM, etaStr));
+        txtDist.setText(sprintf("DIST: %.2f NM | %s", distNM, etaStr));
     } elsif (distNM >= 100.0) {
-        txtDist.setText(sprintf("MESAFE: %.0f NM | %s", distNM, etaStr));
+        txtDist.setText(sprintf("DIST: %.0f NM | %s", distNM, etaStr));
     } else {
-        txtDist.setText(sprintf("MESAFE: %.1f NM | %s", distNM, etaStr));
+        txtDist.setText(sprintf("DIST: %.1f NM | %s", distNM, etaStr));
     }
 
     var signStr = (relAltFt >= 0) ? "+" : "";
-    txtElev.setText(sprintf("PIST: %.0f ft | UST: %s%.0f ft", rwyElevFt, signStr, relAltFt));
+    txtElev.setText(sprintf("RWY: %.0f ft | REL: %s%.0f ft", rwyElevFt, signStr, relAltFt));
 
     # Canli Havaalani Yonlendirme Pusulasi
     var brgToApt = ac.course_to(lockedThrCoord);
@@ -524,7 +524,7 @@ var hudStep = func {
         for (var i = 0; i < 4; i += 1) {
             papiLights[i].setColorFill(0.3, 0.3, 0.3, 0.4);
         }
-        txtGsInfo.setText("UZAK");
+        txtGsInfo.setText("FAR");
         txtGsInfo.setColor(0.55, 0.85, 0.95, 0.85);
     } elsif (distTdM > 40.0 and relAltM > -20.0) {
         var gsDeg = math.atan2(relAltM, distTdM) * 180.0 / math.pi;
@@ -533,21 +533,21 @@ var hudStep = func {
         setPapiColor(2, gsDeg > (gsCenter + 0.17));
         setPapiColor(3, gsDeg > (gsCenter + 0.50));
 
-        var gsTag = lockedIsCarrier ? "BALL" : "IDEAL";
+        var gsTag = lockedIsCarrier ? "BALL" : "ON GS";
         if (gsDeg > (gsCenter + 0.50)) {
-            gsTag = "COK YUK";
+            gsTag = "TOO HI";
             txtGsInfo.setColor(0.96, 0.82, 0.46, 0.96);
         } elsif (gsDeg > (gsCenter + 0.17)) {
-            gsTag = "YUKSEK";
+            gsTag = "HIGH";
             txtGsInfo.setColor(0.94, 0.90, 0.56, 0.95);
         } elsif (gsDeg >= (gsCenter - 0.17)) {
-            gsTag = lockedIsCarrier ? "BALL" : "IDEAL";
+            gsTag = lockedIsCarrier ? "BALL" : "ON GS";
             txtGsInfo.setColor(0.52, 0.92, 0.74, 0.96);
         } elsif (gsDeg >= (gsCenter - 0.50)) {
-            gsTag = "ALCAK";
+            gsTag = "LOW";
             txtGsInfo.setColor(0.96, 0.68, 0.44, 0.96);
         } else {
-            gsTag = "COK ALC";
+            gsTag = "TOO LO";
             txtGsInfo.setColor(0.95, 0.50, 0.46, 0.96);
         }
         txtGsInfo.setText(sprintf("%.1f° %s", gsDeg, gsTag));
@@ -555,7 +555,7 @@ var hudStep = func {
         for (var i = 0; i < 4; i += 1) {
             papiLights[i].setColorFill(0.24, 0.30, 0.30, 0.42);
         }
-        txtGsInfo.setText("PISTTE");
+        txtGsInfo.setText("ON RWY");
         txtGsInfo.setColor(0.52, 0.92, 0.74, 0.95);
     }
 
@@ -571,15 +571,15 @@ var hudStep = func {
     if (absLoc < 1.5) {
         locDiamond.setColorFill(0.52, 0.92, 0.74, 0.96);
         txtLocHint.setColor(0.52, 0.92, 0.74, 0.96);
-        txtLocHint.setText("ORTA");
+        txtLocHint.setText("CTR");
     } elsif (absLoc < 4.5) {
         locDiamond.setColorFill(0.96, 0.82, 0.46, 0.96);
         txtLocHint.setColor(0.96, 0.82, 0.46, 0.96);
-        txtLocHint.setText(locDev > 0 ? "SAG >" : "< SOL");
+        txtLocHint.setText(locDev > 0 ? "R >" : "< L");
     } else {
         locDiamond.setColorFill(0.95, 0.50, 0.46, 0.96);
         txtLocHint.setColor(0.95, 0.50, 0.46, 0.96);
-        txtLocHint.setText(locDev > 0 ? "SAG >>" : "<< SOL");
+        txtLocHint.setText(locDev > 0 ? "R >>" : "<< L");
     }
 };
 
@@ -612,11 +612,11 @@ var toggle = func {
     if (!isPanelShown()) {
         manualPin = (!isYokeContext() and !(getprop("/sim/autoland/active") ? 1 : 0)) ? 1 : 0;
         setEnabled(1);
-        gui.popupTip("Yaklasma Tuneli & HUD: ACIK (Alt+G)", 2.0);
+        gui.popupTip("Approach Tunnel & HUD: ON (Alt+G)", 2.0);
     } else {
         manualPin = 0;
         setEnabled(0);
-        gui.popupTip("Yaklasma Tuneli & HUD: KAPALI (Alt+G)", 2.0);
+        gui.popupTip("Approach Tunnel & HUD: OFF (Alt+G)", 2.0);
     }
 };
 
@@ -687,8 +687,8 @@ var init = func {
     hudTimer = maketimer(HUD_INTERVAL_SEC, hudStep);
     hudTimer.start();
 
-    print("approach_hud: yuklendi | sinif=", approachSpeedCat,
-          " maxIAS=", engageMaxIasKt, "kt | kalkis+tirmanis+hiz korumali");
+    print("approach_hud: loaded | class=", approachSpeedCat,
+          " maxIAS=", engageMaxIasKt, "kt | takeoff+climb+speed protected");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

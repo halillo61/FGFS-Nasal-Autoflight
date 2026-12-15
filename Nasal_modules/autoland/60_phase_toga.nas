@@ -33,6 +33,11 @@ var runPhaseTogaStart = func(c) {
             triggerUniversalAutostart(1);
         }
 
+                # F-35B 2-stage startup: battery ready (stage 1/2) -> trigger [s] engine ignition
+        var f35Stage = getprop("/systems/f35/startup-stage");
+        if (f35Stage != nil and (f35Stage == 1 or f35Stage == 2) and contains(globals, "f35") and contains(globals["f35"], "start_engine")) {
+            globals["f35"]["start_engine"]();
+        }
         var customBusy = (dtStart < 25.0) ? isCustomAutostartBusy() : 0;
         if (isEngineRunning() and !customBusy) {
             togaRunReadySec += simDt;
@@ -59,7 +64,7 @@ var runPhaseTogaStart = func(c) {
                 setBrakes(0.0);
                 smoothThr = 0.25;
                 logPhase("TOGA_ROLL", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
-                gui.popupTip(sprintf("MOTOR HAZIR (%s) — Frenler bosaltildi, kalkis kosusu basliyor!", prof.name), 3.0);
+                gui.popupTip(sprintf("ENGINES READY (%s) — Brakes released, starting takeoff roll!", prof.name), 3.0);
             }
         } else {
             togaRunReadySec = 0.0;
@@ -68,7 +73,7 @@ var runPhaseTogaStart = func(c) {
 
         var n2Disp = getprop("/engines/engine[0]/n2") or getprop("/fdm/jsbsim/propulsion/engine[0]/n2") or
                      getprop("/engines/active-engine/rpm") or getprop("/engines/engine[0]/rpm") or 0.0;
-        updateBanner(sprintf("TO/GA [MOTOR BASLATILIYOR %.0f] %s | HDG %03.0f° -> %.0fft",
+        updateBanner(sprintf("TO/GA [ENGINE START %.0f] %s | HDG %03.0f° -> %.0fft",
                              n2Disp, togaDepAptId, togaHdg, togaSafeAltFt), 1);
         return;
 };
@@ -148,10 +153,10 @@ var runPhaseTogaAir = func(c) {
                     if (aoaDeg >= 4.0 and aoaDeg <= 15.0) {
                         prof.targetAoA = (prof.targetAoA * 0.45) + (aoaDeg * 0.55);
                     }
-                    print(sprintf("autoland: [KATMAN 1 CANLI KALKIS OLCUMU] vLiftoff=%.0fkt AoA=%.1f° -> vApp=%.0fkt vInt=%.0fkt targetAoA=%.1f° gear=%.1fft",
+                    print(sprintf("autoland: [LAYER 1 LIVE LIFTOFF MEASURE] vLiftoff=%.0fkt AoA=%.1f° -> vApp=%.0fkt vInt=%.0fkt targetAoA=%.1f° gear=%.1fft",
                                   iasKt, aoaDeg, prof.vApp, prof.vInt, prof.targetAoA, prof.gearHgtFt));
                 } else {
-                    print(sprintf("autoland: [TO/GA KALKIS] vLiftoff=%.0fkt AoA=%.1f° gear=%.1fft dryMIL=%.2f",
+                    print(sprintf("autoland: [TO/GA LIFTOFF] vLiftoff=%.0fkt AoA=%.1f° gear=%.1fft dryMIL=%.2f",
                                   iasKt, aoaDeg, prof.gearHgtFt, adaptMilThr));
                 }
             }
@@ -167,7 +172,7 @@ var runPhaseTogaAir = func(c) {
             logPhase("TOGA_CLIMB", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
         }
 
-        updateBanner(sprintf("TO/GA [KALKIS KOSUSU] %s | %.0f / %.0fkt | HDG %03.0f° -> %.0fft",
+        updateBanner(sprintf("TO/GA [TAKEOFF ROLL] %s | %.0f / %.0fkt | HDG %03.0f° -> %.0fft",
                              togaDepAptId, iasKt, vRot, togaHdg, togaSafeAltFt), 1);
 
     } elsif (phase == "TOGA_CLIMB") {
@@ -219,28 +224,28 @@ var runPhaseTogaAir = func(c) {
 
         if (learnSamples >= 98.0 and !togaCalibLogged) {
             togaCalibLogged = 1;
-            print(sprintf("autoland: [UCUS BILGISAYARI KALIBRASYONU TAMAMLANDI] ucak=%s | P=%.2fx R=%.2fx dz=%.3f dryMIL=%.2f | vApp=%.0fkt vInt=%.0fkt vCrz=%.0fkt gear=%.1fft | 30NM-Tavan=%.0fft (arazi=%.0fft)",
+            print(sprintf("autoland: [FLIGHT COMPUTER CALIBRATION COMPLETE] ac=%s | P=%.2fx R=%.2fx dz=%.3f dryMIL=%.2f | vApp=%.0fkt vInt=%.0fkt vCrz=%.0fkt gear=%.1fft | 30NM-Ceil=%.0fft (terr=%.0fft)",
                           prof.name, adaptPitchGain, adaptRollGain, adaptAilDz, adaptMilThr,
                           prof.vApp, prof.vInt, prof.vCruise, prof.gearHgtFt, togaSafeAltFt, togaMaxTerrFt));
-            gui.popupTip(sprintf("UCUS BILGISAYARI KALIBRE EDILDI: %s (P=%.2fx R=%.2fx MIL=%.2f vApp=%.0fkt)",
+            gui.popupTip(sprintf("FLIGHT COMPUTER CALIBRATED: %s (P=%.2fx R=%.2fx MIL=%.2f vApp=%.0fkt)",
                                  prof.name, adaptPitchGain, adaptRollGain, adaptMilThr, prof.vApp), 3.8);
         }
 
         if (acAltFt >= (togaSafeAltFt - 70.0) and wheelAgl >= 450.0) {
             if (!togaCalibLogged) {
                 togaCalibLogged = 1;
-                print(sprintf("autoland: [UCUS BILGISAYARI KALIBRASYONU TAMAMLANDI] ucak=%s | P=%.2fx R=%.2fx dz=%.3f dryMIL=%.2f | vApp=%.0fkt vInt=%.0fkt vCrz=%.0fkt gear=%.1fft | 30NM-Tavan=%.0fft",
+                print(sprintf("autoland: [FLIGHT COMPUTER CALIBRATION COMPLETE] ac=%s | P=%.2fx R=%.2fx dz=%.3f dryMIL=%.2f | vApp=%.0fkt vInt=%.0fkt vCrz=%.0fkt gear=%.1fft | 30NM-Ceil=%.0fft",
                               prof.name, adaptPitchGain, adaptRollGain, adaptAilDz, adaptMilThr,
                               prof.vApp, prof.vInt, prof.vCruise, prof.gearHgtFt, togaSafeAltFt));
             }
             avoidMode     = "CLEAR";
             avoidAngleDeg = 0.0;
             logPhase("TOGA_HOLD", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
-            gui.popupTip(sprintf("TO/GA GUVENLI IRTIFA (%.0f ft | HDG %03.0f°) — Sabit basla duz seyir!",
+            gui.popupTip(sprintf("TO/GA SAFE ALTITUDE (%.0f ft | HDG %03.0f°) — Leveling off on heading!",
                                  togaSafeAltFt, togaHdg), 3.6);
         }
 
-        updateBanner(sprintf("TO/GA [TIRMANIS %03.0f°] %.0f -> %.0fft (30NM+500) | KAL %%%.0f",
+        updateBanner(sprintf("TO/GA [CLIMB %03.0f°] %.0f -> %.0fft (30NM+500) | CAL %.0f%%",
                              togaHdg, acAltFt, togaSafeAltFt, learnSamples), 1);
 
     } elsif (phase == "TOGA_HOLD") {
@@ -282,7 +287,7 @@ var runPhaseTogaAir = func(c) {
         }
         targetSpd = crzCapH;
 
-        updateBanner(sprintf("TO/GA [DUZ SEYIR] HDG %03.0f° | %.0fft (30NM+500) | %.0fkt | KAL %%%.0f",
+        updateBanner(sprintf("TO/GA [LEVEL CRUISE] HDG %03.0f° | %.0fft (30NM+500) | %.0fkt | CAL %.0f%%",
                              togaHdg, tgtHoldAlt, iasKt, learnSamples), 0);
 
     }

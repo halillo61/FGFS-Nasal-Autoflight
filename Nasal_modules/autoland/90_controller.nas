@@ -96,7 +96,7 @@ var controlStep = func {
         (phase == "CRUISE" or phase == "BASE") and (now - lastRouteRebuildSec) > 8.0 and
         ((distNM <= 14.5 and approachRouteBuiltNm > 15.5) or
          (distNM <= 9.5 and approachRouteBuiltNm > 10.5))) {
-        print(sprintf("autoland: arazi karolari yuklendi (%.1f NM) -> 30NM vadi rotasi yenileniyor", distNM));
+        print(sprintf("autoland: terrain tiles loaded (%.1f NM) -> rebuilding 30NM valley route", distNM));
         startRouteJob(ac);
     }
 
@@ -147,7 +147,7 @@ var controlStep = func {
             if (distNM <= 30.0 and !krokiPrompted and contains(globals, "tactical_radar")) {
                 krokiPrompted = 1;
                 tactical_radar.openKrokiForAutoland();
-                gui.popupTip(sprintf("30 NM YAKLASMA BOLGESI (%s %.0f NM) — Vadi rotasi icin pist sec!", targetAptId, distNM), 4.2);
+                gui.popupTip(sprintf("30 NM APPROACH ZONE (%s %.0f NM) — Select runway for valley routing!", targetAptId, distNM), 4.2);
             }
             if (distNM <= 5.5) {
                 vnavStage = "OFF";
@@ -155,7 +155,7 @@ var controlStep = func {
                 if (contains(globals, "tactical_radar")) {
                     tactical_radar.openKrokiForAutoland();
                 }
-                gui.popupTip("HEDEFE VARILDI (" ~ targetAptId ~ ") — Bekleme turunda pist sec!", 3.5);
+                gui.popupTip("ARRIVED AT TARGET (" ~ targetAptId ~ ") — Select runway in holding pattern!", 3.5);
             }
         }
     } elsif (phase == "GOAROUND") {
@@ -312,18 +312,18 @@ var controlStep = func {
         var gaMaxHighFt = isMountainApproach ? 260.0  : 195.0;
         if (alongM < 1800.0 and alongM > -200.0 and wheelAgl > 40.0) {
             if (alongM < gaHighGateM and gsHighFt > gaMaxHighFt) {
-                gaReason = "COK YUKSEK";
+                gaReason = "TOO HIGH";
             } elsif (gaSinkSec >= 0.75) {
-                gaReason = "SERT DALIS";
+                gaReason = "HIGH SINK RATE";
             } elsif (iasKt > effVapp + 36.0) {
-                gaReason = "ASIRI HIZ";
+                gaReason = "OVERSPEED";
             } elsif (math.abs(rightOffM) > 110.0 and distNM < 0.95) {
-                gaReason = "PIST DISI";
+                gaReason = "OFF CENTERLINE";
             } elsif (math.abs(trkOffRwy) > 28.0 and distNM < 0.90) {
-                gaReason = "HIZA BOZUK";
+                gaReason = "UNALIGNED";
             }
         } elsif (alongM < -math.max(450.0, targetRwyLenM * 0.60) and wheelAgl > 75.0) {
-            gaReason = "PIST GECILDI";
+            gaReason = "OVERSHOT RWY";
         }
 
         if (gaReason != nil) {
@@ -342,7 +342,7 @@ var controlStep = func {
         }
     } elsif (phase == "FLARE") {
         if (alongM < -math.max(350.0, targetRwyLenM * 0.72) and wheelAgl > 10.0) {
-            triggerGoAround(now, "PIST SONU", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
+            triggerGoAround(now, "END OF RWY", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
         }
     }
 
@@ -431,7 +431,7 @@ var init = func {
     ctrlTimer = maketimer(DT, controlStep);
     ctrlTimer.start();
 
-    print(sprintf("autoland: yuklendi v30 (3-Katman + Evrensel-TO/GA + Karelere-Bolunmus 30NM-192N-Vadi/Dis-Tunel + Nil-Karo-Korumasi + VNAV) | profil=%s | xml=%d fdm=%s | vCrz=%.0f vInt=%.0f vApp=%.0f gear=%.1fft | vnav=%d",
+    print(sprintf("autoland: loaded v30 (3-Layer + Universal-TO/GA + Sliced 30NM-192N-Valley/Outer-Tunnel + Nil-Tile-Guard + VNAV) | profile=%s | xml=%d fdm=%s | vCrz=%.0f vInt=%.0f vApp=%.0f gear=%.1fft | vnav=%d",
                   prof.name, xmlInfo.parsed, xmlInfo.fdm, prof.vCruise, prof.vInt, prof.vApp, prof.gearHgtFt, isVnavEnabled()));
 };
 

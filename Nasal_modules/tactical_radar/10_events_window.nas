@@ -10,13 +10,10 @@ var checkAutoGroundTransitions = func {
         userDismissedGroundMap = 0;
     }
 
-    # Otomatik Buyume: Gercek ucustan inip gs <= 3 kt olunca (kullanici kapatmadiysa)
-    if (gndWasAirborne and onGnd and gs <= 3.0 and !userDismissedGroundMap and !groundMode) {
+    # Otomatik yer/park krokisi acilisi kaldirildi: iniste radar acik kalir,
+    # Alt+P ile paneller kapaliysa da kendiliginden acilmaz (manuel [PARK/YER] butonu aktif).
+    if (gndWasAirborne and onGnd and gs <= 3.0) {
         gndWasAirborne = 0;
-        if (contains(globals, "tactical_radar_kroki")) {
-            tactical_radar_kroki.openGroundMode(0);
-        }
-        return;
     }
 
     # Otomatik Kuculme: Kalkis kosusunda gs >= 45 kt veya yerden kesilince
@@ -164,14 +161,14 @@ var onCompactClick = func(e) {
                     }
                     if (x >= 164 and x <= 238) { openKrokiForAutoland(); return; }
                     if (x >= 242 and x <= 306) {
-                        if (contains(globals, "autoland")) autoland.stop("TO/GA iptal edildi — duz ucus devralindi");
+                        if (contains(globals, "autoland")) autoland.stop("TO/GA cancelled — level flight engaged");
                         drawCompactRadar();
                         return;
                     }
                 } else {
                     if (x >= 144 and x <= 226) { openKrokiForAutoland(); return; }
                     if (x >= 230 and x <= 306) {
-                        if (contains(globals, "autoland")) autoland.stop("TO/GA iptal edildi — duz ucus devralindi");
+                        if (contains(globals, "autoland")) autoland.stop("TO/GA cancelled — level flight engaged");
                         drawCompactRadar();
                         return;
                     }
@@ -179,7 +176,7 @@ var onCompactClick = func(e) {
             } elsif (size(curRwy) == 0) {
                 if (x >= 144 and x <= 226) { openKrokiForAutoland(); return; }
                 if (x >= 230 and x <= 306) {
-                    if (contains(globals, "autoland")) autoland.stop("Oto-Seyir iptal edildi");
+                    if (contains(globals, "autoland")) autoland.stop("Auto-Cruise cancelled");
                     drawCompactRadar();
                     return;
                 }
@@ -190,7 +187,7 @@ var onCompactClick = func(e) {
                     return;
                 }
                 if (x >= 212 and x <= 306) {
-                    if (contains(globals, "autoland")) autoland.stop("Autoland iptal edildi");
+                    if (contains(globals, "autoland")) autoland.stop("Autoland cancelled");
                     drawCompactRadar();
                     return;
                 }
@@ -325,7 +322,7 @@ var createCompactRadar = func {
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
     topBackGrp.createChild("text")
-        .setText("BUYUT")
+        .setText("EXPAND")
         .setAlignment("center-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(9.0)
@@ -338,7 +335,7 @@ var createCompactRadar = func {
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
     topBackGrp.createChild("text")
-        .setText("< GERI")
+        .setText("< BACK")
         .setAlignment("center-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(10)
@@ -354,7 +351,7 @@ var createCompactRadar = func {
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
     btnGndSizeTxt = topGroundGrp.createChild("text")
-        .setText("KUCULT")
+        .setText("SHRINK")
         .setAlignment("center-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(8.8)
@@ -397,7 +394,7 @@ var createCompactRadar = func {
         .setColor(0.96, 0.82, 0.46, 0.75)
         .setStrokeLineWidth(1.0);
     parkBtnGrp.createChild("text")
-        .setText("PARK / YER")
+        .setText("PARK / GND")
         .setAlignment("center-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(8.2)
@@ -441,7 +438,7 @@ var createCompactRadar = func {
         .setStrokeLineWidth(0.9);
 
     txtTarget = radarRoot.createChild("text")
-        .setText("OTO MOD")
+        .setText("AUTO MODE")
         .setAlignment("left-center")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(10.5)

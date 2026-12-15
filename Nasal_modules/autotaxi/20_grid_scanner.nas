@@ -154,7 +154,7 @@ var tryLoadScanCache = func(id, data, ref) {
     scanState.scannedCount = size(hits);
     scanState.totalCount   = size(hits);
     finalizeAirportScan(1);
-    print(sprintf("autotaxi: %s tarama onbellekten yuklendi (%d sert nokta, 0 sn)", id, size(hits)));
+    print(sprintf("autotaxi: %s surface scan loaded from cache (%d paved points, 0s)", id, size(hits)));
     return 1;
 };
 
@@ -316,7 +316,7 @@ var finalizeAirportScan = func(fromCache = 0) {
         tactical_radar_kroki.markDirty();
     }
 
-    print(sprintf("autotaxi: %s 10m taramasi bitti | nokta=%d/%d | sert=%d | yeni_arc=%d | yeni_park=%d",
+    print(sprintf("autotaxi: %s 10m surface scan complete | points=%d/%d | paved=%d | new_arcs=%d | new_parks=%d",
                   data.aptId, st.scannedCount, st.totalCount, size(st.hits), addedEdges, addedParks));
 };
 
@@ -414,7 +414,7 @@ var startAirportBoundaryScan = func(icao, force = 0) {
     scanState.urgentMode   = 0;
 
     updateScanBatchPace();
-    print(sprintf("autotaxi: %s 10m sinir taramasi basladi (%dx%d = %d nokta, hiz=%d/tik)",
+    print(sprintf("autotaxi: %s 10m boundary scan started (%dx%d = %d points, rate=%d/tick)",
                   id, cols, rows, cols * rows, scanState.batchPerTick));
     return 1;
 };

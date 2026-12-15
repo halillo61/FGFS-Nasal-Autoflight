@@ -93,7 +93,7 @@ var sysidLoad = func {
     }
     sysid.loaded = 1;
     sysid.dirty  = 0;
-    print(sprintf("autoland: [SYSID] profil diskten yuklendi (%s | rollA=%.1f pitchA=%.1f spool=%.2fs flare=%+.1f° thrN=%d)",
+    print(sprintf("autoland: [SYSID] profile loaded from disk (%s | rollA=%.1f pitchA=%.1f spool=%.2fs flare=%+.1f° thrN=%d)",
                   sysid.acKey, sysid.rollAuth, sysid.pitchAuth, sysid.spoolLag, sysid.flareBias, sysid.samplesThr));
     return 1;
 };
@@ -253,13 +253,13 @@ var sysidFinishLanding = func {
         # Zipladiysa bir dahaki iniste burun kaldirmayi azalt
         sysid.flareBias = math.clamp(sysid.flareBias - 0.45, -2.5, 2.5);
         sysid.dirty = 1;
-        print(sprintf("autoland: [SYSID] iniste ziplama (%d temas) tespit edildi -> flareBias=%+.2f°",
+        print(sprintf("autoland: [SYSID] bounced landing (%d contacts) detected -> flareBias=%+.2f°",
                       sysid.tdCount, sysid.flareBias));
     } elsif (sysid.tdCount == 1 and sysid.tdMinVs < -420.0) {
         # Cok sert oturduysa hafifce daha fazla flare ver
         sysid.flareBias = math.clamp(sysid.flareBias + 0.30, -2.5, 2.5);
         sysid.dirty = 1;
-        print(sprintf("autoland: [SYSID] sert inis (%.0f fpm) -> flareBias=%+.2f°",
+        print(sprintf("autoland: [SYSID] hard landing (%.0f fpm) -> flareBias=%+.2f°",
                       sysid.tdMinVs, sysid.flareBias));
     }
     sysid.tdCount = 0;

@@ -38,7 +38,7 @@ var planVnavCruise = func(ac, distNM, acAltFt) {
     baseCruiseAltFt = vnavCruiseAltFt;
     terrainReqAltFt = vnavCruiseAltFt;
 
-    print(sprintf("autoland: VNAV plani -> %s | seyir=%.0fft (FL%03d) | kapi=%.0fft | mesafe=%.1fNM",
+    print(sprintf("autoland: VNAV plan -> %s | cruise=%.0fft (FL%03d) | gate=%.0fft | dist=%.1fNM",
                   targetAptId, vnavCruiseAltFt, int(vnavCruiseAltFt / 100.0), gateAltFt, distNM));
 };
 
@@ -51,17 +51,17 @@ var toggleVnav = func {
         var distNM = (ac != nil and targetTdCoord != nil) ? (ac.distance_to(targetTdCoord) * M_TO_NM) : 0.0;
         if (nv) {
             planVnavCruise(ac, distNM, acAltFt);
-            gui.popupTip(sprintf("VNAV TIRMANIS/SEYIR: ACIK (FL%03d -> Oto TOD)", int(vnavCruiseAltFt / 100.0)), 2.5);
+            gui.popupTip(sprintf("VNAV CLIMB/CRUISE: ON (FL%03d -> Auto TOD)", int(vnavCruiseAltFt / 100.0)), 2.5);
         } else {
             vnavStage = "OFF";
             var minCrz = (targetRwyElevM * M_TO_FT) + ((prof.vCruise > 200.0) ? 3500.0 : 2500.0);
             baseCruiseAltFt = math.clamp(math.max(acAltFt, minCrz), minCrz, (prof.vCruise > 200.0) ? 24000.0 : 12000.0);
             terrainReqAltFt = baseCruiseAltFt;
             cruiseTgtAltFt  = acAltFt;
-            gui.popupTip("VNAV TIRMANIS/SEYIR: KAPALI (Mevcut irtifada serbest seyir)", 2.2);
+            gui.popupTip("VNAV CLIMB/CRUISE: OFF (Free cruise at current altitude)", 2.2);
         }
     } else {
-        gui.popupTip(nv ? "VNAV TIRMANIS/SEYIR/TOD: ACIK" : "VNAV TIRMANIS/SEYIR/TOD: KAPALI", 2.0);
+        gui.popupTip(nv ? "VNAV CLIMB/CRUISE/TOD: ON" : "VNAV CLIMB/CRUISE/TOD: OFF", 2.0);
     }
     return nv;
 };
@@ -71,18 +71,18 @@ var toggleVnav = func {
 var startCruise = func(aptId) {
     prof = buildUniversalProfile();
     if (isHeli) {
-        gui.popupTip("Oto-Seyir / Autoland sabit kanatli ucaklar icindir", 2.5);
+        gui.popupTip("Auto-Cruise / Autoland is for fixed-wing aircraft only", 2.5);
         return 0;
     }
     if (isOnGround()) {
-        gui.popupTip("Oto-Seyir havadayken baslatilabilir", 2.2);
+        gui.popupTip("Auto-Cruise can only be engaged airborne", 2.2);
         return 0;
     }
 
     var err = [];
     var apt = call(airportinfo, [aptId], nil, nil, err);
     if (size(err) > 0 or apt == nil or apt.lat == nil or apt.lon == nil) {
-        gui.popupTip("Oto-Seyir: Havaalani bulunamadi (" ~ aptId ~ ")", 2.5);
+        gui.popupTip("Auto-Cruise: Airport not found (" ~ aptId ~ ")", 2.5);
         return 0;
     }
 
@@ -134,7 +134,7 @@ var startCruise = func(aptId) {
     logPhase("CRUISE", distNM, 0, getprop("/position/altitude-agl-ft") or 0, 0, lastIasKt, lastPitchDeg);
 
     var vnavMsg = (vnavStage != "OFF") ? sprintf(" | VNAV FL%03d", int(vnavCruiseAltFt / 100.0)) : "";
-    gui.popupTip(sprintf("OTO-SEYIR AKTIF: %s (%.1f NM%s | %s) [Alt+L: Pist Sec / Iptal]",
+    gui.popupTip(sprintf("AUTO-CRUISE ACTIVE: %s (%.1f NM%s | %s) [Alt+L: Select RWY / Cancel]",
                          targetAptId, distNM, vnavMsg, prof.name), 3.0);
     return 1;
 };
@@ -144,18 +144,18 @@ var startCruise = func(aptId) {
 var start = func(aptId, rwyId) {
     prof = buildUniversalProfile();
     if (isHeli) {
-        gui.popupTip("Autoland su an sabit kanatli ucaklar icindir", 2.5);
+        gui.popupTip("Autoland is currently for fixed-wing aircraft only", 2.5);
         return 0;
     }
     if (isOnGround()) {
-        gui.popupTip("Autoland havadayken baslatilabilir", 2.2);
+        gui.popupTip("Autoland can only be engaged airborne", 2.2);
         return 0;
     }
 
     var err = [];
     var apt = call(airportinfo, [aptId], nil, nil, err);
     if (size(err) > 0 or apt == nil or apt.runways == nil or !contains(apt.runways, rwyId)) {
-        gui.popupTip("Autoland: Pist verisi bulunamadi (" ~ aptId ~ " " ~ rwyId ~ ")", 2.5);
+        gui.popupTip("Autoland: Runway data not found (" ~ aptId ~ " " ~ rwyId ~ ")", 2.5);
         return 0;
     }
 
@@ -244,7 +244,7 @@ var start = func(aptId, rwyId) {
     setprop(ACTIVE_PROP, 1);
     logPhase(initPhase, distNM, 0, getprop("/position/altitude-agl-ft") or 0, 0, lastIasKt, lastPitchDeg);
 
-    gui.popupTip(sprintf("AUTOLAND AKTIF: %s RWY %s (%s) [Alt+L: Iptal]",
+    gui.popupTip(sprintf("AUTOLAND ACTIVE: %s RWY %s (%s) [Alt+L: Cancel]",
                          targetAptId, targetRwyId, prof.name), 3.0);
     return 1;
 };
@@ -254,7 +254,7 @@ var start = func(aptId, rwyId) {
 var startToga = func {
     prof = buildUniversalProfile();
     if (isHeli) {
-        gui.popupTip("TO/GA su an sabit kanatli ucaklar icindir", 2.5);
+        gui.popupTip("TO/GA is currently for fixed-wing aircraft only", 2.5);
         return 0;
     }
 
@@ -273,7 +273,7 @@ var startToga = func {
 
     if (active and !onGnd and (phase == "APPROACH" or phase == "FLARE") and targetTdCoord != nil) {
         var dNm = ac.distance_to(targetTdCoord) * M_TO_NM;
-        triggerGoAround(now, "TO/GA BUTONU", dNm, 0.0, wheelAgl, vsFpm, iasKt, curPitch);
+        triggerGoAround(now, "TO/GA BUTTON", dNm, 0.0, wheelAgl, vsFpm, iasKt, curPitch);
         return 1;
     }
 
@@ -285,7 +285,7 @@ var startToga = func {
     var nearApt     = airportinfo();
     var centerCoord = ac;
     var baseElevFt  = acAltFt;
-    togaDepAptId    = "KALKIS";
+    togaDepAptId    = "TAKEOFF";
     togaHdg         = normdeg360(acHdg);
     togaUseRwyCtr   = 0;
     targetRwyId     = "";
@@ -414,14 +414,14 @@ var startToga = func {
     setprop(ACTIVE_PROP, 1);
     logPhase(initPh, 0.0, 0.0, wheelAgl, vsFpm, iasKt, curPitch);
 
-    print(sprintf("autoland: [TO/GA BASLATILDI] %s %s | hdg=%03.0f° | 30NM-MaxArazi=%.0fft -> Hedef=%.0fft | motorHazir=%d | ucak=%s (vApp=%.0f vInt=%.0f vCrz=%.0f gear=%.1fft)",
+    print(sprintf("autoland: [TO/GA ENGAGED] %s %s | hdg=%03.0f° | 30NM-MaxTerr=%.0fft -> Tgt=%.0fft | engReady=%d | ac=%s (vApp=%.0f vInt=%.0f vCrz=%.0f gear=%.1fft)",
                   togaDepAptId, (size(targetRwyId) > 0 ? ("RWY " ~ targetRwyId) : ""),
                   togaHdg, togaMaxTerrFt, togaSafeAltFt, engReady, prof.name,
                   prof.vApp, prof.vInt, prof.vCruise, prof.gearHgtFt));
 
     var startMsg = (initPh == "TOGA_START")
-        ? sprintf("TO/GA: Cold & Dark Motor Baslatiliyor -> Kalkis -> %.0f ft (30NM+500)", togaSafeAltFt)
-        : sprintf("TO/GA AKTIF: HDG %03.0f° -> %.0f ft (30NM Topografya + 500ft | %s)", togaHdg, togaSafeAltFt, prof.name);
+        ? sprintf("TO/GA: Cold & Dark Engine Start -> Takeoff -> %.0f ft (30NM+500)", togaSafeAltFt)
+        : sprintf("TO/GA ACTIVE: HDG %03.0f° -> %.0f ft (30NM Terrain + 500ft | %s)", togaHdg, togaSafeAltFt, prof.name);
     gui.popupTip(startMsg, 3.8);
     return 1;
 };

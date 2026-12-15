@@ -304,7 +304,7 @@ var finishRouteJob = func(job, ac) {
     targetFafCoord        = wps[nw - 1].coord;
     baseInterceptStg      = 0;
 
-    print(sprintf("autoland: 30NM vadi rotasi hazir (%s RWY %s | %d nokta | dagModu=%d | yuklu=%d/%d | eksikKaro=%d | maxArazi=%.0fft | bas=%.0fft -> tunel=%.0fft)",
+    print(sprintf("autoland: 30NM valley route ready (%s RWY %s | %d wpts | mtnMode=%d | loaded=%d/%d | missingTiles=%d | maxTerr=%.0fft | init=%.0fft -> tunnel=%.0fft)",
                   targetAptId, targetRwyId, nw, isMountainApproach, job.loadedCnt, nNodes, routeHasUnloaded,
                   maxRouteTerr, wps[0].altFt, wps[nw - 1].altFt));
 };
@@ -459,7 +459,7 @@ var triggerGoAround = func(nowSec, reason, distNM, rightOffM, wheelAgl, vsFpm, i
     flareRetardOn  = 0;
     smoothTgtVs    = math.max(vsFpm, 500.0);
     logPhase("GOAROUND", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
-    gui.popupTip("PAS GECILIYOR (" ~ reason ~ ") — Meydan turuyla tekrar tünele giriliyor!", 3.5);
+    gui.popupTip("GO-AROUND (" ~ reason ~ ") — Re-entering approach pattern!", 3.5);
 };
 
 var initControlState = func(keepLearning = 0) {

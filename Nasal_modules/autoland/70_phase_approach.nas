@@ -75,14 +75,14 @@ var runPhaseRollout = func(c) {
         smoothRud += (rudCmd - smoothRud) * 0.22;
         setprop("/controls/flight/rudder", smoothRud);
 
-        updateBanner(sprintf("AUTOLAND [FREN]  %s RWY %s  |  %.0fkt | SAPMA %+.0fm",
+        updateBanner(sprintf("AUTOLAND [ROLLOUT]  %s RWY %s  |  %.0fkt | XTRK %+.0fm",
                              targetAptId, targetRwyId, gsKt, rightOffM), 1);
 
         if (gsKt <= 3.0 and dtRoll > 1.5) {
             setprop("/controls/gear/brake-parking", 1);
             sysidFinishLanding();
-            print(sprintf("autoland: TAMAMLANDI %s RWY %s | final xtrk=%+.1fm", targetAptId, targetRwyId, rightOffM));
-            stop(sprintf("AUTOLAND TAMAMLANDI! (%s RWY %s - Duruldu)", targetAptId, targetRwyId));
+            print(sprintf("autoland: COMPLETE %s RWY %s | final xtrk=%+.1fm", targetAptId, targetRwyId, rightOffM));
+            stop(sprintf("AUTOLAND COMPLETE! (%s RWY %s - Stopped)", targetAptId, targetRwyId));
         }
         return;
 };
@@ -162,11 +162,11 @@ var runPhaseApproach = func(c) {
             targetSpd      = prof.vInt + (distMix * turnDamp * (vBaseBrisk - prof.vInt));
         }
 
-        var wpStepStr = (routeJob != nil) ? "ROTA HESAPLANIYOR" : ((nRtB > 0) ? sprintf("VADI %d/%d %.0fft", approachRouteIdx + 1, nRtB, tgtAltFt) : sprintf("%.0fkt", targetSpd));
+        var wpStepStr = (routeJob != nil) ? "COMPUTING ROUTE" : ((nRtB > 0) ? sprintf("VALLEY %d/%d %.0fft", approachRouteIdx + 1, nRtB, tgtAltFt) : sprintf("%.0fkt", targetSpd));
         var bAmb = 0;
-        if (avoidMode == "RIGHT") { wpStepStr = sprintf("SAGDAN +%d°", int(avoidAngleDeg)); bAmb = 1; }
-        elsif (avoidMode == "LEFT") { wpStepStr = sprintf("SOLDAN %d°", int(avoidAngleDeg)); bAmb = 1; }
-        elsif (avoidMode == "CLIMB") { wpStepStr = sprintf("TEPE -> %.0fft", tgtAltFt); bAmb = 1; }
+        if (avoidMode == "RIGHT") { wpStepStr = sprintf("RIGHT +%d°", int(avoidAngleDeg)); bAmb = 1; }
+        elsif (avoidMode == "LEFT") { wpStepStr = sprintf("LEFT %d°", int(avoidAngleDeg)); bAmb = 1; }
+        elsif (avoidMode == "CLIMB") { wpStepStr = sprintf("TERRAIN -> %.0fft", tgtAltFt); bAmb = 1; }
         updateBanner(sprintf("AUTOLAND [BASE] %s RWY %s | %.1fNM | %s",
                              targetAptId, targetRwyId, distNM, wpStepStr), bAmb);
 
@@ -205,7 +205,7 @@ var runPhaseApproach = func(c) {
         targetVsFpm     = smoothTgtVs;
         targetSpd       = prof.vInt;
 
-        updateBanner(sprintf("AUTOLAND [TEK DONUS] %s RWY %s | %.1fNM | %.0f°",
+        updateBanner(sprintf("AUTOLAND [FINAL TURN] %s RWY %s | %.1fNM | %.0f°",
                              targetAptId, targetRwyId, distNM, remDeg), (turnTerrainFloorFt - 450.0 > acAltFt) ? 1 : 0);
 
     } elsif (phase == "APPROACH") {
@@ -290,7 +290,7 @@ var runPhaseApproach = func(c) {
             (lastAppLogNm > 2.0 and distNM <= 2.0) or
             (lastAppLogNm > 1.0 and distNM <= 1.0) or
             (lastAppLogNm > 0.5 and distNM <= 0.5)) {
-            print(sprintf("autoland: [SUZULUS %.1fNM] xtrk=%+.1fm roll=%+.1f/%+.1f° gsErr=%+.0fft wAGL=%.0fft VS=%+.0f/%+.0ffpm IAS=%.0fkt (vApp=%.0f P=%.2fx R=%.2fx)",
+            print(sprintf("autoland: [APPROACH %.1fNM] xtrk=%+.1fm roll=%+.1f/%+.1f° gsErr=%+.0fft wAGL=%.0fft VS=%+.0f/%+.0ffpm IAS=%.0fkt (vApp=%.0f P=%.2fx R=%.2fx)",
                           distNM, rightOffM, curRoll, targetRoll, -altErr, wheelAgl, vsFpm, targetVsFpm, iasKt, liveVapp, adaptPitchGain, adaptRollGain));
         }
         lastAppLogNm = distNM;
@@ -318,7 +318,7 @@ var runPhaseApproach = func(c) {
         }
         verifyAndFallbackGearDown(now);
 
-        updateBanner(sprintf("AUTOLAND [SUZULUS] %s %s | %.1fNM | %+.0fm | GS %+.0fft",
+        updateBanner(sprintf("AUTOLAND [APPROACH] %s %s | %.1fNM | %+.0fm | GS %+.0fft",
                              targetAptId, targetRwyId, distNM, rightOffM, -altErr), 0);
 
     } elsif (phase == "FLARE") {

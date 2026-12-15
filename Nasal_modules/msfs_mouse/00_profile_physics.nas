@@ -284,9 +284,9 @@ var getEffectiveRudderAutoCenter = func {
 };
 
 var getProfileLabel = func {
-    if (activeProfile == "heli") return "Helikopter";
-    if (activeProfile == "jet")  return "Savas Jeti";
-    return "Genel Havacilik";
+    if (activeProfile == "heli") return "Helicopter";
+    if (activeProfile == "jet")  return "Fighter Jet";
+    return "General Aviation";
 };
 
 # --- Yoke Yakalama (Pickup) Korumasi ---
@@ -299,13 +299,13 @@ var armYokePickupIfNeeded = func(targetX, targetY, notify) {
         math.abs(m[1] - targetY) > YOKE_PICKUP_RADIUS) {
         yokePickup = 1;
         if (notify) {
-            gui.popupTip("Imleci merkeze getir (Yoke bekliyor)", 2.0);
+            gui.popupTip("Center cursor to engage yoke", 2.0);
         }
     } else {
         yokePickup = 0;
         syncSmoothedFromProps();
         if (notify) {
-            gui.popupTip("Yoke Aktif", 1.2);
+            gui.popupTip("Yoke Active", 1.2);
         }
     }
 };
@@ -316,7 +316,7 @@ var checkYokePickup = func(nx, ny) {
         math.abs(ny - pickupTargetY) <= YOKE_PICKUP_RADIUS) {
         yokePickup = 0;
         syncSmoothedFromProps();
-        gui.popupTip("Yoke Aktif", 1.2);
+        gui.popupTip("Yoke Active", 1.2);
         return 1;
     }
     return 0;

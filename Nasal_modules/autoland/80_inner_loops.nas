@@ -220,7 +220,7 @@ var runInnerLoops = func(c) {
             abLagSec = 0.0;
             if (milThrLearned and !milThrLogged) {
                 milThrLogged = 1;
-                print(sprintf("autoland: canli motor MIL esigi ogrenildi (dryMax=%.2f)", adaptMilThr));
+                print(sprintf("autoland: live engine MIL threshold learned (dryMax=%.2f)", adaptMilThr));
             }
             var machChk = getprop("/velocities/mach") or 0.0;
             if (tPosIsTwoScale and tPosLive != nil and tPosLive < 0.95 and machChk < 0.95 and
@@ -289,11 +289,16 @@ var runInnerLoops = func(c) {
 
         var sbTgt         = 0.0;
         var noAirSp       = contains(prof, "noAirSpoiler") ? prof.noAirSpoiler : 0;
-        var highBaseDesc  = (phase == "BASE" and relAltFt > turnAltCeiling + 350.0 and avoidMode == "CLEAR");
-        var steepDiveDesc = ((phase == "BASE" or phase == "APPROACH") and targetVsFpm < -1650.0 and wheelAgl > 300.0 and avoidMode == "CLEAR" and spdErr < 5.0);
+        var thrDemandsPower = (smoothThr > 0.48 or thrCmd > 0.52 or spdErr > -2.0);
+        var highBaseDesc  = (phase == "BASE" and relAltFt > turnAltCeiling + 350.0 and avoidMode == "CLEAR" and spdErr < -8.0);
+        var steepDiveDesc = ((phase == "BASE" or phase == "APPROACH") and targetVsFpm < -1650.0 and wheelAgl > 300.0 and avoidMode == "CLEAR" and spdErr < -8.0);
         var crzOverspd    = (phase == "CRUISE" and (spdErr < -24.0 or machNowT > 0.85));
         var sbSpdThresh   = (phase == "APPROACH" and wheelAgl > 220.0) ? -8.0 : (sbLatchOn ? -9.0 : -18.0);
-        if (!noAirSp and phase != "FLARE" and phase != "GOAROUND" and
+        if (thrDemandsPower and !crzOverspd) {
+            sbLatchOn = 0;
+            sbTgt = 0.0;
+            smoothSpdBrk = 0.0;
+        } elsif (!noAirSp and phase != "FLARE" and phase != "GOAROUND" and
             phase != "TOGA_START" and phase != "TOGA_ROLL" and phase != "TOGA_CLIMB" and
             !(phase == "BASE" and (wheelAgl < 900.0 or avoidMode == "CLIMB")) and
             (!(phase == "CRUISE" and avoidMode == "CLIMB") or crzOverspd) and

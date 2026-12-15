@@ -141,13 +141,13 @@ var openGroundMode = func(expandNow = 1) {
     var nearest = airportinfo();
     var aptId   = (nearest != nil) ? nearest.id : string.uc(getprop(tactical_radar.TARGET_PROP) or "");
     if (size(aptId) < 3) {
-        gui.popupTip("Yer krokisi icin yakin havaalani bulunamadi", 2.2);
+        gui.popupTip("No nearby airport found for ground chart", 2.2);
         return;
     }
 
     var data = autotaxi.loadAirportGroundData(aptId);
     if (data == nil or data.aptObj == nil) {
-        gui.popupTip("Havaalani verisi yuklenemedi: " ~ aptId, 2.2);
+        gui.popupTip("Failed to load airport data: " ~ aptId, 2.2);
         return;
     }
 
@@ -223,7 +223,7 @@ var drawGroundView = func(ac) {
     tactical_radar.parkBtnGrp.hide();
     tactical_radar.topGroundGrp.show();
     if (tactical_radar.btnGndSizeTxt != nil) {
-        tactical_radar.btnGndSizeTxt.setText(tactical_radar.expanded ? "KUCULT" : "BUYUT");
+        tactical_radar.btnGndSizeTxt.setText(tactical_radar.expanded ? "SHRINK" : "EXPAND");
     }
     tactical_radar.btnTogaBox.hide();   tactical_radar.btnTogaTxt.hide();
     tactical_radar.btnCruiseBox.hide(); tactical_radar.btnCruiseTxt.hide();
@@ -241,8 +241,8 @@ var drawGroundView = func(ac) {
                     ? int(autotaxi.getScanProgress(gndAptId) * 100.0) : 0;
 
     titleEl.setColor(isUrgent ? 1.0 : 1.0, isUrgent ? 0.52 : 0.86, isUrgent ? 0.24 : 0.28, 0.98)
-           .setText(isScanNow ? sprintf("YER: %s TAR %d%%", gndAptId, scanPct)
-                              : sprintf("YER: %s (%.1fx)", gndAptId, gndZoom));
+           .setText(isScanNow ? sprintf("GND: %s SCAN %d%%", gndAptId, scanPct)
+                              : sprintf("GND: %s (%.1fx)", gndAptId, gndZoom));
 
     var m = gndMetrics();
     var scale = m[2];
@@ -458,7 +458,7 @@ var drawGroundView = func(ac) {
                 .setColor(1.0, 0.82, 0.26, 0.96)
                 .setStrokeLineWidth(1.0);
             sGrp.createChild("text")
-                .setText("PISTI TERK ET")
+                .setText("VACATE RWY")
                 .setAlignment("center-center")
                 .setFont("LiberationFonts/LiberationSans-Bold.ttf")
                 .setFontSize(7.6)
@@ -476,7 +476,7 @@ var drawGroundView = func(ac) {
                     .setColor(0.24, 1.0, 0.56, 0.96)
                     .setStrokeLineWidth(1.0);
                 sGrp.createChild("text")
-                    .setText("PIST BASI " ~ rId)
+                    .setText("RWY THR " ~ rId)
                     .setAlignment("center-center")
                     .setFont("LiberationFonts/LiberationSans-Bold.ttf")
                     .setFontSize(7.4)
@@ -489,7 +489,7 @@ var drawGroundView = func(ac) {
         }
 
         sGrp.createChild("text")
-            .setText("N ▲ | Tekerlek: Zoom | Surukle: Pan | Kirmizi: Dolu")
+            .setText("N ▲ | Wheel: Zoom | Drag: Pan | Red: Occupied")
             .setAlignment("left-top")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf")
             .setFontSize(7.0)
@@ -508,8 +508,8 @@ var drawGroundView = func(ac) {
 
     if (isScanNow) {
         dClip.createChild("text")
-            .setText(isUrgent ? sprintf("ERKEN INIS: 10m TARAMA %%%d", scanPct)
-                            : sprintf("10m ZEMIN TARAMASI: %%%d", scanPct))
+            .setText(isUrgent ? sprintf("EARLY LDG: 10m SCAN %d%%", scanPct)
+                            : sprintf("10m GROUND SCAN: %d%%", scanPct))
             .setAlignment("right-top")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf")
             .setFontSize(7.2)
@@ -560,14 +560,14 @@ var drawGroundView = func(ac) {
         infoEl.setColor(1.0, 0.90, 0.28, 0.98).setText(autotaxi.getStatusText());
         tactical_radar.btnCancelBox.reset().rect(200, 310, 104, 25, {"border-radius": 5})
             .setColorFill(0.36, 0.05, 0.04, 0.96).setColor(1.0, 0.34, 0.24, 0.98).setStrokeLineWidth(1.3);
-        tactical_radar.btnCancelTxt.setText("TAKSI IPTAL").setColor(1.0, 0.92, 0.86, 0.98).setTranslation(252, 323);
+        tactical_radar.btnCancelTxt.setText("CANCEL TAXI").setColor(1.0, 0.92, 0.86, 0.98).setTranslation(252, 323);
         tactical_radar.btnCancelBox.show();
         tactical_radar.btnCancelTxt.show();
     } else {
         if (contains(globals, "autotaxi") and autotaxi.isOnGround()) {
             tactical_radar.btnCancelBox.reset().rect(198, 310, 108, 25, {"border-radius": 5})
                 .setColorFill(0.24, 0.16, 0.03, 0.95).setColor(1.0, 0.82, 0.26, 0.96).setStrokeLineWidth(1.2);
-            tactical_radar.btnCancelTxt.setText("PISTI TERK ET").setColor(1.0, 0.95, 0.78, 0.98).setTranslation(252, 323);
+            tactical_radar.btnCancelTxt.setText("VACATE RWY").setColor(1.0, 0.95, 0.78, 0.98).setTranslation(252, 323);
             tactical_radar.btnCancelBox.show();
             tactical_radar.btnCancelTxt.show();
         } else {
@@ -575,10 +575,10 @@ var drawGroundView = func(ac) {
             tactical_radar.btnCancelTxt.hide();
         }
         var msg = isScanNow
-            ? sprintf("%s: %%%d (%d park)", isUrgent ? "Erken inis taramasi" : "10m tarama suruyor", scanPct, size(gndData.parkings))
+            ? sprintf("%s: %d%% (%d stands)", isUrgent ? "Early landing scan" : "10m scan running", scanPct, size(gndData.parkings))
             : ((size(gndData.parkings) > 0)
-                ? "Bos park cebine veya pist ucuna tikla -> Oto-Taksi"
-                : "Groundnet yok: Pist basi / Pisti terk et sec");
+                ? "Click free stand or runway end -> Auto-Taxi"
+                : "No groundnet: Select RWY THR or Vacate RWY");
         infoEl.setColor(isUrgent ? 1.0 : 0.76, isUrgent ? 0.62 : 0.96, isUrgent ? 0.32 : 0.90, 0.95).setText(msg);
     }
 };
@@ -681,7 +681,7 @@ var onGroundWheel = func(deltaY) {
     gndZoom = math.clamp(gndZoom * factor, 0.35, 12.0);
     applyGroundTransform();
     if (contains(globals, "tactical_radar") and tactical_radar.txtRange != nil) {
-        tactical_radar.txtRange.setText(sprintf("YER: %s (%.1fx)", gndAptId, gndZoom));
+        tactical_radar.txtRange.setText(sprintf("GND: %s (%.1fx)", gndAptId, gndZoom));
     }
     scheduleGroundRedraw();
 };

@@ -14,6 +14,7 @@ uninstall() {
            tactical_radar.nas tactical_radar_kroki.nas yoke_hud.nas; do
     rm -f "$FG_HOME/Nasal/$f"
   done
+  rm -f "$FG_HOME/msfs-mice.xml"
   echo "Done. Restart FlightGear to apply."
   exit 0
 }
@@ -50,18 +51,21 @@ fi
 
 mkdir -p "$FG_HOME/Nasal" "$FG_HOME/Nasal_modules"
 
-if [[ -n "$(ls -A "$FG_HOME/Nasal" 2>/dev/null || true)" || -n "$(ls -A "$FG_HOME/Nasal_modules" 2>/dev/null || true)" ]]; then
-  echo "Backing up existing Nasal files to: $BACKUP_DIR"
+if [[ -n "$(ls -A "$FG_HOME/Nasal" 2>/dev/null || true)" || -n "$(ls -A "$FG_HOME/Nasal_modules" 2>/dev/null || true)" || -f "$FG_HOME/msfs-mice.xml" ]]; then
+  echo "Backing up existing Nasal/mouse files to: $BACKUP_DIR"
   mkdir -p "$BACKUP_DIR"
   [[ -d "$FG_HOME/Nasal" ]] && cp -a "$FG_HOME/Nasal" "$BACKUP_DIR/"
   [[ -d "$FG_HOME/Nasal_modules" ]] && cp -a "$FG_HOME/Nasal_modules" "$BACKUP_DIR/"
+  [[ -f "$FG_HOME/msfs-mice.xml" ]] && cp -a "$FG_HOME/msfs-mice.xml" "$BACKUP_DIR/"
 fi
 
-echo "Installing Nasal loaders and Nasal_modules into $FG_HOME ..."
+echo "Installing Nasal loaders, Nasal_modules, and msfs-mice.xml into $FG_HOME ..."
 cp -a "$SRC_DIR/Nasal/." "$FG_HOME/Nasal/"
 cp -a "$SRC_DIR/Nasal_modules/." "$FG_HOME/Nasal_modules/"
+[[ -f "$SRC_DIR/msfs-mice.xml" ]] && cp -a "$SRC_DIR/msfs-mice.xml" "$FG_HOME/msfs-mice.xml"
 
 echo ""
 echo "Installation complete!"
 echo "  Target: $FG_HOME"
+echo "  Mouse config: $FG_HOME/msfs-mice.xml (launch with --config=$FG_HOME/msfs-mice.xml)"
 echo "  Restart FlightGear. Use Alt+J (Settings), Alt+L (Autoland), Alt+M (Radar/Autotaxi), Alt+P (All HUDs)."

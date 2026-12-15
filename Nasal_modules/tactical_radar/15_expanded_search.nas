@@ -34,7 +34,7 @@ var hideExpandedUi = func {
 var syncExpandedUi = func {
     ensureUi();
     if (btnMapTxt != nil) {
-        btnMapTxt.setText(expanded ? "KUC" : "MAP");
+        btnMapTxt.setText(expanded ? "MIN" : "MAP");
     }
     if (icaoBtnGrp != nil) {
         if (expanded and !krokiMode and !groundMode) {
@@ -94,13 +94,13 @@ var submitIcaoSearch = func {
     var raw = getprop(SEARCH_PROP) or "";
     var txt = string.uc(string.trim(raw));
     if (size(txt) < 3) {
-        gui.popupTip("En az 3-4 karakter ICAO kodu yazin (orn. LTFM)", 2.2);
+        gui.popupTip("Enter at least 3-4 ICAO characters (e.g. LTFM)", 2.2);
         return;
     }
     var err = [];
     var apt = call(airportinfo, [txt], nil, nil, err);
     if (size(err) > 0 or apt == nil) {
-        gui.popupTip("Havaalani bulunamadi: " ~ txt, 2.5);
+        gui.popupTip("Airport not found: " ~ txt, 2.5);
         return;
     }
     setManualTarget(apt.id);
@@ -117,7 +117,7 @@ var openIcaoSearchDialog = func {
 
     var hdr = dlg.addChild("group");
     hdr.set("layout", "hbox");
-    hdr.addChild("text").set("label", "Uzak Havaalani Ara (ICAO)");
+    hdr.addChild("text").set("label", "Search Airport (ICAO)");
     hdr.addChild("empty").set("stretch", "1");
     var xBtn = hdr.addChild("button");
     xBtn.set("pref-width", 20);
@@ -129,7 +129,7 @@ var openIcaoSearchDialog = func {
     dlg.addChild("hrule");
 
     var msg = dlg.addChild("text");
-    msg.set("label", "Kutuya tiklayip ICAO yazin (orn. LTFM, LTBS, LFMN, EDDF, KJFK):");
+    msg.set("label", "Click box and enter ICAO (e.g. LTFM, LTBS, LFMN, EDDF, KJFK):");
 
     var inp = dlg.addChild("input");
     inp.set("name", "icao-input");
@@ -144,7 +144,7 @@ var openIcaoSearchDialog = func {
     btns.addChild("empty").set("stretch", "1");
 
     var okBtn = btns.addChild("button");
-    okBtn.set("legend", "ARA");
+    okBtn.set("legend", "SEARCH");
     okBtn.set("default", 1);
     okBtn.set("key", "Enter");
     okBtn.setBinding("dialog-apply");
@@ -152,7 +152,7 @@ var openIcaoSearchDialog = func {
     okBtn.setBinding("dialog-close");
 
     var cancelBtn = btns.addChild("button");
-    cancelBtn.set("legend", "IPTAL");
+    cancelBtn.set("legend", "CANCEL");
     cancelBtn.set("key", "Esc");
     cancelBtn.setBinding("dialog-close");
 

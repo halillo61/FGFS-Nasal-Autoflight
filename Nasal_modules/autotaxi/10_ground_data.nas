@@ -202,10 +202,10 @@ var buildGraphFromTaxiLines = func(data) {
 
     if (size(tmpArcs) >= 12 and totalLenM >= 300.0) {
         data.hasGroundnet = 1;
-        print(sprintf("autotaxi: %s 120 sari cizgiden ag uretildi | dugum=%d | kenar=%d | uzunluk=%.0fm",
+        print(sprintf("autotaxi: %s network built from 120 taxi lines | nodes=%d | edges=%d | length=%.0fm",
                       data.aptId, size(nodeIds), size(tmpArcs), totalLenM));
     } else {
-        print(sprintf("autotaxi: %s 120 cizgisi yetersiz (kenar=%d, %.0fm) -> tam zemin taramasi beklenecek",
+        print(sprintf("autotaxi: %s insufficient 120 taxi lines (edges=%d, %.0fm) -> awaiting full surface scan",
                       data.aptId, size(tmpArcs), totalLenM));
     }
 };
@@ -481,7 +481,7 @@ var loadAirportGroundData = func(icao) {
     }
 
     airportCache[id] = data;
-    print(sprintf("autotaxi: %s yuklendi | groundnet=%d | park=%d | dugum=%d | arc=%d | fbSide=%d",
+    print(sprintf("autotaxi: %s loaded | groundnet=%d | park=%d | nodes=%d | arcs=%d | fbSide=%d",
                   id, data.hasGroundnet, size(data.parkings), size(keys(data.nodes)), size(data.arcs), data.fallbackSide));
     return data;
 };

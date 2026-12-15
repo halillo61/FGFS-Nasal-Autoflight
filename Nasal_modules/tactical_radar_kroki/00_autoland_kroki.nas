@@ -164,7 +164,7 @@ var openKrokiForAutoland = func {
     if (!contains(globals, "tactical_radar")) return;
     var apt = resolveTargetAirportForKroki();
     if (apt == nil) {
-        gui.popupTip("Kroki icin havaalani bulunamadi", 2.0);
+        gui.popupTip("No airport found for chart", 2.0);
         return;
     }
     krokiAptId  = apt.id;
@@ -178,7 +178,7 @@ var openKrokiForAutoland = func {
     tactical_radar.positionWindows();
     tactical_radar.updateRadarVisibility();
     tactical_radar.redrawActive();
-    gui.popupTip("KROKI: " ~ apt.id ~ " — Inmek istedigin piste tikla (Tab: Imlec)", 2.8);
+    gui.popupTip("CHART: " ~ apt.id ~ " — Click runway to land (Tab: Cursor)", 2.8);
 };
 
 var onAutolandTrigger = func {
@@ -191,7 +191,7 @@ var onAutolandTrigger = func {
         }
         tactical_radar.krokiMode = 0;
         if (contains(globals, "autoland")) {
-            autoland.stop("Autoland / Oto-Seyir iptal edildi (Alt+L)");
+            autoland.stop("Autoland / Auto-Cruise cancelled (Alt+L)");
         }
         tactical_radar.redrawActive();
         return;
@@ -257,7 +257,7 @@ var drawKroki = func(ac) {
     dGrp.show();
 
     titleEl.setColor(0.30, 0.96, 1.0, 0.98)
-           .setText("KROKI: " ~ krokiAptObj.id ~ " (PIST)");
+           .setText("CHART: " ~ krokiAptObj.id ~ " (RWY)");
 
     var wSpd = getprop("/environment/wind-speed-kt") or 0.0;
     var wDir = getprop("/environment/wind-from-heading-deg") or 0.0;
@@ -306,7 +306,7 @@ var drawKroki = func(ac) {
 
         if (!krokiCache.terrainLoaded) {
             sGrp.createChild("text")
-                .setText("! ARAZI YUKLU DEGIL (ENGEL ANALIZI BEKLEMEDE) !")
+                .setText("! TERRAIN NOT LOADED (OBSTACLE CHECK PENDING) !")
                 .setAlignment("center-top")
                 .setFont("LiberationFonts/LiberationSans-Bold.ttf")
                 .setFontSize(8.0)
@@ -316,7 +316,7 @@ var drawKroki = func(ac) {
 
         if (size(segs) == 0) {
             sGrp.createChild("text")
-                .setText("Uygun pist bulunamadi")
+                .setText("No suitable runway found")
                 .setAlignment("center-center")
                 .setFont("LiberationFonts/LiberationSans-Bold.ttf")
                 .setFontSize(13)
@@ -423,20 +423,20 @@ var drawKroki = func(ac) {
 
         if (krokiCache.bestPavedLen < 750.0) {
             infoEl.setColor(1.0, 0.72, 0.24, 0.98)
-                  .setText(sprintf("! KISA/CIM MEYDAN (MAX %.0fm %s) !", krokiCache.maxAnyLen, krokiCache.maxAnySrf));
+                  .setText(sprintf("! SHORT/GRASS FIELD (MAX %.0fm %s) !", krokiCache.maxAnyLen, krokiCache.maxAnySrf));
         } else {
             var recLen = (bestSeg != nil) ? bestSeg.lenM : krokiCache.bestPavedLen;
             var recSrf = (bestSeg != nil) ? bestSeg.sTag : krokiCache.bestPavedSrf;
             infoEl.setColor(0.32, 0.96, 1.0, 0.96)
-                  .setText(sprintf("MAVI ONERI: RWY %s (%.0fm %s)%s",
+                  .setText(sprintf("BEST RWY: %s (%.0fm %s)%s",
                                    bestEndId, recLen, recSrf,
-                                   krokiCache.terrainLoaded ? "" : " | ARAZI YUKLENMEDI"));
+                                   krokiCache.terrainLoaded ? "" : " | NO TERRAIN"));
         }
     }
 
     dGrp.removeAllChildren();
     dGrp.createChild("text")
-        .setText(sprintf("RZGR %03.0f° %.0fkt", tactical_radar.normdeg360(wDir), wSpd))
+        .setText(sprintf("WIND %03.0f° %.0fkt", tactical_radar.normdeg360(wDir), wSpd))
         .setAlignment("right-top")
         .setFont("LiberationFonts/LiberationMono-Bold.ttf")
         .setFontSize(9.5)

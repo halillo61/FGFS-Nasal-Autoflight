@@ -47,7 +47,7 @@ var runPhaseCruiseHold = func(c) {
                 if (contains(globals, "tactical_radar")) {
                     tactical_radar.openKrokiForAutoland();
                 }
-                gui.popupTip(sprintf("ALCALMA YAKLASTI (%s %.0f NM) — Pist secin! (Secmezseniz hedefe alcalinacak)",
+                gui.popupTip(sprintf("DESCENT APPROACHING (%s %.0f NM) — Select runway! (Will descend to airport if unselected)",
                                      targetAptId, distNM), 4.5);
             }
 
@@ -59,7 +59,7 @@ var runPhaseCruiseHold = func(c) {
                 if (!vnavTodLogged) {
                     vnavTodLogged = 1;
                     print(sprintf("autoland: [VNAV TOD] %s %s | dist=%.1fNM gateDist=%.1fNM alt=%.0fft -> gate=%.0fft",
-                                  targetAptId, (hasRwy ? ("RWY " ~ targetRwyId) : "SEYIR"),
+                                  targetAptId, (hasRwy ? ("RWY " ~ targetRwyId) : "CRUISE"),
                                   distNM, vnavGateDistNM, acAltFt, vnavGateAltFt));
                 }
             } elsif (vnavStage == "CLIMB" and acAltFt >= (vnavCruiseAltFt - 350.0)) {
@@ -118,30 +118,30 @@ var runPhaseCruiseHold = func(c) {
             targetSpd = (distNM < 16.5) ? vBaseBrisk : crzCap;
         }
 
-        var avoidTag = sprintf("KAL %%%.0f", learnSamples);
+        var avoidTag = sprintf("CAL %.0f%%", learnSamples);
         var isAmb = 0;
         if (avoidMode == "RIGHT") {
-            avoidTag = sprintf("SAGDAN DOLAS +%d°", int(avoidAngleDeg));
+            avoidTag = sprintf("AVOID RIGHT +%d°", int(avoidAngleDeg));
             isAmb = 1;
         } elsif (avoidMode == "LEFT") {
-            avoidTag = sprintf("SOLDAN DOLAS %d°", int(avoidAngleDeg));
+            avoidTag = sprintf("AVOID LEFT %d°", int(avoidAngleDeg));
             isAmb = 1;
         } elsif (avoidMode == "CLIMB") {
-            avoidTag = sprintf("SIRA DAG -> %.0fft", terrainReqAltFt);
+            avoidTag = sprintf("TERRAIN -> %.0fft", terrainReqAltFt);
             isAmb = 1;
         } elsif (vnavOn) {
             if (vnavStage == "CLIMB") {
-                avoidTag = sprintf("TIRMANIS FL%03d", int(vnavCruiseAltFt / 100.0));
+                avoidTag = sprintf("CLIMB FL%03d", int(vnavCruiseAltFt / 100.0));
             } elsif (vnavStage == "DESCENT") {
                 avoidTag = hasRwy
-                    ? sprintf("ALCALMA -> %.0fft", vnavGateAltFt)
-                    : sprintf("ALCALMA -> %.0fft [PIST SEC]", vnavGateAltFt);
+                    ? sprintf("DESCENT -> %.0fft", vnavGateAltFt)
+                    : sprintf("DESCENT -> %.0fft [SELECT RWY]", vnavGateAltFt);
                 isAmb = hasRwy ? 0 : 1;
             } else {
                 avoidTag = sprintf("FL%03d | TOD %.0fNM", int(vnavCruiseAltFt / 100.0), vnavTodRemNM);
             }
         }
-        var crzPrefix = cruiseOnly ? "OTO-SEYIR" : ("AUTOLAND [SEYIR " ~ targetRwyId ~ "]");
+        var crzPrefix = cruiseOnly ? "AUTO-CRUISE" : ("AUTOLAND [CRUISE " ~ targetRwyId ~ "]");
         updateBanner(sprintf("%s %s | %.1fNM | %.0fkt | %s",
                              crzPrefix, targetAptId, distNM, targetSpd, avoidTag), isAmb);
 
@@ -166,7 +166,7 @@ var runPhaseCruiseHold = func(c) {
         targetVsFpm  = smoothTgtVs;
         targetSpd    = prof.vInt;
 
-        updateBanner(sprintf("HEDEFTE [BEKLEME] %s | %.1fNM | PIST SECIN [Alt+L]",
+        updateBanner(sprintf("OVER TARGET [HOLDING] %s | %.1fNM | SELECT RWY [Alt+L]",
                              targetAptId, distNM), 1);
 
     } elsif (phase == "GOAROUND") {
@@ -187,7 +187,7 @@ var runPhaseCruiseHold = func(c) {
         var gaBaseSpd = math.min(prof.vCruise * 0.65, prof.vInt + 25.0);
         targetSpd     = isGearExtended() ? math.min(gaBaseSpd, getGearSafeSpeedKt()) : gaBaseSpd;
 
-        updateBanner(sprintf("AUTOLAND [PAS GECME: %s] %s %s | %.0fft",
+        updateBanner(sprintf("AUTOLAND [GO-AROUND: %s] %s %s | %.0fft",
                              goAroundReason, targetAptId, targetRwyId, relAltFt), 1);
 
     }

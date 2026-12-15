@@ -271,7 +271,7 @@ var attachSlotModel = func(xmlPath, base) {
     var err = [];
     call(fgcommand, ["add-model", n], nil, nil, err);
     if (size(err) > 0) {
-        print("airport_hud: model yuklenemedi: ", xmlPath, " -> ", err[0]);
+        print("airport_hud: failed to load model: ", xmlPath, " -> ", err[0]);
         return;
     }
     var p = n.getNode("property");
@@ -284,7 +284,7 @@ var loadAllSlots = func {
     if (modelsLoaded) return;
     var fgHome = getprop("/sim/fg-home") or "";
     if (size(fgHome) == 0) {
-        print("airport_hud: /sim/fg-home bulunamadi, slot modelleri yuklenemedi");
+        print("airport_hud: /sim/fg-home not found, slot models could not be loaded");
         return;
     }
     modelsLoaded = 1;
@@ -567,7 +567,7 @@ var init = func {
     scanTimer = maketimer(SCAN_DT, scanStep);
     scanTimer.start();
 
-    print("airport_hud: yuklendi (menzil=", SCAN_RANGE_NM, " NM + 3D ICAO etiketleri | Alt+H)");
+    print("airport_hud: loaded (range=", SCAN_RANGE_NM, " NM + 3D ICAO labels | Alt+H)");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

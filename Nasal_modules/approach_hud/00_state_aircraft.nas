@@ -316,11 +316,11 @@ var detectFixedGear = func {
 var getPriorityTargetInfo = func {
     var manual = getprop(MANUAL_TARGET_PROP) or "";
     if (size(manual) >= 3) {
-        return { id: string.uc(manual), tag: "HEDEF", strict: 1 };
+        return { id: string.uc(manual), tag: "TGT", strict: 1 };
     }
     var rmDest = getprop("/autopilot/route-manager/destination/airport") or "";
     if (size(rmDest) >= 3) {
-        return { id: string.uc(rmDest), tag: "ROTA", strict: 0 };
+        return { id: string.uc(rmDest), tag: "RTE", strict: 0 };
     }
     return nil;
 };

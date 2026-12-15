@@ -414,7 +414,7 @@ var createPickupOverlay = func {
         .setStrokeLineCap("round");
 
     pickupTxt = pRoot.createChild("text")
-        .setText("YOKE YAKALA")
+        .setText("CATCH YOKE")
         .setAlignment("center-top")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(11)
@@ -605,25 +605,25 @@ var hudStep = func {
     if (state != lastState) {
         lastState = state;
         if (state == "autoland") {
-            txtStatus.setText("OTO-PILOT");
+            txtStatus.setText("AUTOPILOT");
             txtStatus.setColor(0.50, 0.88, 0.96, 0.96);
             bgCard.setColor(0.48, 0.84, 0.92, 0.56);
             dialRing.setColor(0.50, 0.86, 0.94, 0.70);
             pickupRing.setColor(0.50, 0.86, 0.94, 0.42);
         } elsif (state == "monitor") {
-            txtStatus.setText("IZLEME");
+            txtStatus.setText("MONITOR");
             txtStatus.setColor(0.68, 0.86, 0.80, 0.92);
             bgCard.setColor(0.46, 0.80, 0.68, 0.42);
             dialRing.setColor(0.48, 0.82, 0.70, 0.56);
             pickupRing.setColor(0.48, 0.82, 0.70, 0.36);
         } elsif (state == "locked") {
-            txtStatus.setText("KILIT / GAZ");
+            txtStatus.setText("LOCK / THR");
             txtStatus.setColor(0.96, 0.82, 0.46, 0.96);
             bgCard.setColor(0.94, 0.80, 0.44, 0.62);
             dialRing.setColor(0.94, 0.80, 0.44, 0.72);
             pickupRing.setColor(0.94, 0.80, 0.44, 0.58);
         } elsif (state == "pickup") {
-            txtStatus.setText("MERKEZE GETIR");
+            txtStatus.setText("CENTER CURSOR");
             txtStatus.setColor(0.96, 0.82, 0.46, 0.96);
             bgCard.setColor(0.94, 0.80, 0.44, 0.72);
             dialRing.setColor(0.94, 0.80, 0.44, 0.78);
@@ -689,11 +689,11 @@ var toggle = func {
         # Yoke/Autoland disindaysa (Mode 0/2) Alt+H ile ac ve sabitle; Yoke icindeyse sadece enabled=1 yap
         manualPin = (!isYokeMode() and !isAutolandActive()) ? 1 : 0;
         setEnabled(1);
-        gui.popupTip("Yoke HUD & Havaalani Sinirlari: ACIK (Alt+H)", 1.8);
+        gui.popupTip("Yoke HUD & Airport Bounds: ON (Alt+H)", 1.8);
     } else {
         manualPin = 0;
         setEnabled(0);
-        gui.popupTip("Yoke HUD & Havaalani Sinirlari: KAPALI (Alt+H)", 1.8);
+        gui.popupTip("Yoke HUD & Airport Bounds: OFF (Alt+H)", 1.8);
     }
 };
 
@@ -730,7 +730,7 @@ var init = func {
     hudTimer = maketimer(HUD_DT, hudStep);
     hudTimer.start();
 
-    print("yoke_hud: yuklendi (Olcek=", getprop(SCALE_PROP), " | Alt+H)");
+    print("yoke_hud: loaded (Scale=", getprop(SCALE_PROP), " | Alt+H)");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

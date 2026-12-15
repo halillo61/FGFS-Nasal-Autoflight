@@ -33,7 +33,7 @@ var openDialog = func {
     }
 
     var win = canvas.Window.new([455, 695], "dialog");
-    win.setTitle("MSFS Mouse Yoke Ayarlari  [Alt+J]");
+    win.setTitle("MSFS Mouse Yoke Settings  [Alt+J]");
     win.del = func {
         dialogWin = nil;
         call(canvas.Window.del, [], me);
@@ -92,15 +92,15 @@ var openDialog = func {
 
     # --- 1) UCAK PROFILI ---
     var r1 = canvas.gui.widgets.HorizontalRule.new(root, canvas.style, {});
-    r1.setText("Ucak Profili");
+    r1.setText("Aircraft Profile");
     vbox.addItem(r1);
 
     var profInfo = canvas.gui.widgets.Label.new(root, canvas.style, {});
     var updateProfLabel = func {
         var mode = getP("profile-mode", "auto");
         var act = contains(globals, "msfs_mouse") ? msfs_mouse.getProfileLabel() : mode;
-        var modeTxt = (mode == "auto") ? ("Otomatik -> " ~ act) : ("Sabit: " ~ act);
-        profInfo.setText("Aktif Profil: " ~ modeTxt);
+        var modeTxt = (mode == "auto") ? ("Auto -> " ~ act) : ("Fixed: " ~ act);
+        profInfo.setText("Active Profile: " ~ modeTxt);
     };
     updateProfLabel();
     vbox.addItem(profInfo);
@@ -108,10 +108,10 @@ var openDialog = func {
     var profRow = canvas.HBoxLayout.new();
     profRow.setSpacing(6);
     var presets = [
-        ["Oto", "auto"],
-        ["Genel (GA)", "ga"],
-        ["Savas Jeti", "jet"],
-        ["Helikopter", "heli"]
+        ["Auto", "auto"],
+        ["General (GA)", "ga"],
+        ["Fighter Jet", "jet"],
+        ["Helicopter", "heli"]
     ];
     foreach (var pr; presets) {
         (func(label, key) {
@@ -124,7 +124,7 @@ var openDialog = func {
                         msfs_mouse.refreshProfile(key != "auto" ? 1 : 0);
                     }
                     updateProfLabel();
-                    gui.popupTip("Profil: " ~ label, 1.5);
+                    gui.popupTip("Profile: " ~ label, 1.5);
                 });
             profRow.addItem(b);
         })(pr[0], pr[1]);
@@ -133,23 +133,23 @@ var openDialog = func {
 
     # --- 2) HASSASIYET VE EGIRILER ---
     var r2 = canvas.gui.widgets.HorizontalRule.new(root, canvas.style, {});
-    r2.setText("Yoke, Gaz & Yumusatma");
+    r2.setText("Yoke, Throttle & Smoothing");
     vbox.addItem(r2);
 
-    var lblDz  = addStepperRow("Olu Bolge (Deadzone):", "deadzone", 0.005, 0.00, 0.12,
+    var lblDz  = addStepperRow("Deadzone:", "deadzone", 0.005, 0.00, 0.12,
                                func(v) sprintf("%.1f%%", v * 100.0));
-    var lblCub = addStepperRow("Egri Sertligi (Kubik):", "curve-cubic", 0.05, 0.00, 0.85,
+    var lblCub = addStepperRow("Curve Stiffness (Cubic):", "curve-cubic", 0.05, 0.00, 0.85,
                                func(v) sprintf("%.0f%%", v * 100.0));
-    var lblThr = addStepperRow("Gaz (Throttle) Hizi:", "throttle-sens", 0.2, 0.6, 3.4,
+    var lblThr = addStepperRow("Throttle Sensitivity:", "throttle-sens", 0.2, 0.6, 3.4,
                                func(v) sprintf("%.1fx", v));
-    var lblTau = addStepperRow("Hidrolik Yumusatma (ms):", "smoothing-tau", 0.005, 0.010, 0.090,
+    var lblTau = addStepperRow("Hydraulic Smoothing (ms):", "smoothing-tau", 0.005, 0.010, 0.090,
                                func(v) sprintf("%.0f ms", v * 1000.0));
-    var lblSc  = addStepperRow("Yoke HUD Boyutu:", "yoke-hud-scale", 0.10, 0.80, 1.60,
+    var lblSc  = addStepperRow("Yoke HUD Scale:", "yoke-hud-scale", 0.10, 0.80, 1.60,
                                func(v) sprintf("%.0f%%", v * 100.0));
 
     # --- 3) OZELLIK ANAHTARLARI ---
     var r3 = canvas.gui.widgets.HorizontalRule.new(root, canvas.style, {});
-    r3.setText("Ozellikler & HUD");
+    r3.setText("Features & HUD");
     vbox.addItem(r3);
 
     var addToggle = func(label, fullProp, onChange = nil) {
@@ -165,23 +165,23 @@ var openDialog = func {
         return cb;
     };
 
-    addToggle("Hidrolik Yoke Yumusatma Filtresi", ROOT ~ "/smoothing-enabled");
-    addToggle("Hiza Duyarli Yer Rudder'i (Taksi / Kalkis)", ROOT ~ "/smart-ground-rudder");
-    addToggle("Sol Tik Birakinca Rudder Merkezlensin", ROOT ~ "/rudder-autocenter");
-    addToggle("Kokpitte Sag Tik Birakinca Kamera Ortalansin", ROOT ~ "/cockpit-glance-reset");
-    addToggle("TrackIR Tarzi Kafa Egilmesi (Yan Bakis)", ROOT ~ "/head-lean-enabled");
-    addToggle("Dinamik G-Force & Inis Kafa Hissi", ROOT ~ "/head-motion-enabled");
-    addToggle("Sol Ust Yoke HUD & Havaalani Sinirlari (Alt+H)", "/sim/yoke-hud/enabled", func(v) {
+    addToggle("Hydraulic Yoke Smoothing Filter", ROOT ~ "/smoothing-enabled");
+    addToggle("Speed-Sensitive Ground Rudder (Taxi / Takeoff)", ROOT ~ "/smart-ground-rudder");
+    addToggle("Auto-Center Rudder on Left-Click Release", ROOT ~ "/rudder-autocenter");
+    addToggle("Auto-Center Cockpit View on Right-Click Release", ROOT ~ "/cockpit-glance-reset");
+    addToggle("TrackIR-Style Head Lean (Glance View)", ROOT ~ "/head-lean-enabled");
+    addToggle("Dynamic G-Force & Touchdown Head Motion", ROOT ~ "/head-motion-enabled");
+    addToggle("Top-Left Yoke HUD & Airport Bounds (Alt+H)", "/sim/yoke-hud/enabled", func(v) {
         if (contains(globals, "yoke_hud")) yoke_hud.setEnabled(v);
     });
-    addToggle("3D Havaalani & Pist Sinir Vurgusu (Kokpit)", ROOT ~ "/airport-bounds-enabled");
-    addToggle("3D Havaalani ICAO Isim Etiketleri", ROOT ~ "/airport-labels-enabled");
-    addToggle("Yaklasma Tuneli & HUD (Yoke Modu / Alt+G)", "/sim/approach-assist/enabled", func(v) {
+    addToggle("3D Airport & Runway Bounds Highlight (Cockpit)", ROOT ~ "/airport-bounds-enabled");
+    addToggle("3D Airport ICAO Labels", ROOT ~ "/airport-labels-enabled");
+    addToggle("Approach Tunnel & HUD (Yoke Mode / Alt+G)", "/sim/approach-assist/enabled", func(v) {
         if (contains(globals, "approach_hud")) approach_hud.setEnabled(v);
     });
-    addToggle("Inis Kalitesi Analiz Karti (Butter Meter)", ROOT ~ "/landing-card-enabled");
-    addToggle("Inis Takimi & Yukseklik (Callout) Uyarilari", ROOT ~ "/callouts-enabled");
-    addToggle("Minimalist Ust Seyir Seridi (Alt+K)", ROOT ~ "/cruise-strip-enabled");
+    addToggle("Landing Quality Analysis Card (Butter Meter)", ROOT ~ "/landing-card-enabled");
+    addToggle("Landing Gear & Altitude Callout Warnings", ROOT ~ "/callouts-enabled");
+    addToggle("Minimalist Top Cruise Strip (Alt+K)", ROOT ~ "/cruise-strip-enabled");
 
     # --- 4) ALT BUTONLAR ---
     var foot = canvas.HBoxLayout.new();
@@ -202,7 +202,7 @@ var openDialog = func {
         });
 
     var btnReset = canvas.gui.widgets.Button.new(root, canvas.style, {})
-        .setText("Sifirla")
+        .setText("Reset")
         .setFixedSize(84, 28)
         .listen("clicked", func {
             setP("profile-mode", "auto");
@@ -223,13 +223,13 @@ var openDialog = func {
             setP("callouts-enabled", 1);
             setP("cruise-strip-enabled", 1);
             if (contains(globals, "msfs_mouse")) msfs_mouse.refreshProfile(0);
-            gui.popupTip("Ayarlar varsayilana sifirlandi", 1.8);
+            gui.popupTip("Settings reset to defaults", 1.8);
             closeDialog();
             openDialog();
         });
 
     var btnClose = canvas.gui.widgets.Button.new(root, canvas.style, {})
-        .setText("Kapat")
+        .setText("Close")
         .setFixedSize(76, 28)
         .listen("clicked", func { closeDialog(); });
 
@@ -259,7 +259,7 @@ var addMenubarItem = func {
 
     var item = viewMenu.addChild("item");
     item.setValue("name", "msfs-mouse-settings");
-    item.setValue("label", "MSFS Mouse Yoke Ayarlari...");
+    item.setValue("label", "MSFS Mouse Yoke Settings...");
     item.setValue("key", "Alt-J");
     var b = item.addChild("binding");
     b.setValue("command", "nasal");
@@ -271,5 +271,5 @@ var addMenubarItem = func {
 setlistener("/sim/signals/fdm-initialized", func(n) {
     if (!n.getValue()) return;
     settimer(addMenubarItem, 1.0);
-    print("msfs_settings: yuklendi (Alt+J / View menusu)");
+    print("msfs_settings: loaded (Alt+J / View menu)");
 }, 1, 0);

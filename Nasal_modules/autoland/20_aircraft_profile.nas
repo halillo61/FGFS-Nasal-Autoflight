@@ -387,7 +387,7 @@ var buildUniversalProfile = func {
         };
     } elsif (containsAny(comb, ["sf260", "sf.260", "sf-260", "pc-9", "pc9"])) {
         p = {
-            name: "SF.260 / Spor", verified: 0, vCruise: 175.0, vInt: 120.0, vApp: 82.0, targetAoA: 6.5,
+            name: "SF.260 / Sport", verified: 0, vCruise: 175.0, vInt: 120.0, vApp: 82.0, targetAoA: 6.5,
             gearHgtFt: 5.2, flareAgl: 38.0, retardAgl: 16.0, autoFlaps: 0, fbw: 0, hasRev: 0,
             rollKp: 0.020, rollKd: 0.0058, pitchKp: 0.027, pitchKd: 0.0100,
             maxBank: 25.0, maxPitchUp: 11.0, maxPitchDn: -6.5, aeroBrakeKt: 48.0
@@ -457,7 +457,7 @@ var buildUniversalProfile = func {
         var estGear = getEffectiveGearHeight((isAirlinerTag ? 11.5 : ((isFighterTag or hasAB) ? 7.5 : 5.2)));
 
         p = {
-            name: "Oto-Kesif (" ~ (xmlInfo.parsed ? string.uc(xmlInfo.fdm) : "Evrensel") ~ ")",
+            name: "Auto-Detect (" ~ (xmlInfo.parsed ? string.uc(xmlInfo.fdm) : "Universal") ~ ")",
             verified: 0,
             vCruise: estCruise, vInt: estInt, vApp: estApp, targetAoA: estAoA,
             gearHgtFt: estGear, flareAgl: math.clamp(estGear * 6.5, 36.0, 65.0),
@@ -550,7 +550,7 @@ var applyMassCgAdaptations = func(p) {
     var wtStr  = (grossWt != nil) ? sprintf("%.0flbs", grossWt) : "n/a";
     var cgStr  = (cgMarginMac != nil) ? sprintf("%+.1f%%MAC", cgMarginMac * 100.0) : "n/a";
     var iyyStr = (iyy != nil) ? sprintf("%.0f", iyy) : "n/a";
-    print(sprintf("autoland: [AGIRLIK/CG] %s | wt=%s (x%.2f) cg=%s noseHeavy=%.2f iyy=%s (x%.2f) -> togaTrim=%.2f rotBoost=%.2fx vApp=%.0fkt",
+    print(sprintf("autoland: [WEIGHT/CG] %s | wt=%s (x%.2f) cg=%s noseHeavy=%.2f iyy=%s (x%.2f) -> togaTrim=%.2f rotBoost=%.2fx vApp=%.0fkt",
                   p.name, wtStr, wtScale, cgStr, noseHeavy, iyyStr, pitchInertiaScale, p.togaTrim, p.rotPitchKpBoost, p.vApp));
 };
 

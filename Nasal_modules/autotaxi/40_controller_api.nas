@@ -51,24 +51,24 @@ var applyNwsAndSteering = func(rudVal) {
 
 var engageRoute = func(aptId, mType, lbl, wps, alignHdg = nil, rwyThr = nil) {
     if (!isOnGround()) {
-        gui.popupTip("Otomatik Taksi yalnizca yerdeyken baslatilabilir", 2.4);
+        gui.popupTip("AUTOTAXI can only be engaged on the ground", 2.4);
         return 0;
     }
     if (getprop("/sim/autoland/active")) {
-        gui.popupTip("Autoland aktifken Otomatik Taksi baslatilamaz", 2.4);
+        gui.popupTip("Cannot engage AUTOTAXI while AUTOLAND is active", 2.4);
         return 0;
     }
     if (wps == nil or size(wps) == 0) {
-        gui.popupTip("Taksi rotasi olusturulamadi", 2.4);
+        gui.popupTip("Unable to compute TAXI ROUTE", 2.4);
         return 0;
     }
 
     if (!isEngineReady()) {
         if (contains(globals, "autoland") and contains(autoland, "triggerUniversalAutostart")) {
             autoland.triggerUniversalAutostart(0);
-            gui.popupTip("Motor calismiyor — Oto-Baslatma tetiklendi, hazir olunca tekrar tiklayin", 3.5);
+            gui.popupTip("Engine off — Autostart triggered, click again when READY", 3.5);
         } else {
-            gui.popupTip("Taksi icin once motoru calistirin!", 3.0);
+            gui.popupTip("Start engine before engaging AUTOTAXI!", 3.0);
         }
         return 0;
     }
@@ -101,13 +101,13 @@ var engageRoute = func(aptId, mType, lbl, wps, alignHdg = nil, rwyThr = nil) {
     lastRouteIdx    = -1;
     wpMinDist       = 1e9;
     active          = 1;
-    print(sprintf("autotaxi: BASLADI %s %s | wp=%d | hdg=%.0f", aptId, lbl, size(wps), getprop("/orientation/heading-deg") or 0.0));
+    print(sprintf("autotaxi: ENGAGED %s %s | wp=%d | hdg=%.0f", aptId, lbl, size(wps), getprop("/orientation/heading-deg") or 0.0));
     lastProbeSec    = 0.0;
     if (taxiTimer != nil) taxiTimer.start();
 
     setprop(ACTIVE_PROP, 1);
-    setStatus("TAKSI -> " ~ lbl);
-    gui.popupTip("OTOMATIK TAKSI: " ~ aptId ~ " -> " ~ lbl ~ " (" ~ size(wps) ~ " nokta)", 2.8);
+    setStatus("TAXI -> " ~ lbl);
+    gui.popupTip("AUTOTAXI: " ~ aptId ~ " -> " ~ lbl ~ " (" ~ size(wps) ~ " pts)", 2.8);
     return 1;
 };
 
@@ -116,12 +116,12 @@ var engageRoute = func(aptId, mType, lbl, wps, alignHdg = nil, rwyThr = nil) {
 var startTaxiToParking = func(icao, parkIdx) {
     var data = loadAirportGroundData(icao);
     if (data == nil or parkIdx < 0 or parkIdx >= size(data.parkings)) {
-        gui.popupTip("Gecerli park noktasi bulunamadi", 2.2);
+        gui.popupTip("No valid PARKING stand found", 2.2);
         return 0;
     }
     var pk = data.parkings[parkIdx];
     if (isParkingOccupied(pk.coord)) {
-        gui.popupTip("Bu park yeri dolu! (" ~ pk.label ~ ")", 2.8);
+        gui.popupTip("PARKING stand occupied! (" ~ pk.label ~ ")", 2.8);
         return 0;
     }
 
@@ -152,7 +152,7 @@ var startTaxiToParking = func(icao, parkIdx) {
     if (wps == nil) {
         if (!data.scannedReady) {
             startAirportBoundaryScan(icao, 0);
-            gui.popupTip("Taksi agi hazirlaniyor (tarama suruyor), bitince tekrar tiklayin", 2.8);
+            gui.popupTip("Preparing taxi network (SURFACE SCAN in progress), click again when complete", 2.8);
             return 0;
         }
         # Kopuk bilesen fallback: en yakin sert taksi noktasindan parka baglan
@@ -184,7 +184,7 @@ var startTaxiToParking = func(icao, parkIdx) {
 var startTaxiToRunway = func(icao, rwyId) {
     var data = loadAirportGroundData(icao);
     if (data == nil or !contains(data.rwyMap, rwyId)) {
-        gui.popupTip("Pist bulunamadi: " ~ icao ~ " " ~ rwyId, 2.2);
+        gui.popupTip("Runway not found: " ~ icao ~ " " ~ rwyId, 2.2);
         return 0;
     }
     var ac = geo.aircraft_position();
@@ -275,7 +275,7 @@ var startVacateRunway = func(icao) {
     if (wps == nil) {
         wps = buildFallbackVacateRoute(data, ac);
     }
-    return engageRoute(data.aptId, "VACATE", "PIST CIKISI", wps, nil);
+    return engageRoute(data.aptId, "VACATE", "VACATE RWY", wps, nil);
 };
 
 var cancel = func(silent = 0) {
@@ -286,7 +286,7 @@ var cancel = func(silent = 0) {
     routeIdx    = 0;
     if (taxiTimer != nil) taxiTimer.stop();
     setprop(ACTIVE_PROP, 0);
-    setStatus("IPTAL");
+    setStatus("CANCELLED");
 
     setAllThrottle(0.0);
     setprop("/controls/gear/brake-left", 0.0);
@@ -297,7 +297,7 @@ var cancel = func(silent = 0) {
         msfs_mouse.syncSmoothedFromProps();
     }
     if (!silent) {
-        gui.popupTip("Otomatik Taksi iptal edildi", 2.0);
+        gui.popupTip("AUTOTAXI cancelled", 2.0);
     }
 };
 
@@ -409,7 +409,7 @@ var taxiStep = func {
         smoothBrkR = math.min(0.65, smoothBrkR + (0.80 * simDt));
         setprop("/controls/gear/brake-left", smoothBrkL);
         setprop("/controls/gear/brake-right", smoothBrkR);
-        setStatus(sprintf("DURULUYOR (%.1f kt)", gsKt));
+        setStatus(sprintf("STOPPING (%.1f kt)", gsKt));
 
         if (gsKt <= 1.2) {
             var doneType = modeType;
@@ -425,13 +425,13 @@ var taxiStep = func {
             setprop("/controls/gear/brake-right", 0.0);
             setprop("/controls/flight/rudder", 0.0);
             setprop("/controls/gear/brake-parking", 1);
-            setStatus("VARILDI: " ~ doneLbl);
-            print(sprintf("autotaxi: BITTI %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
+            setStatus("ARRIVED: " ~ doneLbl);
+            print(sprintf("autotaxi: COMPLETE %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
 
             if (doneType == "RUNWAY") {
-                gui.popupTip("TAKSI TAMAMLANDI: " ~ doneApt ~ " " ~ doneLbl ~ " — [TO/GA] HAZIR!", 4.0);
+                gui.popupTip("TAXI COMPLETE: " ~ doneApt ~ " " ~ doneLbl ~ " — [TO/GA] READY!", 4.0);
             } else {
-                gui.popupTip("TAKSI TAMAMLANDI: " ~ doneApt ~ " " ~ doneLbl ~ " (Park freni cekildi)", 3.5);
+                gui.popupTip("TAXI COMPLETE: " ~ doneApt ~ " " ~ doneLbl ~ " (Parking brake set)", 3.5);
             }
         }
         return;
@@ -512,7 +512,7 @@ var taxiStep = func {
 
     # --- Ileri Trafik / Park Etmis Ucak & Scenery Engel Carpisma Onleme ---
     var trafficHold = 0;
-    var holdReason  = "TRAFIK";
+    var holdReason  = "TRAFFIC";
     var minObsDist  = 999.0;
     var acLat = ac.lat();
     var acLon = ac.lon();
@@ -526,7 +526,7 @@ var taxiStep = func {
             if (dObs < minObsDist) minObsDist = dObs;
             if (dObs < 45.0 or (relObs < 80.0 and dObs < 26.0)) {
                 trafficHold = 1;
-                holdReason  = "TRAFIK";
+                holdReason  = "TRAFFIC";
                 tgtSpd = 0.0;
             } elsif (dObs < 85.0) {
                 var obsSpd = math.clamp((dObs - 45.0) * 0.25, 2.5, 11.0);
@@ -567,7 +567,7 @@ var taxiStep = func {
     }
     if (!trafficHold and cachedObsHold) {
         trafficHold = 1;
-        holdReason  = "ENGEL";
+        holdReason  = "OBSTACLE";
         minObsDist  = cachedObsDist;
         tgtSpd      = 0.0;
     }
@@ -681,9 +681,9 @@ var taxiStep = func {
     setprop("/controls/gear/brake-right", smoothBrkR);
 
     if (trafficHold) {
-        setStatus(sprintf("BEKLENIYOR: %s (%.0fm)", holdReason, minObsDist));
+        setStatus(sprintf("HOLD SHORT: %s (%.0fm)", holdReason, minObsDist));
     } else {
-        setStatus(sprintf("TAKSI %s | %.0f/%.0fkt | %.0fm", activeTargetLbl, gsKt, tgtSpd, distEnd));
+        setStatus(sprintf("TAXI %s | %.0f/%.0fkt | %.0fm", activeTargetLbl, gsKt, tgtSpd, distEnd));
     }
 };
 
@@ -694,7 +694,7 @@ var init = func {
     initialized = 1;
 
     props.globals.initNode(ACTIVE_PROP, 0, "BOOL");
-    props.globals.initNode(STATUS_PROP, "HAZIR", "STRING");
+    props.globals.initNode(STATUS_PROP, "READY", "STRING");
 
     taxiTimer = maketimer(DT, taxiStep);
     setlistener("/sim/signals/reinit", func(n) {
@@ -708,7 +708,7 @@ var init = func {
     scanTimer = maketimer(SCAN_DT, scanStep);
     scanTimer.start();
 
-    print("autotaxi: yuklendi (10m ETA-Uyarlamali Tarayici + Scenery Dijkstra + 3-Katman Park + Helikopter Doluluk)");
+    print("autotaxi: loaded (10m ETA-Adaptive Scanner + Scenery Dijkstra + 3-Layer Parking + Helicopter Occupancy)");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

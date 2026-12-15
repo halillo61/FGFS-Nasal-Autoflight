@@ -193,7 +193,7 @@ var drawCompactRadar = func {
     # 5b) TO/GA vektoru, 30 NM Dijkstra vadi rotasi veya Oto-Seyir vektoru
     var alOn   = isAutolandActive();
     var txOn   = isAutotaxiActive();
-    var ph     = getprop(AL_PHASE_PROP) or "AKTIF";
+    var ph     = getprop(AL_PHASE_PROP) or "ACTIVE";
     var isToga = (ph == "TOGA_START" or ph == "TOGA_ROLL" or ph == "TOGA_CLIMB" or ph == "TOGA_HOLD");
     if (alOn and isToga and contains(globals, "autoland")) {
         var tRel = normdeg180((autoland.togaHdg or acHdg) - acHdg) * D2R;
@@ -294,10 +294,10 @@ var drawCompactRadar = func {
         btnTogaBox.hide(); btnTogaTxt.hide();
         btnCruiseBox.hide(); btnCruiseTxt.hide();
         btnAutoBox.hide(); btnAutoTxt.hide();
-        var txTxt = contains(globals, "autotaxi") ? autotaxi.getStatusText() : "TAKSI AKTIF";
+        var txTxt = contains(globals, "autotaxi") ? autotaxi.getStatusText() : "TAXI ACTIVE";
         txtTarget.setColor(0.96, 0.84, 0.48, 0.96).setText(txTxt);
         btnCancelBox.reset().rect(200, 310, 104, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.80).setStrokeLineWidth(1.1);
-        btnCancelTxt.setText("TAKSI IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(252, 323);
+        btnCancelTxt.setText("CANCEL TAXI").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(252, 323);
         btnCancelBox.show(); btnCancelTxt.show();
     } elsif (alOn) {
         var rw = getprop(RWY_TGT_PROP) or "";
@@ -305,37 +305,37 @@ var drawCompactRadar = func {
             btnTogaBox.hide(); btnTogaTxt.hide();
             var depId = (contains(globals, "autoland") and autoland.togaDepAptId != nil) ? autoland.togaDepAptId : "";
             if (size(manualId) >= 3 and manualId != depId) {
-                txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("HEDEF: " ~ manualId);
+                txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("TGT: " ~ manualId);
                 btnCruiseBox.reset().rect(102, 310, 58, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
-                btnCruiseTxt.setText("SEYIR").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(131, 323);
+                btnCruiseTxt.setText("CRUISE").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(131, 323);
                 btnCruiseBox.show(); btnCruiseTxt.show();
                 btnAutoBox.reset().rect(164, 310, 74, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-                btnAutoTxt.setText("PIST SEC").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(201, 323);
+                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(201, 323);
                 btnAutoBox.show(); btnAutoTxt.show();
                 btnCancelBox.reset().rect(242, 310, 62, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-                btnCancelTxt.setText("IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(273, 323);
+                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(273, 323);
                 btnCancelBox.show(); btnCancelTxt.show();
             } else {
                 btnCruiseBox.hide(); btnCruiseTxt.hide();
-                var stgLbl = (ph == "TOGA_START") ? "MOTOR" : ((ph == "TOGA_ROLL") ? "KALKIS" : ((ph == "TOGA_CLIMB") ? "TIRMANIS" : "DUZ SEYIR"));
+                var stgLbl = (ph == "TOGA_START") ? "SPOOL" : ((ph == "TOGA_ROLL") ? "ROLL" : ((ph == "TOGA_CLIMB") ? "CLIMB" : "LEVEL"));
                 txtTarget.setColor(0.96, 0.84, 0.48, 0.96).setText("TO/GA: " ~ stgLbl);
                 btnAutoBox.reset().rect(144, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-                btnAutoTxt.setText("PIST SEC").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
+                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
                 btnAutoBox.show(); btnAutoTxt.show();
                 btnCancelBox.reset().rect(230, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-                btnCancelTxt.setText("IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
+                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
                 btnCancelBox.show(); btnCancelTxt.show();
             }
         } elsif (size(rw) == 0) {
             btnTogaBox.hide(); btnTogaTxt.hide();
             btnCruiseBox.hide(); btnCruiseTxt.hide();
-            var lbl = (ph == "HOLD") ? ("BEKLE: " ~ manualId) : ("SEYIR: " ~ manualId);
+            var lbl = (ph == "HOLD") ? ("HOLD: " ~ manualId) : ("CRUISE: " ~ manualId);
             txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText(lbl);
             btnAutoBox.reset().rect(144, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-            btnAutoTxt.setText("PIST SEC").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
+            btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
             btnAutoBox.show(); btnAutoTxt.show();
             btnCancelBox.reset().rect(230, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-            btnCancelTxt.setText("IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
+            btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
             btnCancelBox.show(); btnCancelTxt.show();
         } else {
             btnCruiseBox.hide(); btnCruiseTxt.hide();
@@ -345,32 +345,32 @@ var drawCompactRadar = func {
             btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(181, 323);
             btnTogaBox.show(); btnTogaTxt.show();
             btnCancelBox.reset().rect(212, 310, 92, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-            btnCancelTxt.setText("AL IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(258, 323);
+            btnCancelTxt.setText("CANCEL AL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(258, 323);
             btnCancelBox.show(); btnCancelTxt.show();
         }
     } elsif (size(manualId) >= 3) {
-        txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("HEDEF: " ~ manualId);
+        txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("TGT: " ~ manualId);
         btnTogaBox.reset().rect(94, 310, 48, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
         btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(118, 323);
         btnTogaBox.show(); btnTogaTxt.show();
         btnCruiseBox.reset().rect(146, 310, 50, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
-        btnCruiseTxt.setText("SEYIR").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(171, 323);
+        btnCruiseTxt.setText("CRZ").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(171, 323);
         btnCruiseBox.show(); btnCruiseTxt.show();
         btnAutoBox.reset().rect(200, 310, 52, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-        btnAutoTxt.setText("INIS").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(226, 323);
+        btnAutoTxt.setText("LAND").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(226, 323);
         btnAutoBox.show(); btnAutoTxt.show();
         btnCancelBox.reset().rect(256, 310, 48, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-        btnCancelTxt.setText("IPTAL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(280, 323);
+        btnCancelTxt.setText("CLR").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(280, 323);
         btnCancelBox.show(); btnCancelTxt.show();
     } else {
         btnCruiseBox.hide(); btnCruiseTxt.hide();
         btnCancelBox.hide(); btnCancelTxt.hide();
         var mode = getprop("/devices/status/mice/mouse[0]/mode") or 0;
-        var hint = (mode == 1) ? " (Tab: Tikla)" : " (Sec: Tikla)";
+        var hint = (mode == 1) ? " (Tab: Click)" : " (Click Apt)";
         if (size(rmDestId) >= 3) {
-            txtTarget.setColor(0.96, 0.84, 0.48, 0.92).setText("ROTA: " ~ rmDestId);
+            txtTarget.setColor(0.96, 0.84, 0.48, 0.92).setText("RTE: " ~ rmDestId);
         } else {
-            txtTarget.setColor(0.74, 0.88, 0.84, 0.90).setText("OTO MOD" ~ hint);
+            txtTarget.setColor(0.74, 0.88, 0.84, 0.90).setText("AUTO" ~ hint);
         }
         btnTogaBox.reset().rect(144, 310, 64, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
         btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(176, 323);
@@ -423,7 +423,7 @@ var toggle = func {
         positionWindows();
         updateRadarVisibility();
         drawCompactRadar();
-        gui.popupTip("Taktik Radar: ACIK (Alt+M)", 1.5);
+        gui.popupTip("Tactical Radar: ON (Alt+M)", 1.5);
     } else {
         enabled    = 0;
         manualPin  = 0;
@@ -432,7 +432,7 @@ var toggle = func {
         expanded   = 0;
         positionWindows();
         updateRadarVisibility();
-        gui.popupTip("Taktik Radar: KAPALI (Alt+M)", 1.5);
+        gui.popupTip("Tactical Radar: OFF (Alt+M)", 1.5);
     }
 };
 
@@ -489,7 +489,7 @@ var init = func {
     radarTimer = maketimer(DRAW_DT, stepDraw);
     radarTimer.start();
 
-    print("tactical_radar: yuklendi (Moduler Radar [Alt+M] + Buyutme [MAP] + Kroki [Alt+L] + Yer/Park Krokisi)");
+    print("tactical_radar: loaded (Modular Radar [Alt+M] + Expand [MAP] + Runway Chart [Alt+L] + Ground Chart)");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

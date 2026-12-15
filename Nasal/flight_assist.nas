@@ -116,12 +116,12 @@ var getFuelPct = func {
 
 var findTouchdownRunwayInfo = func {
     var ac = geo.aircraft_position();
-    if (ac == nil) return ["PIST DISI", "--"];
+    if (ac == nil) return ["OFF RUNWAY", "--"];
     var apts = findAirportsWithinRange(2.0);
-    if (apts == nil or size(apts) == 0) return ["SERBEST INIS", "--"];
+    if (apts == nil or size(apts) == 0) return ["FREE LANDING", "--"];
 
     var bestOff = 1e9;
-    var bestLbl = "SERBEST INIS";
+    var bestLbl = "FREE LANDING";
     var bestSigned = 0.0;
 
     foreach (var apt; apts) {
@@ -148,9 +148,9 @@ var findTouchdownRunwayInfo = func {
         }
     }
 
-    if (bestOff > 90.0) return ["SERBEST INIS", "--"];
-    if (bestOff < 1.2) return [bestLbl, "TAM ORTA"];
-    return [bestLbl, sprintf("%.1fm %s", bestOff, (bestSigned >= 0) ? "SAG" : "SOL")];
+    if (bestOff > 90.0) return ["FREE LANDING", "--"];
+    if (bestOff < 1.2) return [bestLbl, "CENTERLINE"];
+    return [bestLbl, sprintf("%.1fm %s", bestOff, (bestSigned >= 0) ? "R" : "L")];
 };
 
 # --- Canvas Pencereleri ---
@@ -182,7 +182,7 @@ var createLandingCard = func {
         .setStrokeLineWidth(1.6);
 
     cardTitle = r.createChild("text")
-        .setText("INIS ANALIZI")
+        .setText("LANDING ANALYSIS")
         .setAlignment("center-top")
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(14)
@@ -225,7 +225,7 @@ var createCruiseStrip = func {
         .setColor(0.22, 1.0, 0.54, 0.82)
         .setStrokeLineWidth(1.4);
 
-    var defTxt = "IAS -- | ALT -- | AGL -- | HDG --- | YAT -- | VS -- | YAKIT --";
+    var defTxt = "IAS -- | ALT -- | AGL -- | HDG --- | BNK -- | VS -- | FUEL --";
 
     stripShadow = r.createChild("text")
         .setText(defTxt)
@@ -249,32 +249,32 @@ var createCruiseStrip = func {
 
 var renderLandingCard = func {
     var rate = math.abs(tdVsFpm);
-    var grade = "YUMUSAK INIS";
+    var grade = "SMOOTH LANDING";
     var cr = 0.20; var cg = 1.0; var cb = 0.50;
 
     if (rate <= 85.0) {
-        grade = "BUTTER! (MUKEMMEL)";
+        grade = "BUTTER! (PERFECT)";
         cr = 0.15; cg = 1.0; cb = 0.60;
     } elsif (rate <= 165.0) {
-        grade = "YUMUSAK INIS";
+        grade = "SMOOTH LANDING";
         cr = 0.25; cg = 1.0; cb = 0.48;
     } elsif (rate <= 265.0) {
-        grade = "IYI INIS";
+        grade = "GOOD LANDING";
         cr = 0.32; cg = 0.94; cb = 1.0;
     } elsif (rate <= 420.0) {
-        grade = "SERT INIS";
+        grade = "FIRM LANDING";
         cr = 1.0; cg = 0.78; cb = 0.20;
     } else {
-        grade = "COK SERT!";
+        grade = "HARD LANDING!";
         cr = 1.0; cg = 0.25; cb = 0.22;
     }
 
     cardBg.setColor(cr, cg, cb, 0.88);
     cardTitle.setColor(cr, cg, cb, 0.98)
-             .setText("INIS ANALIZI  -  " ~ grade);
-    cardLine1.setText(sprintf("DIKEY: -%.0f ft/dk  |  G: %.2f G  |  HIZ: %.0f kt",
+             .setText("LANDING ANALYSIS  -  " ~ grade);
+    cardLine1.setText(sprintf("VS: -%.0f fpm  |  G: %.2f G  |  IAS: %.0f kt",
                               rate, peakGVal, tdIasKt));
-    cardLine2.setText(sprintf("%s   |   MERKEZ: %s", tdRwyLabel, tdOffsetTxt));
+    cardLine2.setText(sprintf("%s   |   CENTERLINE: %s", tdRwyLabel, tdOffsetTxt));
 };
 
 var isAutolandActive = func {
@@ -303,12 +303,12 @@ var updateCruiseStrip = func {
     var agl = math.max(0.0, getprop("/position/altitude-agl-ft") or 0.0);
     var hdg = normdeg360(getprop("/orientation/heading-deg") or 0.0);
     var roll = getprop("/orientation/roll-deg") or 0.0;
-    var rollStr = (math.abs(roll) < 0.5) ? "0.0°" : sprintf("%.1f°%s", math.abs(roll), (roll > 0.0) ? "SAG" : "SOL");
+    var rollStr = (math.abs(roll) < 0.5) ? "0.0°" : sprintf("%.1f°%s", math.abs(roll), (roll > 0.0) ? "R" : "L");
     var vs  = (getprop("/velocities/vertical-speed-fps") or 0.0) * 60.0;
     var fuel = getFuelPct();
     var fuelStr = (fuel >= 0.0) ? sprintf("%.0f%%", fuel) : "--";
 
-    var line = sprintf("IAS %3.0fkt | ALT %5.0fft | AGL %4.0fft | HDG %03.0f° | YAT %-8s | VS %+5.0f | YAKIT %s",
+    var line = sprintf("IAS %3.0fkt | ALT %5.0fft | AGL %4.0fft | HDG %03.0f° | BNK %-8s | VS %+5.0f | FUEL %s",
                        ias, alt, agl, hdg, rollStr, vs, fuelStr);
     stripShadow.setText(line);
     stripTxt.setText(line);
@@ -406,7 +406,7 @@ var toggleAllPanels = func {
     if (contains(globals, "tactical_radar") and contains(tactical_radar, "setPanelMaster")) {
         tactical_radar.setPanelMaster(target);
     }
-    gui.popupTip(target ? "TUM AVIYONIK PANELLER: ACIK (Alt+P)" : "TUM AVIYONIK PANELLER: KAPALI (Alt+P)", 2.0);
+    gui.popupTip(target ? "ALL AVIONICS PANELS: ON (Alt+P)" : "ALL AVIONICS PANELS: OFF (Alt+P)", 2.0);
 };
 
 var toggleCruiseStrip = func {
@@ -416,12 +416,12 @@ var toggleCruiseStrip = func {
         stripManualPin = (!isYokeContext() and !isAutolandActive()) ? 1 : 0;
         setprop(CRUISE_CFG_PROP, 1);
         updateCruiseStrip();
-        gui.popupTip("Ust Seyir Seridi: ACIK (Alt+K)", 1.6);
+        gui.popupTip("Top Cruise Strip: ON (Alt+K)", 1.6);
     } else {
         stripManualPin = 0;
         setprop(CRUISE_CFG_PROP, 0);
         updateCruiseStrip();
-        gui.popupTip("Ust Seyir Seridi: KAPALI (Alt+K)", 1.6);
+        gui.popupTip("Top Cruise Strip: OFF (Alt+K)", 1.6);
     }
 };
 
@@ -457,7 +457,7 @@ var init = func {
     mainTimer = maketimer(STEP_DT, step);
     mainTimer.start();
 
-    print("flight_assist: yuklendi (Inis Analiz Karti + Ust Seyir Seridi [Alt+K])");
+    print("flight_assist: loaded (Landing Analysis Card + Top Cruise Strip [Alt+K])");
 };
 
 setlistener("/sim/signals/fdm-initialized", func(n) {

@@ -23,7 +23,7 @@ var resetTrim = func {
     if (isFlightControlsFrozen()) return;
     interpolate("/controls/flight/elevator-trim", 0.0, 0.18);
     interpolate("/controls/flight/aileron-trim", 0.0, 0.18);
-    gui.popupTip("Trim Sifirlandi (0%)", 1.5);
+    gui.popupTip("TRIM RESET (0%)", 1.5);
 };
 
 # --- Hidrolik Giris Yumusatma Filtresi (~60 Hz, FPS'den Bagimsiz) ---
@@ -217,7 +217,7 @@ var onYokeMiddleUp = func {
         lastYokeNormX = 0.0;
         lastYokeNormY = 0.0;
         lastThrottleY = getprop("/devices/status/mice/mouse[0]/y") or 0;
-        gui.popupTip("Yoke Kilitli | Gaz: Fare veya Tekerlek", 2.0);
+        gui.popupTip("YOKE LOCKED | Throttle: Mouse or Scroll", 2.0);
     } else {
         lastThrottleY = nil;
         armYokePickupIfNeeded(0.0, 0.0, 1);
@@ -384,7 +384,7 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
     if (mode == 1) {
         if (yokeLocked) {
             lastThrottleY = getprop("/devices/status/mice/mouse[0]/y") or 0;
-            gui.popupTip("Yoke Kilitli | Gaz Aktif (Orta tik ile ac)", 2.0);
+            gui.popupTip("YOKE LOCKED | Throttle Active (Middle-click to unlock)", 2.0);
         } else {
             lastThrottleY = nil;
             syncSmoothedFromProps();
@@ -430,8 +430,8 @@ setlistener("/sim/signals/fdm-initialized", func(n) {
         smoothTimer = maketimer(SMOOTH_DT, smoothStep);
         smoothTimer.start();
     }
-    print("msfs_mouse: hazir | profil=", activeProfile,
-          " (algilanan=", detectedProfile, ")",
+    print("msfs_mouse: ready | profile=", activeProfile,
+          " (detected=", detectedProfile, ")",
           " constrained=[",
           getprop("/input/mice/mouse[0]/mode[1]/constrained"), ",",
           getprop("/input/mice/mouse[0]/mode[2]/constrained"), ",",
