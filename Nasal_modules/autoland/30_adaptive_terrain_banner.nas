@@ -254,8 +254,10 @@ var createBanner = func {
 };
 
 var updateBanner = func(txt, isAmber = 0) {
+    bannerLastTxt = txt;
+    bannerLastAmber = isAmber;
     if (bannerWin == nil) return;
-    if (!active) {
+    if (!active or !bannerMasterOn) {
         if (bannerShown) { bannerWin.hide(); bannerShown = 0; }
         return;
     }
@@ -268,5 +270,19 @@ var updateBanner = func(txt, isAmber = 0) {
     }
     bannerTxt.setText(txt);
     if (!bannerShown) { bannerWin.show(); bannerShown = 1; }
+};
+
+var isPanelShown = func {
+    return (active and bannerShown) ? 1 : 0;
+};
+
+var setPanelMaster = func(on) {
+    bannerMasterOn = on ? 1 : 0;
+    if (bannerWin == nil) return;
+    if (!bannerMasterOn or !active) {
+        if (bannerShown) { bannerWin.hide(); bannerShown = 0; }
+        return;
+    }
+    updateBanner(bannerLastTxt, bannerLastAmber);
 };
 

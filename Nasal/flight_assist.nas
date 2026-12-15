@@ -394,6 +394,9 @@ var toggleAllPanels = func {
     if (contains(globals, "tactical_radar") and contains(tactical_radar, "isPanelShown")) {
         if (tactical_radar.isPanelShown()) anyOn = 1;
     }
+    if (contains(globals, "autoland") and contains(autoland, "isPanelShown")) {
+        if (autoland.isPanelShown()) anyOn = 1;
+    }
 
     var target = anyOn ? 0 : 1;
     setPanelMaster(target);
@@ -405,6 +408,9 @@ var toggleAllPanels = func {
     }
     if (contains(globals, "tactical_radar") and contains(tactical_radar, "setPanelMaster")) {
         tactical_radar.setPanelMaster(target);
+    }
+    if (contains(globals, "autoland") and contains(autoland, "setPanelMaster")) {
+        autoland.setPanelMaster(target);
     }
     gui.popupTip(target ? "ALL AVIONICS PANELS: ON (Alt+P)" : "ALL AVIONICS PANELS: OFF (Alt+P)", 2.0);
 };

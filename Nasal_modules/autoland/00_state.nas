@@ -170,4 +170,7 @@ var bannerWin        = nil;
 var bannerBg         = nil;
 var bannerTxt        = nil;
 var bannerShown      = 0;
+var bannerMasterOn   = 1;
+var bannerLastTxt    = "AUTOLAND";
+var bannerLastAmber  = 0;
 
