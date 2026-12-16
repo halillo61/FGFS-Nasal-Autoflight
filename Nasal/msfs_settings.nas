@@ -1,13 +1,12 @@
 # ==============================================================================
 # MSFS Mouse Yoke & HUD Oyun Ici Ayar Penceresi (Canvas Dialog)
-# Acma / Kapama: Alt + J  veya  Ust Menu -> View -> MSFS Mouse Yoke Ayarlari
-# Tum ayarlar otomatik olarak autosave_2024_1.xml dosyasina kaydedilir.
+# Acma / Kapama: Alt + J  veya  Ust Menu -> Autoflight -> MSFS Mouse Yoke Settings...
+# Tum ayarlar otomatik olarak autosave dosyasina kaydedilir.
 # ==============================================================================
 
 var ROOT = "/sim/msfs-mouse";
 
 var dialogWin = nil;
-var menuAdded = 0;
 
 var getP = func(name, defVal) {
     var v = getprop(ROOT ~ "/" ~ name);
@@ -245,31 +244,7 @@ var toggle = func {
     openDialog();
 };
 
-var addMenubarItem = func {
-    if (menuAdded) return;
-    var viewMenu = props.globals.getNode("/sim/menubar/default/menu[1]");
-    if (viewMenu == nil) return;
-
-    foreach (var it; viewMenu.getChildren("item")) {
-        if (it.getValue("name") == "msfs-mouse-settings") {
-            menuAdded = 1;
-            return;
-        }
-    }
-
-    var item = viewMenu.addChild("item");
-    item.setValue("name", "msfs-mouse-settings");
-    item.setValue("label", "MSFS Mouse Yoke Settings...");
-    item.setValue("key", "Alt-J");
-    var b = item.addChild("binding");
-    b.setValue("command", "nasal");
-    b.setValue("script", "if (contains(globals, \"msfs_settings\")) msfs_settings.toggle();");
-    menuAdded = 1;
-    fgcommand("gui-redraw");
-};
-
 setlistener("/sim/signals/fdm-initialized", func(n) {
     if (!n.getValue()) return;
-    settimer(addMenubarItem, 1.0);
-    print("msfs_settings: loaded (Alt+J / View menu)");
+    print("msfs_settings: loaded (Alt+J / Autoflight menu)");
 }, 1, 0);

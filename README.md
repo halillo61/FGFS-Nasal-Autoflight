@@ -42,18 +42,18 @@ Tested end-to-end across GA piston trainers, jet trainers, classic swept-wing fi
 
 | Module | Files | Description |
 | :--- | :--- | :--- |
-| **Autoland & Auto-Cruise** | `Nasal/autoland.nas`, `Nasal_modules/autoland/` | End-to-end automated TO/GA takeoff, cruise/hold, VNAV descent, adaptive terrain clearance, ILS/visual approach, flare, touchdown, and rollout — with automatic aircraft system identification (`25_aircraft_sysid.nas`). |
-| **Autotaxi & Ground Map** | `Nasal/autotaxi.nas`, `Nasal_modules/autotaxi/` | Interactive zoom/pan airport ground chart with Dijkstra pavement routing, `geodinfo` centerline tracking, grass-strip blocking, one-click `VACATE RWY`, and parking stand selection. |
-| **Tactical Radar & Kroki** | `Nasal/tactical_radar.nas`, `Nasal/tactical_radar_kroki.nas`, `Nasal_modules/tactical_radar*` | Compact & expanded airborne/ground tactical radar with ICAO navdb search, route preview, and in-place ground view switching. |
-| **Approach & 3D Airport HUD** | `Nasal/approach_hud.nas`, `Nasal/airport_hud.nas`, `Nasal_modules/approach_hud/` | Automatic glideslope & PAPI HUD, 3D target approach tunnel, 3D runway/airport perimeter overlays, and floating ICAO distance labels. |
+| **Autoland & Auto-Cruise** | `Nasal_modules/autoland/` | End-to-end automated TO/GA takeoff, cruise/hold, VNAV descent, adaptive terrain clearance, ILS/visual approach, flare, touchdown, and rollout — with automatic aircraft system identification (`25_aircraft_sysid.nas`). |
+| **Autotaxi & Ground Map** | `Nasal_modules/autotaxi/` | Interactive zoom/pan airport ground chart with Dijkstra pavement routing, `geodinfo` centerline tracking, grass-strip blocking, one-click `VACATE RWY`, and parking stand selection. |
+| **Tactical Radar & Kroki** | `Nasal_modules/tactical_radar/`, `Nasal_modules/tactical_radar_kroki/` | Compact & expanded airborne/ground tactical radar with ICAO navdb search, route preview, and in-place ground view switching. |
+| **Approach & 3D Airport HUD** | `Nasal/airport_hud.nas`, `Nasal_modules/approach_hud/`, `Models/` | Automatic glideslope & PAPI HUD, 3D target approach tunnel, 3D runway/airport perimeter overlays, and floating ICAO distance labels. |
 | **Flight Assist ("Butter Meter")** | `Nasal/flight_assist.nas` | Touchdown landing quality analysis card (vertical speed in fpm, peak G-force, touchdown IAS, centerline offset), gear/altitude callouts, minimalist top cruise strip, and `Alt+P` master panel toggle. |
-| **MSFS Mouse Yoke & Camera Engine** | `msfs-mice.xml`, `Nasal/msfs_mouse.nas`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Unconstrained full-screen mouse yoke with anti-snap pickup guard, screen-edge stabilized camera, auto-centering cockpit glance, TrackIR-style head lean, Force Trim, and unified `Alt+J` settings panel. |
+| **MSFS Mouse Yoke & Camera Engine** | `addon-config.xml`, `Nasal/msfs_settings.nas`, `Nasal/yoke_hud.nas`, `Nasal_modules/msfs_mouse/` | Unconstrained full-screen mouse yoke with anti-snap pickup guard, screen-edge stabilized camera, auto-centering cockpit glance, TrackIR-style head lean, Force Trim, and unified `Alt+J` settings panel. |
 
 ---
 
-## MSFS-Style Mouse Yoke & Camera Engine (`msfs-mice.xml`)
+## MSFS-Style Mouse Yoke & Camera Engine (`addon-config.xml`)
 
-Mouse-flying in FlightGear is completely overhauled via a non-destructive user config (`msfs-mice.xml` — survives FlightGear updates without touching `/usr/share/flightgear/data/mice.xml`):
+Mouse-flying in FlightGear is overhauled non-destructively via the add-on's `addon-config.xml` (without touching FlightGear's system `mice.xml` or `$FG_HOME`):
 
 - **Unconstrained Full-Screen Yoke Range:** Removes the default mouse-box constraint so your yoke spans the entire screen for dramatically finer pitch and roll resolution.
 - **Anti-Snap Yoke Pickup Guard:** After looking around in camera mode or unlocking throttle/yoke hold, the aircraft holds its exact attitude until your cursor smoothly aligns with ("picks up") the previous stick position — zero sudden snaps or roll jerks.
@@ -135,9 +135,9 @@ Each overlay stays clean and unobtrusive at the edges of the screen, and every f
 
 ---
 
-## Installation (Official FlightGear Add-on — Recommended)
+## Installation (Official FlightGear Add-on)
 
-Zero file copying into `$FG_HOME`, zero `--config` flags, and instant enable/disable from the FlightGear Launcher.
+Zero file copying into `$FG_HOME`, zero `--config` flags, cross-platform (Linux / Windows / macOS), and instant enable/disable from the FlightGear Launcher.
 
 ### Option 1: FlightGear Launcher GUI
 1. Clone or download this repository anywhere on your disk (e.g. `~/fgfs-workspace/Addons/FGFS-Nasal-Autoflight`):
@@ -162,42 +162,11 @@ fgfs --addon=/path/to/FGFS-Nasal-Autoflight
 
 ---
 
-## Legacy `$FG_HOME` Install (Optional Fallback)
-
-### Linux / macOS (One-Line Install)
-Automatically backs up your existing `~/.fgfs/Nasal` files and installs everything into `$FG_HOME` (`~/.fgfs`):
-
-```bash
-curl -sSL https://raw.githubusercontent.com/halillo61/FGFS-Nasal-Autoflight/main/install.sh | bash
-```
-
-Or if you already cloned the repository:
-
-```bash
-git clone https://github.com/halillo61/FGFS-Nasal-Autoflight.git
-cd FGFS-Nasal-Autoflight
-./install.sh
-```
-
-### Windows (PowerShell)
-Installs into `%APPDATA%\flightgear.org` (or `$env:FG_HOME` if set) with automatic backup:
-
-```powershell
-irm https://raw.githubusercontent.com/halillo61/FGFS-Nasal-Autoflight/main/install.ps1 | iex
-```
-
-### Manual Installation
-1. Clone the repository or download a release archive from [Releases](https://github.com/halillo61/FGFS-Nasal-Autoflight/releases).
-2. Copy both `Nasal/` and `Nasal_modules/` into your FlightGear home directory (`~/.fgfs/` on Linux/macOS, `%APPDATA%\flightgear.org\` on Windows).
-3. Restart FlightGear.
-
----
-
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
-| **`Alt + J`** | Open **MSFS Mouse Yoke & Suite Settings** panel (also under *View → MSFS Mouse Yoke Settings...*) |
+| **`Alt + J`** | Open **MSFS Mouse Yoke & Suite Settings** panel (also under *Autoflight → MSFS Mouse Yoke Settings...*) |
 | **`Alt + L`** | Toggle **Autoland** panel / controller |
 | **`Alt + M`** | Toggle **Tactical Radar** (includes ground view & Autotaxi controls) |
 | **`Alt + G`** | Toggle **Approach Tunnel & HUD** |
@@ -209,19 +178,16 @@ irm https://raw.githubusercontent.com/halillo61/FGFS-Nasal-Autoflight/main/insta
 
 ## Uninstall
 
-On Linux/macOS:
-
-```bash
-./install.sh --uninstall
-```
-
-Or remove the installed files from `~/.fgfs/Nasal/` and `~/.fgfs/Nasal_modules/`.
+Simply uncheck or remove the add-on folder in **FlightGear Launcher → Add-ons → Add-on Module folders** (or omit `--addon=...`).
 
 ---
 
 ## Architecture
-- `Nasal/*.nas` — Lightweight, deterministic IIFE loaders that verify `$FG_HOME` and load modules in strict numeric order (`00_` → `90_`).
-- `Nasal_modules/<module>/*.nas` — Modular implementation files separated by responsibility.
+- `addon-main.nas` — Official FlightGear `--addon` entry point loading all modules from `addon.basePath` in deterministic order.
+- `addon-config.xml` & `addon-menubar-items.xml` — Declarative keybindings, mouse-mode overrides, and `Autoflight` menubar entries.
+- `Nasal/*.nas` — Standalone core modules (`msfs_settings`, `yoke_hud`, `airport_hud`, `flight_assist`).
+- `Nasal_modules/<module>/*.nas` — Multi-part modular suites loaded in strict numeric order (`00_` → `90_`).
+- `Models/` — Bundled 3D approach tunnel, runway frame, and airport boundary models.
 
 ## License
 GNU General Public License v2.0 or later (`GPL-2.0-or-later`) — compatible with FlightGear and FGAddon. See [LICENSE](LICENSE) for details.
