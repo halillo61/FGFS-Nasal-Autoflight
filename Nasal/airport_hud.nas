@@ -282,9 +282,15 @@ var attachSlotModel = func(xmlPath, base) {
 
 var loadAllSlots = func {
     if (modelsLoaded) return;
-    var fgHome = getprop("/sim/fg-home") or "";
-    if (size(fgHome) == 0) {
-        print("airport_hud: /sim/fg-home not found, slot models could not be loaded");
+    var baseRoot = "";
+    if (contains(globals, "nasal_autoflight_base_path") and size(globals["nasal_autoflight_base_path"]) > 0 and
+        io.stat(globals["nasal_autoflight_base_path"] ~ "/Models/hud_apt_0.xml") != nil) {
+        baseRoot = globals["nasal_autoflight_base_path"];
+    } else {
+        baseRoot = getprop("/sim/fg-home") or "";
+    }
+    if (size(baseRoot) == 0) {
+        print("airport_hud: model root not found, slot models could not be loaded");
         return;
     }
     modelsLoaded = 1;
@@ -292,12 +298,12 @@ var loadAllSlots = func {
     for (var i = 0; i < MAX_APT_SLOTS; i += 1) {
         var base = ROOT_PROP ~ "/apt[" ~ i ~ "]";
         initSlotProps(base, 1000.0, 600.0, 30.0, 1);
-        attachSlotModel(fgHome ~ "/Models/hud_apt_" ~ i ~ ".xml", base);
+        attachSlotModel(baseRoot ~ "/Models/hud_apt_" ~ i ~ ".xml", base);
     }
     for (var j = 0; j < MAX_RWY_SLOTS; j += 1) {
         var rbase = ROOT_PROP ~ "/rwy[" ~ j ~ "]";
         initSlotProps(rbase, 1500.0, 45.0, 4.0);
-        attachSlotModel(fgHome ~ "/Models/hud_rwy_" ~ j ~ ".xml", rbase);
+        attachSlotModel(baseRoot ~ "/Models/hud_rwy_" ~ j ~ ".xml", rbase);
     }
 };
 

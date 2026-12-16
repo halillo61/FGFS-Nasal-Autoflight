@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+ <path>hud_rwy_box.ac</path>
+
+ <animation>
+  <type>noshadow</type>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+
+ <animation>
+  <type>select</type>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <condition>
+   <and>
+    <property>/sim/current-view/internal</property>
+    <property>/sim/airport-hud/visible</property>
+    <property>/sim/airport-hud/rwy[3]/active</property>
+   </and>
+  </condition>
+ </animation>
+
+ <animation>
+  <type>scale</type>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <property>/sim/airport-hud/rwy[3]/len-m</property>
+  <x-factor>0.001</x-factor>
+  <x-offset>0.0</x-offset>
+  <x-min>0.1</x-min>
+  <y-factor>0.0</y-factor>
+  <y-offset>1.0</y-offset>
+  <y-min>1.0</y-min>
+  <z-factor>0.0</z-factor>
+  <z-offset>1.0</z-offset>
+  <z-min>1.0</z-min>
+ </animation>
+
+ <animation>
+  <type>scale</type>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <property>/sim/airport-hud/rwy[3]/wid-m</property>
+  <x-factor>0.0</x-factor>
+  <x-offset>1.0</x-offset>
+  <x-min>1.0</x-min>
+  <y-factor>0.02</y-factor>
+  <y-offset>0.0</y-offset>
+  <y-min>0.2</y-min>
+  <z-factor>0.0</z-factor>
+  <z-offset>1.0</z-offset>
+  <z-min>1.0</z-min>
+ </animation>
+
+ <animation>
+  <type>scale</type>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <property>/sim/airport-hud/rwy[3]/hgt-m</property>
+  <x-factor>0.0</x-factor>
+  <x-offset>1.0</x-offset>
+  <x-min>1.0</x-min>
+  <y-factor>0.0</y-factor>
+  <y-offset>1.0</y-offset>
+  <y-min>1.0</y-min>
+  <z-factor>0.1</z-factor>
+  <z-offset>0.0</z-offset>
+  <z-min>0.1</z-min>
+ </animation>
+
+ <animation>
+  <object-name>rwy_wall</object-name>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+
+ <animation>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+</PropertyList>

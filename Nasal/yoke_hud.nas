@@ -428,7 +428,9 @@ var createPickupOverlay = func {
 var updatePickupOverlay = func {
     if (pickupWin == nil) return;
 
-    var needPickup = isYokeMode() and contains(globals, "msfs_mouse") and
+    var hasMouse = contains(globals, "msfs_mouse") and ishash(globals["msfs_mouse"]) and
+                   contains(msfs_mouse, "yokePickup") and contains(msfs_mouse, "yokeLocked");
+    var needPickup = isYokeMode() and hasMouse and
                      msfs_mouse.yokePickup and !msfs_mouse.yokeLocked;
 
     if (!needPickup) {
@@ -593,7 +595,8 @@ var hudStep = func {
         state = "autoland";
     } elsif (!inYoke) {
         state = "monitor";
-    } elsif (contains(globals, "msfs_mouse")) {
+    } elsif (contains(globals, "msfs_mouse") and ishash(globals["msfs_mouse"]) and
+             contains(msfs_mouse, "yokeLocked") and contains(msfs_mouse, "yokePickup")) {
         if (msfs_mouse.yokeLocked) {
             state = "locked";
             inThrottleMode = 1;

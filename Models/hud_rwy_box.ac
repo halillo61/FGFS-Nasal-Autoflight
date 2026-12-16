@@ -1,0 +1,155 @@
+AC3Db
+MATERIAL "rwy_wire" rgb 0.20 1.00 0.48 amb 0.20 1.00 0.48 emis 0.20 1.00 0.48 spec 0 0 0 shi 10 trans 0.04
+MATERIAL "rwy_wall" rgb 0.12 0.98 0.44 amb 0.12 0.98 0.44 emis 0.10 0.92 0.42 spec 0 0 0 shi 10 trans 0.87
+MATERIAL "rwy_center" rgb 0.16 0.96 0.46 amb 0.16 0.96 0.46 emis 0.14 0.90 0.44 spec 0 0 0 shi 10 trans 0.42
+OBJECT world
+kids 2
+OBJECT poly
+name "rwy_wall"
+numvert 8
+-500.0 0.0 -25.0
+-500.0 0.0 25.0
+500.0 0.0 25.0
+500.0 0.0 -25.0
+-500.0 10.0 -25.0
+-500.0 10.0 25.0
+500.0 10.0 25.0
+500.0 10.0 -25.0
+numsurf 4
+SURF 0x20
+mat 1
+refs 4
+0 0 0
+1 0 0
+5 0 0
+4 0 0
+SURF 0x20
+mat 1
+refs 4
+1 0 0
+2 0 0
+6 0 0
+5 0 0
+SURF 0x20
+mat 1
+refs 4
+2 0 0
+3 0 0
+7 0 0
+6 0 0
+SURF 0x20
+mat 1
+refs 4
+3 0 0
+0 0 0
+4 0 0
+7 0 0
+kids 0
+OBJECT poly
+name "rwy_wire"
+numvert 18
+-500.0 0.0 -25.0
+-500.0 0.0 25.0
+500.0 0.0 25.0
+500.0 0.0 -25.0
+-500.0 10.0 -25.0
+-500.0 10.0 25.0
+500.0 10.0 25.0
+500.0 10.0 -25.0
+-465.0 0.0 -25.0
+-465.0 0.0 25.0
+465.0 0.0 -25.0
+465.0 0.0 25.0
+-500.0 0.5 0.0
+500.0 0.5 0.0
+-620.0 0.5 0.0
+-520.0 0.5 0.0
+520.0 0.5 0.0
+620.0 0.5 0.0
+numsurf 17
+SURF 0x02
+mat 0
+refs 2
+0 0 0
+1 0 0
+SURF 0x02
+mat 0
+refs 2
+1 0 0
+2 0 0
+SURF 0x02
+mat 0
+refs 2
+2 0 0
+3 0 0
+SURF 0x02
+mat 0
+refs 2
+3 0 0
+0 0 0
+SURF 0x02
+mat 0
+refs 2
+4 0 0
+5 0 0
+SURF 0x02
+mat 0
+refs 2
+5 0 0
+6 0 0
+SURF 0x02
+mat 0
+refs 2
+6 0 0
+7 0 0
+SURF 0x02
+mat 0
+refs 2
+7 0 0
+4 0 0
+SURF 0x02
+mat 0
+refs 2
+0 0 0
+4 0 0
+SURF 0x02
+mat 0
+refs 2
+1 0 0
+5 0 0
+SURF 0x02
+mat 0
+refs 2
+2 0 0
+6 0 0
+SURF 0x02
+mat 0
+refs 2
+3 0 0
+7 0 0
+SURF 0x02
+mat 0
+refs 2
+8 0 0
+9 0 0
+SURF 0x02
+mat 0
+refs 2
+10 0 0
+11 0 0
+SURF 0x02
+mat 2
+refs 2
+12 0 0
+13 0 0
+SURF 0x02
+mat 2
+refs 2
+14 0 0
+15 0 0
+SURF 0x02
+mat 2
+refs 2
+16 0 0
+17 0 0
+kids 0

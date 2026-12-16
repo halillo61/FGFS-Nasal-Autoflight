@@ -5,7 +5,7 @@
 # ==============================================================================
 
 var _loadModuleList = func(baseDir, ns, files) {
-    if (contains(globals, ns)) {
+    if (contains(globals, ns) and ishash(globals[ns]) and size(globals[ns]) > 0) {
         print("nasal-autoflight addon: namespace '" ~ ns ~ "' already loaded (skipping duplicate)");
         return 1;
     }
@@ -28,19 +28,22 @@ var main = func(addon) {
     var nasalDir = root ~ "/Nasal";
     var modRoot  = root ~ "/Nasal_modules";
 
+    globals["nasal_autoflight_base_path"] = root;
     print("nasal-autoflight addon: loading from " ~ root);
 
-    # 1. Core standalone modules
+    # 1. Load msfs_mouse first so yoke_hud / msfs_settings / flight_assist see its symbols immediately
+    _loadModuleList(modRoot ~ "/msfs_mouse", "msfs_mouse", [
+        "00_profile_physics.nas",
+        "10_modes_input.nas"
+    ]);
+
+    # 2. Core standalone modules
     _loadSingle(nasalDir, "msfs_settings.nas", "msfs_settings");
     _loadSingle(nasalDir, "yoke_hud.nas",      "yoke_hud");
     _loadSingle(nasalDir, "airport_hud.nas",   "airport_hud");
     _loadSingle(nasalDir, "flight_assist.nas", "flight_assist");
 
-    # 2. Multi-part modular suites (deterministic load order)
-    _loadModuleList(modRoot ~ "/msfs_mouse", "msfs_mouse", [
-        "00_profile_physics.nas",
-        "10_modes_input.nas"
-    ]);
+    # 3. Remaining multi-part modular suites (deterministic load order)
 
     _loadModuleList(modRoot ~ "/approach_hud", "approach_hud", [
         "00_state_aircraft.nas",

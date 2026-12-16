@@ -626,8 +626,13 @@ var init = func {
     if (initialized) return;
     initialized = 1;
 
-    var fgHome = getprop("/sim/fg-home") or "";
-    modelPath = (size(fgHome) > 0) ? (fgHome ~ "/Models/hud_tunnel.xml") : "";
+    var addonRoot = contains(globals, "nasal_autoflight_base_path") ? (globals["nasal_autoflight_base_path"] or "") : "";
+    if (size(addonRoot) > 0 and io.stat(addonRoot ~ "/Models/hud_tunnel.xml") != nil) {
+        modelPath = addonRoot ~ "/Models/hud_tunnel.xml";
+    } else {
+        var fgHome = getprop("/sim/fg-home") or "";
+        modelPath = (size(fgHome) > 0) ? (fgHome ~ "/Models/hud_tunnel.xml") : "";
+    }
 
     props.globals.initNode("/sim/approach-assist/enabled", 1, "BOOL");
     props.globals.initNode("/sim/approach-assist/tunnel-visible", 0, "BOOL");

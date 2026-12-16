@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+ <path>hud_tunnel.ac</path>
+
+ <animation>
+  <type>noshadow</type>
+  <object-name>tunnel_walls</object-name>
+  <object-name>tunnel_lines</object-name>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+
+ <animation>
+  <type>select</type>
+  <object-name>tunnel_walls</object-name>
+  <object-name>tunnel_lines</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <condition>
+   <and>
+    <property>/sim/current-view/internal</property>
+    <property>/sim/approach-assist/tunnel-visible</property>
+   </and>
+  </condition>
+ </animation>
+
+ <animation>
+  <object-name>tunnel_walls</object-name>
+  <object-name>tunnel_lines</object-name>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+
+ <animation>
+  <enable-hot type="bool">false</enable-hot>
+ </animation>
+</PropertyList>

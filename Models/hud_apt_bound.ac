@@ -1,0 +1,172 @@
+AC3Db
+MATERIAL "apt_wire" rgb 0.14 0.98 0.44 amb 0.14 0.98 0.44 emis 0.14 0.96 0.44 spec 0 0 0 shi 10 trans 0.16
+MATERIAL "apt_wall" rgb 0.10 0.92 0.42 amb 0.10 0.92 0.42 emis 0.08 0.84 0.40 spec 0 0 0 shi 10 trans 0.93
+MATERIAL "apt_corner" rgb 0.22 1.00 0.50 amb 0.22 1.00 0.50 emis 0.22 0.98 0.50 spec 0 0 0 shi 10 trans 0.08
+OBJECT world
+kids 2
+OBJECT poly
+name "bound_wall"
+numvert 8
+-500.0 0.0 -500.0
+-500.0 0.0 500.0
+500.0 0.0 500.0
+500.0 0.0 -500.0
+-500.0 100.0 -500.0
+-500.0 100.0 500.0
+500.0 100.0 500.0
+500.0 100.0 -500.0
+numsurf 4
+SURF 0x20
+mat 1
+refs 4
+0 0 0
+1 0 0
+5 0 0
+4 0 0
+SURF 0x20
+mat 1
+refs 4
+1 0 0
+2 0 0
+6 0 0
+5 0 0
+SURF 0x20
+mat 1
+refs 4
+2 0 0
+3 0 0
+7 0 0
+6 0 0
+SURF 0x20
+mat 1
+refs 4
+3 0 0
+0 0 0
+4 0 0
+7 0 0
+kids 0
+OBJECT poly
+name "bound_wire"
+numvert 20
+-500.0 0.0 -500.0
+-500.0 0.0 500.0
+500.0 0.0 500.0
+500.0 0.0 -500.0
+-500.0 100.0 -500.0
+-500.0 100.0 500.0
+500.0 100.0 500.0
+500.0 100.0 -500.0
+-500.0 124.0 -500.0
+-500.0 124.0 500.0
+500.0 124.0 500.0
+500.0 124.0 -500.0
+-380.0 124.0 -500.0
+-500.0 124.0 -380.0
+-380.0 124.0 500.0
+-500.0 124.0 380.0
+380.0 124.0 500.0
+500.0 124.0 380.0
+380.0 124.0 -500.0
+500.0 124.0 -380.0
+numsurf 20
+SURF 0x02
+mat 0
+refs 2
+0 0 0
+1 0 0
+SURF 0x02
+mat 0
+refs 2
+1 0 0
+2 0 0
+SURF 0x02
+mat 0
+refs 2
+2 0 0
+3 0 0
+SURF 0x02
+mat 0
+refs 2
+3 0 0
+0 0 0
+SURF 0x02
+mat 0
+refs 2
+4 0 0
+5 0 0
+SURF 0x02
+mat 0
+refs 2
+5 0 0
+6 0 0
+SURF 0x02
+mat 0
+refs 2
+6 0 0
+7 0 0
+SURF 0x02
+mat 0
+refs 2
+7 0 0
+4 0 0
+SURF 0x02
+mat 2
+refs 2
+0 0 0
+8 0 0
+SURF 0x02
+mat 2
+refs 2
+1 0 0
+9 0 0
+SURF 0x02
+mat 2
+refs 2
+2 0 0
+10 0 0
+SURF 0x02
+mat 2
+refs 2
+3 0 0
+11 0 0
+SURF 0x02
+mat 2
+refs 2
+8 0 0
+12 0 0
+SURF 0x02
+mat 2
+refs 2
+8 0 0
+13 0 0
+SURF 0x02
+mat 2
+refs 2
+9 0 0
+14 0 0
+SURF 0x02
+mat 2
+refs 2
+9 0 0
+15 0 0
+SURF 0x02
+mat 2
+refs 2
+10 0 0
+16 0 0
+SURF 0x02
+mat 2
+refs 2
+10 0 0
+17 0 0
+SURF 0x02
+mat 2
+refs 2
+11 0 0
+18 0 0
+SURF 0x02
+mat 2
+refs 2
+11 0 0
+19 0 0
+kids 0

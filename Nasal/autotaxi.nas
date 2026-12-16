@@ -3,12 +3,18 @@
 # Parts live in ~/.fgfs/Nasal_modules/autotaxi/ (outside Nasal/ to prevent double-load)
 # ==============================================================================
 (func {
-    var fgHome = getprop("/sim/fg-home") or "";
-    if (size(fgHome) == 0) {
-        print("autotaxi: ERROR /sim/fg-home is empty, aborting load");
+    var baseRoot = "";
+    if (contains(globals, "addons") and contains(addons, "getAddon")) {
+        var err = [];
+        var a = call(addons.getAddon, ["org.flightgear.addons.nasal-autoflight"], nil, nil, err);
+        if (size(err) == 0 and a != nil and size(a.basePath) > 0) baseRoot = a.basePath;
+    }
+    if (size(baseRoot) == 0) baseRoot = getprop("/sim/fg-home") or "";
+    if (size(baseRoot) == 0) {
+        print("autotaxi: ERROR neither addon.basePath nor /sim/fg-home is available, aborting load");
         return;
     }
-    var modDir = fgHome ~ "/Nasal_modules/autotaxi/";
+    var modDir = baseRoot ~ "/Nasal_modules/autotaxi/";
     foreach (var f; [
         "00_state_surface.nas",
         "10_ground_data.nas",
