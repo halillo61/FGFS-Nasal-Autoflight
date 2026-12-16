@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <meta>
+    <file-type type="string">FlightGear add-on menu bar items</file-type>
+    <format-version type="int">1</format-version>
+  </meta>
+
+  <menubar-items>
+    <menu>
+      <label>Autoflight</label>
+      <enabled type="bool">true</enabled>
+
+      <item>
+        <label>Toggle All Avionics Panels (Alt+P)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "flight_assist")) flight_assist.toggleAllPanels();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Tactical Radar / Autotaxi (Alt+M)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "tactical_radar")) tactical_radar.toggle();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Autoland Runway Selector (Alt+L)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "tactical_radar")) tactical_radar.onAutolandTrigger();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Approach Tunnel &amp; HUD (Alt+G)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "approach_hud")) approach_hud.toggle();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Yoke HUD (Alt+H)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "yoke_hud")) yoke_hud.toggle();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Cruise Info Strip (Alt+K)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "flight_assist")) flight_assist.toggleCruiseStrip();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>MSFS Mouse Yoke Settings... (Alt+J)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "msfs_settings")) msfs_settings.toggle();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Force Trim (Alt+T)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onForceTrim();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Reset Trim (Ctrl+Alt+T)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "msfs_mouse")) msfs_mouse.resetTrim();</script>
+        </binding>
+      </item>
+    </menu>
+  </menubar-items>
+</PropertyList>

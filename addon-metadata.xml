@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <meta>
+    <file-type type="string">FlightGear add-on metadata</file-type>
+    <format-version type="int">1</format-version>
+  </meta>
+
+  <addon>
+    <identifier type="string">org.flightgear.addons.nasal-autoflight</identifier>
+    <name type="string">FGFS Nasal Autoflight &amp; Avionics Suite</name>
+    <version type="string">1.0.0</version>
+
+    <authors>
+      <author>
+        <name type="string">Halil Atas</name>
+        <email type="string">halilatas61@gmail.com</email>
+        <url type="string">https://github.com/halillo61/FGFS-Nasal-Autoflight</url>
+      </author>
+    </authors>
+
+    <maintainers>
+      <maintainer>
+        <name type="string">Halil Atas</name>
+        <email type="string">halilatas61@gmail.com</email>
+        <url type="string">https://github.com/halillo61/FGFS-Nasal-Autoflight</url>
+      </maintainer>
+    </maintainers>
+
+    <short-description type="string">Unified HUD, Manual Glideslope Assist, Tactical Radar, Autoland, Autotaxi &amp; MSFS Mouse Yoke</short-description>
+    <long-description type="string">Aircraft-agnostic FlightGear 2024.1+ Nasal avionics and autoflight suite featuring a Unified Yoke/Approach HUD, Manual Glideslope Assist, Tactical Radar, Adaptive Autoland, Autonomous Autotaxi, and MSFS-style Mouse Yoke.</long-description>
+
+    <license>
+      <designation type="string">GNU GPL version 2 or later</designation>
+      <file type="string">LICENSE</file>
+      <url type="string">https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html</url>
+    </license>
+
+    <min-FG-version type="string">2024.1.0</min-FG-version>
+    <max-FG-version type="string">none</max-FG-version>
+
+    <urls>
+      <home-page type="string">https://github.com/halillo61/FGFS-Nasal-Autoflight</home-page>
+      <code-repository type="string">https://github.com/halillo61/FGFS-Nasal-Autoflight</code-repository>
+      <support type="string">https://github.com/halillo61/FGFS-Nasal-Autoflight/issues</support>
+    </urls>
+
+    <tags>
+      <tag type="string">autoflight</tag>
+      <tag type="string">hud</tag>
+      <tag type="string">avionics</tag>
+      <tag type="string">autoland</tag>
+      <tag type="string">autotaxi</tag>
+      <tag type="string">mouse-yoke</tag>
+    </tags>
+  </addon>
+</PropertyList>

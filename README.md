@@ -135,7 +135,34 @@ Each overlay stays clean and unobtrusive at the edges of the screen, and every f
 
 ---
 
-## Quick Auto-Install (Recommended)
+## Installation (Official FlightGear Add-on — Recommended)
+
+Zero file copying into `$FG_HOME`, zero `--config` flags, and instant enable/disable from the FlightGear Launcher.
+
+### Option 1: FlightGear Launcher GUI
+1. Clone or download this repository anywhere on your disk (e.g. `~/fgfs-workspace/Addons/FGFS-Nasal-Autoflight`):
+   ```bash
+   git clone https://github.com/halillo61/FGFS-Nasal-Autoflight.git
+   ```
+2. Open **FlightGear Launcher → Add-ons → Add-on Module folders** and click **Add (+)**.
+3. Select the `FGFS-Nasal-Autoflight` folder. It will appear automatically as **FGFS Nasal Autoflight & Avionics Suite** with its checkbox enabled:
+
+   ![FlightGear Launcher Add-on Setup](Previews/20_addon_launcher_setup.png)
+
+4. Click **Fly!** — all hotkeys (`Alt+P`, `Alt+M`, `Alt+L`, `Alt+G`, `Alt+H`, `Alt+K`, `Alt+J`, `Alt+T`), `Tab` MSFS Mouse Yoke cycling, and the top **`Autoflight`** menu load automatically:
+
+   | Top `Autoflight` Menubar | In-Flight Suite Loaded via `--addon` |
+   | :---: | :---: |
+   | ![Autoflight Menubar](Previews/21_addon_autoflight_menu.png) | ![In-Flight Add-on Suite](Previews/22_addon_inflight_f16_suite.jpg) |
+
+### Option 2: Command Line (`--addon`)
+```bash
+fgfs --addon=/path/to/FGFS-Nasal-Autoflight
+```
+
+---
+
+## Legacy `$FG_HOME` Install (Optional Fallback)
 
 ### Linux / macOS (One-Line Install)
 Automatically backs up your existing `~/.fgfs/Nasal` files and installs everything into `$FG_HOME` (`~/.fgfs`):
