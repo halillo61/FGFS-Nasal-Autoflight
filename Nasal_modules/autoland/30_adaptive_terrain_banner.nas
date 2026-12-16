@@ -14,6 +14,11 @@ var updateAdaptiveLearning = func(rollErr, rollRate, pitchErr, pitchRate, curRol
 
     var fineStep    = (stepDt <= 0.12);
     var safeLearnUp = fineStep and (learnSamples < 98.0) and (iasKt > prof.vApp + 18.0) and !(phase == "APPROACH" and learnSamples >= 45.0);
+    var turbMag     = math.max(getprop("/environment/turbulence/magnitude-norm") or 0.0,
+                               getprop("/environment/turbulence/raw-magnitude-norm") or 0.0);
+    var windSpdKt   = getprop("/environment/wind-speed-kt") or 0.0;
+    var vertWindFps = math.abs(getprop("/environment/wind-from-down-fps") or 0.0);
+    var inTurb      = (turbMag > 0.15 or windSpdKt > 12.0 or vertWindFps > 2.5);
 
     if (safeLearnUp and phase != "APPROACH" and
         math.abs(rollErr) > 2.2 and math.abs(rollRate) < 0.45 and
@@ -33,7 +38,7 @@ var updateAdaptiveLearning = func(rollErr, rollRate, pitchErr, pitchRate, curRol
     if (rSgn != 0) lastRollRateSgn = rSgn;
     rollFlipCount = math.max(0.0, rollFlipCount - (0.65 * stepDt));
 
-    if (rollFlipCount > 3.0) {
+    if (rollFlipCount > 3.0 and !inTurb) {
         adaptRollGain = math.clamp(adaptRollGain - (0.30 * stepDt), rMin, rMax);
     } elsif (safeLearnUp and math.abs(rollErr) > 3.5 and math.abs(rollErr) < 25.0) {
         var dirOk = (rollErr * rollRate) > 0.0;
@@ -49,7 +54,7 @@ var updateAdaptiveLearning = func(rollErr, rollRate, pitchErr, pitchRate, curRol
     if (pSgn != 0) lastPitchRateSgn = pSgn;
     pitchFlipCount = math.max(0.0, pitchFlipCount - (0.55 * stepDt));
 
-    if (pitchFlipCount > 3.0) {
+    if (pitchFlipCount > 3.0 and !inTurb) {
         adaptPitchGain = math.clamp(adaptPitchGain - (0.35 * stepDt), pMin, pMax);
     } elsif (safeLearnUp and math.abs(pitchErr) > 1.4 and math.abs(pitchErr) < 12.0 and math.abs(curRoll) < 18.0) {
         var pDirOk = (pitchErr * pitchRate) > 0.0;

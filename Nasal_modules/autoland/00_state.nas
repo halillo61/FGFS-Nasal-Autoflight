@@ -92,6 +92,7 @@ var rollFlipCount    = 0.0;
 var learnSamples     = 0.0;
 var lastStepSec      = 0.0;
 var gaSinkSec        = 0.0;
+var rolloutRudInt    = 0.0;
 
 # Katman 3: Canli agirlik / AoA tabanli yaklasma hizi
 var liveVapp         = 145.0;

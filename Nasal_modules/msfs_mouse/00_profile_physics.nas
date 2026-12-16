@@ -44,9 +44,9 @@ var cfgSmoothTau     = initSetting("smoothing-tau", 0.035, "DOUBLE");
 var cfgGroundRudder  = initSetting("smart-ground-rudder", 1, "BOOL");
 var cfgRudderCenter  = initSetting("rudder-autocenter", 1, "BOOL");
 var cfgGlanceReset   = initSetting("cockpit-glance-reset", 1, "BOOL");
-var cfgHeadLeanOn    = initSetting("head-lean-enabled", 1, "BOOL");
+var cfgHeadLeanOn    = initSetting("head-lean-enabled", 0, "BOOL");
 var cfgHeadLeanMaxM  = initSetting("head-lean-max-m", 0.14, "DOUBLE");
-var cfgHeadMotionOn  = initSetting("head-motion-enabled", 1, "BOOL");
+var cfgHeadMotionOn  = initSetting("head-motion-enabled", 0, "BOOL");
 
 # --- Aktif Profil ve Dahili Durum ---
 var detectedProfile  = "ga";

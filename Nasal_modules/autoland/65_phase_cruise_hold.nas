@@ -19,6 +19,12 @@ var runPhaseCruiseHold = func(c) {
     var targetVsFpm = c.targetVsFpm;
     var targetSpd = c.targetSpd;
     if (phase == "CRUISE") {
+        if (!prof.autoFlaps and wheelAgl >= 350.0 and iasKt >= (prof.vApp + 10.0)) {
+            if (flapStage > 0 or (getprop("/controls/flight/flaps") or 0.0) > 0.005 or (getprop("/surface-positions/flap-pos-norm") or 0.0) > 0.015) {
+                retractFlapsUniversal(now);
+                flapStage = 0;
+            }
+        }
         var vnavOn    = isVnavEnabled();
         var hasRwy    = (!cruiseOnly and size(targetRwyId) > 0 and targetBaseCoord != nil);
         var navCoord  = (hasRwy and (vnavStage == "DESCENT" or distNM <= 30.0)) ? targetBaseCoord : targetAptCoord;

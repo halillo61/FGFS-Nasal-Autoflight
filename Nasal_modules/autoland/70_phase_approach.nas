@@ -49,13 +49,17 @@ var runPhaseRollout = func(c) {
             setprop("/controls/flight/elevator", 0.0);
             setBrakes(0.0);
         } else {
-            var holdElev = (curPitch > 3.5) ? 0.05 : 0.14;
+            var isLightGaRoll = (prof.vApp < 80.0);
+            var holdElev = isLightGaRoll ? ((curPitch > 3.5) ? 0.0 : -0.06) : ((curPitch > 3.5) ? 0.05 : 0.14);
             setprop("/controls/flight/elevator", holdElev);
         }
 
-        var brkDelay = needFullB ? 0.05 : 0.35;
+        var isLightGaBrk = (prof.vApp < 80.0);
+        var brkDelay = needFullB ? 0.05 : (isLightGaBrk ? 0.50 : 0.35);
         if (c.onGnd and dtRoll > brkDelay and gsKt > 3.0) {
-            var brk = needFullB ? 1.00 : math.clamp((dtRoll - 0.35) * 0.55 + 0.52, 0.52, 1.00);
+            var brk = needFullB ? 1.00 : (isLightGaBrk
+                ? math.clamp((dtRoll - 0.50) * 0.30 + 0.20, 0.20, 0.70)
+                : math.clamp((dtRoll - 0.35) * 0.55 + 0.52, 0.52, 1.00));
             if (!needFullB and gsKt > prof.aeroBrakeKt + 15.0) {
                 brk = math.min(brk, 0.65);
             }
@@ -65,13 +69,17 @@ var runPhaseRollout = func(c) {
         }
 
         var hdgErr     = normdeg180(targetRwyHdg - acHdg);
-        var centerCorr = math.clamp(-rightOffM * 0.55, -12.0, 12.0);
+        var lowSpdRoll = (gsKt < 65.0);
+        var centerCorr = math.clamp(-rightOffM * (lowSpdRoll ? 0.75 : 0.55), -14.0, 14.0);
         var steerErr   = hdgErr + centerCorr;
-        if (math.abs(rightOffM) < 2.2 and math.abs(hdgErr) < 1.2) {
+        if (math.abs(rightOffM) < 1.8 and math.abs(hdgErr) < 1.0) {
             steerErr = 0.0;
         }
-        var rudGain = (gsKt > 65.0) ? 0.020 : 0.042;
-        var rudCmd  = math.clamp(steerErr * rudGain, -0.60, 0.60);
+        if (lowSpdRoll and c.onGnd and gsKt > 4.0) {
+            rolloutRudInt = math.clamp(rolloutRudInt - (rightOffM * 0.008 * c.simDt), -0.18, 0.18);
+        }
+        var rudGain = lowSpdRoll ? 0.055 : 0.020;
+        var rudCmd  = math.clamp((steerErr * rudGain) + (lowSpdRoll ? rolloutRudInt : 0.0), -0.60, 0.60);
         smoothRud += (rudCmd - smoothRud) * 0.22;
         setprop("/controls/flight/rudder", smoothRud);
 
@@ -114,6 +122,12 @@ var runPhaseApproach = func(c) {
     var targetSpd = c.targetSpd;
     var rudCmd = c.rudCmd;
     if (phase == "BASE") {
+        if (!prof.autoFlaps and wheelAgl >= 350.0 and iasKt >= (prof.vApp + 10.0)) {
+            if (flapStage > 0 or (getprop("/controls/flight/flaps") or 0.0) > 0.005 or (getprop("/surface-positions/flap-pos-norm") or 0.0) > 0.015) {
+                retractFlapsUniversal(now);
+                flapStage = 0;
+            }
+        }
         var nRtB       = size(approachRouteWps);
         var curWpB     = (nRtB > 0) ? approachRouteWps[math.clamp(approachRouteIdx, 0, nRtB - 1)] : nil;
         var tgtCoordB  = (curWpB != nil) ? curWpB.coord : ((targetBaseCoord != nil) ? targetBaseCoord : targetTdCoord);
@@ -224,8 +238,8 @@ var runPhaseApproach = func(c) {
         # Yumusak anti-windup (sifir gecisinde sicrama yapmadan sonumler)
         if (prevRightOffM != nil and (rightOffM * prevRightOffM) < 0.0) {
             xtrackInt *= 0.45;
-        } elsif (math.abs(rightOffM) < 40.0 and math.abs(trkOffRwy) < 6.0 and math.abs(lastTargetRoll) < (bankLim * 0.85)) {
-            xtrackInt = math.clamp(xtrackInt - (rightOffM * 0.0015 * simDt), -1.8, 1.8);
+        } elsif (math.abs(rightOffM) < 55.0 and math.abs(trkOffRwy) < 8.0 and math.abs(lastTargetRoll) < (bankLim * 0.85)) {
+            xtrackInt = math.clamp(xtrackInt - (rightOffM * 0.0035 * simDt), -3.5, 3.5);
         } else {
             xtrackInt *= math.max(0.75, 1.0 - (0.06 * dtScale));
         }

@@ -27,7 +27,8 @@ var runPhaseTogaStart = func(c) {
         }
 
         var dtStart   = now - togaStartSec;
-        var forceWait = togaCustomStartUsed ? 45.0 : 3.5;
+        var isLightGa = (prof.vApp < 80.0);
+        var forceWait = togaCustomStartUsed ? (isLightGa ? 15.0 : 45.0) : 3.5;
         if (dtStart > forceWait and !togaJsbForced and !isEngineRunning()) {
             togaJsbForced = 1;
             triggerUniversalAutostart(1);
@@ -41,7 +42,7 @@ var runPhaseTogaStart = func(c) {
         var customBusy = (dtStart < 25.0) ? isCustomAutostartBusy() : 0;
         if (isEngineRunning() and !customBusy) {
             togaRunReadySec += simDt;
-            setAllThrottle(0.08);
+            setAllThrottle(isLightGa ? 0.16 : 0.08);
             if (togaRunReadySec >= 1.2) {
                 if (!togaCustomStartUsed) {
                     for (var ei = 0; ei < 4; ei += 1) {

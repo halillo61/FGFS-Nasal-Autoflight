@@ -288,12 +288,26 @@ var resetCockpitViewSmooth = func {
     }
 };
 
+var rmbFromYoke  = 0;
+var lastRelViewX = nil;
+var lastRelViewY = nil;
+
 var onViewX = func {
     if (getprop("/devices/status/mice/mouse[0]/button[0]")) return;
     if (getprop("/devices/status/mice/mouse[0]/button[1]")) return;
     if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
 
     var m = getMouseState();
+    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 3 and !rmbFromYoke) {
+        if (lastRelViewX != nil) {
+            var dx = m[2] - lastRelViewX;
+            var curH = getprop("/sim/current-view/heading-offset-deg") or 0.0;
+            setprop("/sim/current-view/heading-offset-deg", math.mod(curH - (dx * 0.25) + 360.0, 360.0));
+        }
+        lastRelViewX = m[2];
+        return;
+    }
+
     var span = 0.5 - VIEW_EDGE_MARGIN;
     var nx = math.clamp(((m[2] / m[4]) - 0.5) / span, -1.0, 1.0);
     var curved = applyCurve(nx, VIEW_DEADZONE, 0.0);
@@ -334,6 +348,16 @@ var onViewY = func {
     if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
 
     var m = getMouseState();
+    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 3 and !rmbFromYoke) {
+        if (lastRelViewY != nil) {
+            var dy = m[3] - lastRelViewY;
+            var curP = getprop("/sim/current-view/pitch-offset-deg") or 0.0;
+            setprop("/sim/current-view/pitch-offset-deg", math.clamp(curP - (dy * 0.25), -VIEW_PITCH_LIMIT, VIEW_PITCH_LIMIT));
+        }
+        lastRelViewY = m[3];
+        return;
+    }
+
     var span = 0.5 - VIEW_EDGE_MARGIN;
     var ny = math.clamp((0.5 - (m[3] / m[5])) / span, -1.0, 1.0);
     var curved = applyCurve(ny, VIEW_DEADZONE, 0.0);
@@ -356,10 +380,18 @@ setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
         var m = getprop("/devices/status/mice/mouse[0]/mode") or 0;
         if (!getprop("/sim/mouse/right-button-mode-cycle-enabled") and m != 2) {
             wasRightLooking = 1;
+            rmbFromYoke = (m == 1) ? 1 : 0;
+            var ms = getMouseState();
+            lastRelViewX = ms[2];
+            lastRelViewY = ms[3];
         }
     } elsif (wasRightLooking) {
+        var fromYoke = rmbFromYoke;
         wasRightLooking = 0;
-        if (cfgGlanceReset.getBoolValue() and isCockpitView()) {
+        rmbFromYoke = 0;
+        lastRelViewX = nil;
+        lastRelViewY = nil;
+        if (fromYoke and cfgGlanceReset.getBoolValue() and isCockpitView()) {
             settimer(func { resetCockpitViewSmooth(); }, 0);
         }
         if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1 and !yokeLocked) {
@@ -376,9 +408,23 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
     midPressed = 0;
     midDragged = 0;
 
-    if (cfgGlanceReset.getBoolValue() and prevMode == 3 and mode != 3 and wasRightLooking and isCockpitView()) {
+    if (mode == 3) {
+        if (prevMode == 1) rmbFromYoke = 1;
+        elsif (prevMode == 0) rmbFromYoke = 0;
+        var ms = getMouseState();
+        lastRelViewX = ms[2];
+        lastRelViewY = ms[3];
+    }
+
+    if (prevMode == 3 and mode != 3 and wasRightLooking) {
+        var fromYoke = rmbFromYoke;
         wasRightLooking = 0;
-        settimer(func { resetCockpitViewSmooth(); }, 0);
+        rmbFromYoke = 0;
+        lastRelViewX = nil;
+        lastRelViewY = nil;
+        if (fromYoke and cfgGlanceReset.getBoolValue() and isCockpitView()) {
+            settimer(func { resetCockpitViewSmooth(); }, 0);
+        }
     }
 
     if (mode == 1) {

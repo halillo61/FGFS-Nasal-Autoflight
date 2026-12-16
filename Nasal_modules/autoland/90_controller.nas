@@ -122,6 +122,7 @@ var controlStep = func {
     if (onGnd and (phase == "APPROACH" or phase == "FLARE" or phase == "ROLLOUT")) {
         if (phase != "ROLLOUT") {
             touchdownTime = now;
+            rolloutRudInt = 0.0;
             sysid.tdCount = 0;
             sysid.tdMinVs = 0.0;
             sysid.tdWasOnGnd = 0;
