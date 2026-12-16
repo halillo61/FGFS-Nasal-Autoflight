@@ -68,6 +68,7 @@ var lastTrm     = nil;
 var trmTimer    = 0.0;
 
 var hudTimer    = nil;
+var hudShown    = 0;
 
 # Ekran ustu Yoke Yakalama (Pickup) Hedef Reticle'i
 var PICKUP_W    = 220;
@@ -518,8 +519,9 @@ var calcFadeAlpha = func(t, minAlpha = nil) {
 };
 
 var updateVisibility = func {
-    var show = shouldShowHud();
-    if (hudWin != nil) {
+    var show = shouldShowHud() ? 1 : 0;
+    if (hudWin != nil and show != hudShown) {
+        hudShown = show;
         if (show) {
             hudWin.show();
         } else {

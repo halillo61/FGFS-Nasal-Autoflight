@@ -141,11 +141,13 @@ var updateRadarVisibility = func {
         if (!isOpen) {
             isOpen = 1;
             refreshNavData(1);
+            if (radarWin != nil) radarWin.show();
         }
-        if (radarWin != nil) radarWin.show();
     } else {
-        isOpen = 0;
-        if (radarWin != nil) radarWin.hide();
+        if (isOpen) {
+            isOpen = 0;
+            if (radarWin != nil) radarWin.hide();
+        }
     }
 };
 

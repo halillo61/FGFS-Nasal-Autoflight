@@ -7,12 +7,12 @@ var positionHud = func {
     hudWin.setPosition(w - PANEL_W - 18, 42);
 };
 
-# Autoland ust bandi (y=38..68) ile cakismamasi icin dinamik y konumu
+# Autoland ust bandi (y=64..94) ile cakismamasi icin dinamik y konumu
 var positionWarnBanner = func {
     if (warnWin == nil) return;
     var w = getprop("/sim/startup/xsize") or 1920;
     var alActive = getprop("/sim/autoland/active") ? 1 : 0;
-    var yPos = alActive ? 74 : 40;
+    var yPos = alActive ? 98 : 64;
     warnWin.setPosition(int((w - WARN_W) / 2.0), yPos);
 };
 

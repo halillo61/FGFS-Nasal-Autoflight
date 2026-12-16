@@ -13,10 +13,10 @@ var STEP_DT           = 0.10;
 var CARD_HOLD_SEC     = 8.5;
 var CARD_W            = 376;
 var CARD_H            = 88;
-var CARD_Y            = 116;   # stripWin(4..36) + bannerWin(38..68) + warnWin(74..110) alti
+var CARD_Y            = 142;   # stripWin(30..62) + bannerWin(64..94) + warnWin(98..134) alti
 var STRIP_W           = 815;
 var STRIP_H           = 32;
-var STRIP_Y           = 4;
+var STRIP_Y           = 30;
 
 var M_TO_NM           = 1.0 / 1852.0;
 var D2R               = math.pi / 180.0;

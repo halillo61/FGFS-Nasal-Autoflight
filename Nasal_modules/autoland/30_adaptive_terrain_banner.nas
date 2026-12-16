@@ -220,7 +220,7 @@ var scanTerrainAhead = func(ac, directBrg, acTrk, acAltFt, gsKt, distAptNM, refO
 var positionBanner = func {
     if (bannerWin == nil) return;
     var w = getprop("/sim/startup/xsize") or 1920;
-    bannerWin.setPosition(int((w - 496) / 2.0), 38);
+    bannerWin.setPosition(int((w - 496) / 2.0), 64);
 };
 
 var createBanner = func {
