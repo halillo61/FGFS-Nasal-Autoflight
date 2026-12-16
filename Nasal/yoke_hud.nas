@@ -139,7 +139,8 @@ var createHud = func {
     if (hudWin != nil) return;
 
     var sc = math.clamp(getprop(SCALE_PROP) or 1.20, 0.80, 1.65);
-    hudWin = canvas.Window.new([int(BASE_W * sc), int(BASE_H * sc)], nil, "yoke-hud", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    hudWin = canvas.Window.new([int(BASE_W * sc), int(BASE_H * sc)], winType, "yoke-hud", 0, 0);
     hudWin.set("capture-events", 0);
     hudWin.setPosition(18, 42);
 
@@ -366,7 +367,8 @@ var createHud = func {
 var createPickupOverlay = func {
     if (pickupWin != nil) return;
 
-    pickupWin = canvas.Window.new([PICKUP_W, PICKUP_H], nil, "yoke-pickup-target", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    pickupWin = canvas.Window.new([PICKUP_W, PICKUP_H], winType, "yoke-pickup-target", 0, 0);
     pickupWin.set("capture-events", 0);
 
     var pCanvas = pickupWin.createCanvas();

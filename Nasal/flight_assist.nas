@@ -167,7 +167,8 @@ var positionWindows = func {
 
 var createLandingCard = func {
     if (cardWin != nil) return;
-    cardWin = canvas.Window.new([CARD_W, CARD_H], nil, "landing-score-card", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    cardWin = canvas.Window.new([CARD_W, CARD_H], winType, "landing-score-card", 0, 0);
     cardWin.set("capture-events", 0);
     positionWindows();
 
@@ -211,7 +212,8 @@ var createLandingCard = func {
 
 var createCruiseStrip = func {
     if (stripWin != nil) return;
-    stripWin = canvas.Window.new([STRIP_W, STRIP_H], nil, "cruise-telemetry-strip", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    stripWin = canvas.Window.new([STRIP_W, STRIP_H], winType, "cruise-telemetry-strip", 0, 0);
     stripWin.set("capture-events", 0);
     positionWindows();
 

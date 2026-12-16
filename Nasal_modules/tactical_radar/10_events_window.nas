@@ -232,7 +232,8 @@ var onCompactClick = func(e) {
 var createCompactRadar = func {
     if (radarWin != nil) return;
 
-    radarWin = canvas.Window.new([WIN_W, WIN_H], nil, "tactical-radar", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    radarWin = canvas.Window.new([WIN_W, WIN_H], winType, "tactical-radar", 0, 0);
     radarWin.set("capture-events", 1);
 
     radarCanvas = radarWin.createCanvas();

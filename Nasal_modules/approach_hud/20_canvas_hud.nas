@@ -19,7 +19,8 @@ var positionWarnBanner = func {
 var createHud = func {
     if (hudWin != nil) return;
 
-    hudWin = canvas.Window.new([PANEL_W, PANEL_H], nil, "approach-hud", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    hudWin = canvas.Window.new([PANEL_W, PANEL_H], winType, "approach-hud", 0, 0);
     hudWin.set("capture-events", 0);
     positionHud();
 
@@ -206,7 +207,8 @@ var createHud = func {
 
 var createWarnBanner = func {
     if (warnWin != nil) return;
-    warnWin = canvas.Window.new([WARN_W, WARN_H], nil, "approach-warn", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    warnWin = canvas.Window.new([WARN_W, WARN_H], winType, "approach-warn", 0, 0);
     warnWin.set("capture-events", 0);
     positionWarnBanner();
 

@@ -227,7 +227,8 @@ var createBanner = func {
     if (bannerWin != nil) return;
     var bw = 496;
     var bh = 30;
-    bannerWin = canvas.Window.new([bw, bh], nil, "autoland-status-banner", 0, 0);
+    var winType = contains(canvas.gui, "Overlay") ? "overlay" : nil;
+    bannerWin = canvas.Window.new([bw, bh], winType, "autoland-status-banner", 0, 0);
     bannerWin.set("capture-events", 0);
     positionBanner();
 
