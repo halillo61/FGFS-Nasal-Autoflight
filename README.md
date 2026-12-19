@@ -4,7 +4,6 @@ A modular, aircraft-agnostic **FlightGear** Nasal avionics, flight-assistance, a
 
 > **Special Thanks**
 > - **wlbragg** — For the great feedback on non-intrusive addon design, leading to the `AddOn Active / Standby` toggle and default FlightGear mouse pass-through (`Mouse (Default)` / `Mouse (AddOn)`).
-> - **Josh Davidson (Octal450)** — For architectural feedback regarding FDM-synchronous `Property Rules` for inner flight-control loops (planned for the next release).
 
 ![Full Cockpit Overview](Previews/01_cockpit_full_suite_overview.jpg)
 
