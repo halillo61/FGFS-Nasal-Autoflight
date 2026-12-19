@@ -5,9 +5,9 @@ var disableConflictingAP = func {
     setprop("/autopilot/locks/altitude", "");
     setprop("/autopilot/locks/speed", "");
     setprop("/autopilot/locks/passive-mode", 0);
-    if (contains(globals, "msfs_mouse")) {
-        msfs_mouse.yokeLocked = 0;
-        msfs_mouse.yokePickup = 0;
+    if (contains(globals, "addon_mouse")) {
+        addon_mouse.yokeLocked = 0;
+        addon_mouse.yokePickup = 0;
     }
 };
 
@@ -36,10 +36,10 @@ var stop = func(msg = nil) {
     if (!isOnGround()) {
         interpolate("/controls/flight/aileron", 0.0, 0.15);
         interpolate("/controls/flight/rudder", 0.0, 0.15);
-        if (contains(globals, "msfs_mouse")) {
-            msfs_mouse.syncSmoothedFromProps();
+        if (contains(globals, "addon_mouse")) {
+            addon_mouse.syncSmoothedFromProps();
             if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1) {
-                msfs_mouse.armYokePickupIfNeeded(0.0, 0.0, 0);
+                addon_mouse.armYokePickupIfNeeded(0.0, 0.0, 0);
             }
         }
     }

@@ -21,8 +21,8 @@ var M_TO_NM             = 1.0 / 1852.0;
 var D2R                 = math.pi / 180.0;
 
 var ROOT_PROP           = "/sim/airport-hud";
-var CFG_PROP            = "/sim/msfs-mouse/airport-bounds-enabled";
-var LABEL_CFG_PROP      = "/sim/msfs-mouse/airport-labels-enabled";
+var CFG_PROP            = "/sim/autoflight-mouse/airport-bounds-enabled";
+var LABEL_CFG_PROP      = "/sim/autoflight-mouse/airport-labels-enabled";
 var MANUAL_TARGET_PROP  = "/sim/approach-assist/manual-target-apt";
 
 var initialized         = 0;

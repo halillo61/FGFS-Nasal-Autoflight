@@ -24,7 +24,7 @@ var RWY_TGT_PROP  = "/sim/approach-assist/manual-target-rwy";
 var AL_ACT_PROP   = "/sim/autoland/active";
 var AL_PHASE_PROP = "/sim/autoland/phase";
 var VNAV_PROP     = "/sim/autoland/vnav-enabled";
-var SEARCH_PROP   = "/sim/msfs-mouse/radar-map/search-icao";
+var SEARCH_PROP   = "/sim/autoflight-mouse/radar-map/search-icao";
 
 # --- Genel Durum ---
 var initialized            = 0;

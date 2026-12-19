@@ -58,7 +58,7 @@ var CARRIER_SEG_M     = [650, 1650, 2650, 3650, 4650, 5650];
 
 var MANUAL_TARGET_PROP = "/sim/approach-assist/manual-target-apt";
 var MANUAL_RWY_PROP    = "/sim/approach-assist/manual-target-rwy";
-var CALLOUT_CFG_PROP   = "/sim/msfs-mouse/callouts-enabled";
+var CALLOUT_CFG_PROP   = "/sim/autoflight-mouse/callouts-enabled";
 var CALLOUT_GATES_FT   = [500, 400, 300, 200, 100, 50, 30, 20, 10];
 
 # --- Dahili Durum ---

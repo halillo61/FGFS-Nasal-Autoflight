@@ -74,9 +74,9 @@ var engageRoute = func(aptId, mType, lbl, wps, alignHdg = nil, rwyThr = nil) {
     }
 
     prepareGroundForMove();
-    if (contains(globals, "msfs_mouse")) {
-        msfs_mouse.yokeLocked = 0;
-        msfs_mouse.yokePickup = 0;
+    if (contains(globals, "addon_mouse")) {
+        addon_mouse.yokeLocked = 0;
+        addon_mouse.yokePickup = 0;
     }
 
     activeAptId     = aptId;
@@ -293,8 +293,8 @@ var cancel = func(silent = 0) {
     setprop("/controls/gear/brake-right", 0.0);
     setprop("/controls/flight/rudder", 0.0);
 
-    if (contains(globals, "msfs_mouse")) {
-        msfs_mouse.syncSmoothedFromProps();
+    if (contains(globals, "addon_mouse")) {
+        addon_mouse.syncSmoothedFromProps();
     }
     if (!silent) {
         gui.popupTip("AUTOTAXI cancelled", 2.0);

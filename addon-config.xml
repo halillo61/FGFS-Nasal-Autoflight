@@ -2,7 +2,8 @@
 <!--
   FlightGear add-on configuration for FGFS Nasal Autoflight & Avionics Suite.
   Automatically merged into the Property Tree when loaded as an add-on or via Launcher.
-  Preserves all Alt+* hotkeys (including Alt+P) and Tab mouse-mode cycling.
+  Non-intrusive by default: does not override stock FlightGear mouse modes at startup.
+  Custom AddOn mouse modes are loaded from Systems/addon-mouse-modes.xml only when enabled.
 -->
 <PropertyList>
  <input>
@@ -28,12 +29,12 @@
     </mod-alt>
    </key>
 
-   <!-- Alt + J: MSFS Mouse Yoke Settings Dialog Toggle -->
+   <!-- Alt + J: AddOn Mouse Yoke Settings Dialog Toggle -->
    <key n="106">
     <mod-alt>
      <binding n="0">
       <command>nasal</command>
-      <script>if (contains(globals, "msfs_settings")) msfs_settings.toggle();</script>
+      <script>if (contains(globals, "mouse_settings")) mouse_settings.toggle();</script>
      </binding>
     </mod-alt>
    </key>
@@ -83,7 +84,7 @@
     <mod-alt>
      <binding n="0">
       <command>nasal</command>
-      <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onForceTrim();</script>
+      <script>if (contains(globals, "addon_mouse")) addon_mouse.onForceTrim();</script>
      </binding>
     </mod-alt>
    </key>
@@ -93,186 +94,10 @@
     <mod-alt>
      <binding n="0">
       <command>nasal</command>
-      <script>if (contains(globals, "msfs_mouse")) msfs_mouse.resetTrim();</script>
+      <script>if (contains(globals, "addon_mouse")) addon_mouse.resetTrim();</script>
      </binding>
     </mod-alt>
    </key>
   </keyboard>
-
-  <mice>
-   <mouse n="0">
-
-    <!-- Mode 1 (Tab): MSFS-style Mouse Yoke Pro -->
-    <mode n="1">
-     <cursor>crosshair</cursor>
-     <constrained type="bool">false</constrained>
-     <pass-through type="bool">false</pass-through>
-
-     <button n="1">
-      <binding n="0">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeMiddleDown();</script>
-      </binding>
-      <mod-up>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeMiddleUp();</script>
-       </binding>
-      </mod-up>
-      <mod-ctrl>
-       <binding n="0">
-        <command>nasal</command>
-        <script>view.resetFOV(); gui.popupTip("Zoom Reset", 1.2);</script>
-       </binding>
-      </mod-ctrl>
-      <mod-shift>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onForceTrim();</script>
-       </binding>
-      </mod-shift>
-     </button>
-
-     <button n="3">
-      <binding n="0">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(1, "normal");</script>
-      </binding>
-      <mod-alt>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(1, "fine");</script>
-       </binding>
-      </mod-alt>
-      <mod-shift>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(1, "fast");</script>
-       </binding>
-      </mod-shift>
-      <mod-ctrl>
-       <binding n="0">
-        <command>nasal</command>
-        <script>view.decrease();</script>
-       </binding>
-      </mod-ctrl>
-     </button>
-
-     <button n="4">
-      <binding n="0">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(-1, "normal");</script>
-      </binding>
-      <mod-alt>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(-1, "fine");</script>
-       </binding>
-      </mod-alt>
-      <mod-shift>
-       <binding n="0">
-        <command>nasal</command>
-        <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeWheel(-1, "fast");</script>
-       </binding>
-      </mod-shift>
-      <mod-ctrl>
-       <binding n="0">
-        <command>nasal</command>
-        <script>view.increase();</script>
-       </binding>
-      </mod-ctrl>
-     </button>
-
-     <x-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="1">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeX();</script>
-      </binding>
-     </x-axis>
-
-     <y-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="1">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onYokeY();</script>
-      </binding>
-     </y-axis>
-    </mode>
-
-    <!-- Mode 2 (Tab 2nd press): Screen-Edge Look Camera -->
-    <mode n="2">
-     <cursor>left-right</cursor>
-     <constrained type="bool">false</constrained>
-     <pass-through type="bool">false</pass-through>
-
-     <x-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onViewX();</script>
-      </binding>
-     </x-axis>
-
-     <y-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onViewY();</script>
-      </binding>
-     </y-axis>
-    </mode>
-
-    <!-- Mode 3: Right-click hold look mode -->
-    <mode n="3">
-     <cursor>left-right</cursor>
-     <constrained type="bool">false</constrained>
-     <pass-through type="bool">false</pass-through>
-
-     <x-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onViewX();</script>
-      </binding>
-     </x-axis>
-
-     <y-axis>
-      <binding n="0">
-       <command>nasal</command>
-       <script></script>
-      </binding>
-      <binding n="2">
-       <command>nasal</command>
-       <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onViewY();</script>
-      </binding>
-     </y-axis>
-    </mode>
-
-   </mouse>
-  </mice>
  </input>
 </PropertyList>

@@ -107,7 +107,7 @@ var submitIcaoSearch = func {
 };
 
 var openIcaoSearchDialog = func {
-    var dlgName = "msfs-radar-icao-search";
+    var dlgName = "addon-radar-icao-search";
     setprop(SEARCH_PROP, getprop(TARGET_PROP) or "");
     fgcommand("dialog-close", props.Node.new({ "dialog-name": dlgName }));
 

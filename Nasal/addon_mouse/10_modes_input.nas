@@ -70,7 +70,7 @@ var smoothStep = func {
     }
 };
 
-# --- MODE 1: MSFS Tarzi Mouse Yoke + Gaz + Ince Tekerlek ---
+# --- MODE 1: AddOn Tarzi Mouse Yoke + Gaz + Ince Tekerlek ---
 
 var onYokeX = func {
     var m = getMouseState();
@@ -367,14 +367,176 @@ var onViewY = func {
 };
 
 # --- Dinleyiciler ve Baslatma ---
+# --- Master Standby & Non-Intrusive Stock Mouse Pass-Through ---
+
+var stockMouseBackup = nil;
+var customMouseApplied = 0;
+
+var isAddonEnabled = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v == nil) ? 1 : (v ? 1 : 0);
+};
+
+var isMouseEnabled = func {
+    if (!isAddonEnabled()) return 0;
+    var v = getprop(ROOT ~ "/enabled");
+    return (v == nil) ? 0 : (v ? 1 : 0);
+};
+
+var backupStockMouseModes = func {
+    if (stockMouseBackup != nil) return;
+    stockMouseBackup = props.Node.new();
+    for (var m = 1; m <= 3; m += 1) {
+        var srcNode = props.globals.getNode("/input/mice/mouse[0]/mode[" ~ m ~ "]", 0);
+        if (srcNode != nil) {
+            var dst = stockMouseBackup.getNode("mode[" ~ m ~ "]", 1);
+            props.copy(srcNode, dst);
+        }
+    }
+};
+
+var applyCustomMouseModes = func {
+    if (customMouseApplied) return;
+    backupStockMouseModes();
+    var base = globals["nasal_autoflight_base_path"];
+    if (base == nil) return;
+    var xmlPath = base ~ "/Systems/addon-mouse-modes.xml";
+    var tmp = props.Node.new();
+    io.read_properties(xmlPath, tmp);
+    for (var m = 1; m <= 3; m += 1) {
+        var newMode = tmp.getNode("input/mice/mouse[0]/mode[" ~ m ~ "]", 0);
+        if (newMode != nil) {
+            var dst = props.globals.getNode("/input/mice/mouse[0]/mode[" ~ m ~ "]", 1);
+            dst.removeChildren();
+            props.copy(newMode, dst);
+        }
+    }
+    customMouseApplied = 1;
+};
+
+var restoreStockMouseModes = func {
+    if (!customMouseApplied or stockMouseBackup == nil) return;
+    for (var m = 1; m <= 3; m += 1) {
+        var saved = stockMouseBackup.getNode("mode[" ~ m ~ "]", 0);
+        if (saved != nil) {
+            var dst = props.globals.getNode("/input/mice/mouse[0]/mode[" ~ m ~ "]", 1);
+            dst.removeChildren();
+            props.copy(saved, dst);
+        }
+    }
+    customMouseApplied = 0;
+};
+
+var syncMouseActiveState = func {
+    if (isMouseEnabled()) {
+        applyCustomMouseModes();
+        syncSmoothedFromProps();
+        lastSmoothRt = systime();
+        if (smoothTimer == nil) {
+            smoothTimer = maketimer(SMOOTH_DT, smoothStep);
+        }
+        smoothTimer.start();
+    } else {
+        if (smoothTimer != nil) smoothTimer.stop();
+        clearHeadMotion(1);
+        appliedHeadLean = 0.0;
+        leanViewNum = -1;
+        lastThrottleY = nil;
+        ailDirty = 0; elevDirty = 0; rudDirty = 0;
+        restoreStockMouseModes();
+    }
+};
+
+
+# --- Suite-Style Canvas Toast & Mouse Mode Badge ---
+
+var toastWin   = nil;
+var toastBg    = nil;
+var toastTxt   = nil;
+var toastTimer = nil;
+
+var getMouseModeBadge = func {
+    if (!isAddonEnabled()) return "AddOn: Standby";
+    if (!isMouseEnabled()) return "Mouse (Default)";
+    return "Mouse (AddOn)";
+};
+
+var showSuiteToast = func(msg, accent = nil, duration = 2.5) {
+    if (accent == nil) accent = [0.22, 0.74, 0.97, 0.95];
+    var sw = getprop("/sim/startup/xsize") or 1280;
+    var w = 310;
+    var h = 34;
+    if (toastWin == nil) {
+        var winType = contains(canvas.Window, "_CLASS") ? "overlay" : nil;
+        toastWin = canvas.Window.new([w, h], winType, "autoflight-toast", 0, 0);
+        toastWin.set("capture-events", 0);
+        toastWin.set("z-index", 12000);
+        var c = toastWin.createCanvas().set("background", canvas.style.getColor("bg_color"));
+        c.setColorBackground(0, 0, 0, 0);
+        var root = c.createGroup();
+        toastBg = root.createChild("path")
+            .rect(0, 0, w, h, {"border-radius": 6})
+            .setColorFill(0.05, 0.08, 0.13, 0.88)
+            .setColor(accent[0], accent[1], accent[2], accent[3])
+            .setStrokeLineWidth(1.5);
+        toastTxt = root.createChild("text")
+            .setTranslation(w * 0.5, h * 0.5 + 1)
+            .setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationSans-Bold.ttf")
+            .setFontSize(12)
+            .setColor(0.92, 0.96, 1.0, 1.0)
+            .setText(msg);
+    } else {
+        toastBg.setColor(accent[0], accent[1], accent[2], accent[3]);
+        toastTxt.setText(msg);
+    }
+    toastWin.setPosition(int((sw - w) * 0.5), 68);
+    toastWin.show();
+    if (toastTimer == nil) {
+        toastTimer = maketimer(duration, func {
+            if (toastWin != nil) toastWin.hide();
+        });
+        toastTimer.singleShot = 1;
+    } else {
+        toastTimer.stop();
+        toastTimer.restart(duration);
+    }
+    if (!toastTimer.isRunning) toastTimer.start();
+};
+
+var toggleMouseEnabled = func {
+    var next = isMouseEnabled() ? 0 : 1;
+    setprop(ROOT ~ "/enabled", next);
+    if (next and !isAddonEnabled()) setprop("/sim/autoflight/enabled", 1);
+    syncMouseActiveState();
+    showSuiteToast(next ? "Mouse (AddOn)" : "Mouse (Default)",
+                   next ? [0.16, 0.82, 0.52, 0.95] : [0.65, 0.72, 0.82, 0.90], 2.5);
+};
+
+var toggleAddonMaster = func {
+    var next = isAddonEnabled() ? 0 : 1;
+    setprop("/sim/autoflight/enabled", next);
+    if (!next) {
+        setprop(ROOT ~ "/enabled", 0);
+        if (contains(globals, "flight_assist") and contains(flight_assist, "setPanelMaster")) {
+            flight_assist.setPanelMaster(0);
+        }
+    }
+    syncMouseActiveState();
+    showSuiteToast(next ? ("AddOn: Active  ·  " ~ getMouseModeBadge()) : "AddOn: Standby",
+                   next ? [0.22, 0.74, 0.97, 0.95] : [0.95, 0.55, 0.22, 0.95], 2.8);
+};
+
 
 setlistener("/devices/status/mice/mouse[0]/button[0]", func(n) {
+    if (!isMouseEnabled()) return;
     if (!n.getValue() and (getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1) {
         onYokeLeftUp();
     }
 }, 0, 0);
 
 setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
+    if (!isMouseEnabled()) return;
     var pressed = n.getValue() or 0;
     if (pressed) {
         var m = getprop("/devices/status/mice/mouse[0]/mode") or 0;
@@ -401,6 +563,7 @@ setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
 }, 0, 0);
 
 setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
+    if (!isMouseEnabled()) return;
     var prevMode = lastMouseMode;
     var mode = n.getValue() or 0;
     lastMouseMode = mode;
@@ -472,14 +635,20 @@ setlistener("/sim/signals/fdm-initialized", func(n) {
     refreshProfile(0);
     syncSmoothedFromProps();
     lastSmoothRt = systime();
-    if (smoothTimer == nil) {
-        smoothTimer = maketimer(SMOOTH_DT, smoothStep);
-        smoothTimer.start();
-    }
-    print("msfs_mouse: ready | profile=", activeProfile,
+    backupStockMouseModes();
+    syncMouseActiveState();
+    print("addon_mouse: ready | profile=", activeProfile,
           " (detected=", detectedProfile, ")",
           " constrained=[",
           getprop("/input/mice/mouse[0]/mode[1]/constrained"), ",",
           getprop("/input/mice/mouse[0]/mode[2]/constrained"), ",",
           getprop("/input/mice/mouse[0]/mode[3]/constrained"), "]");
 }, 1, 0);
+
+setlistener(ROOT ~ "/enabled", func {
+    syncMouseActiveState();
+}, 0, 0);
+
+setlistener("/sim/autoflight/enabled", func {
+    syncMouseActiveState();
+}, 0, 0);

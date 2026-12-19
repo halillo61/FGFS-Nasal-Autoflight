@@ -324,7 +324,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
         foreach (var nsFast; keys(globals)) {
             if (togaCustomStartUsed) break;
             if (nsFast == "autoland" or nsFast == "tactical_radar" or
-                nsFast == "msfs_mouse" or nsFast == "approach_hud" or nsFast == "airport_hud") continue;
+                nsFast == "addon_mouse" or nsFast == "approach_hud" or nsFast == "airport_hud") continue;
             var tblFast = globals[nsFast];
             if (typeof(tblFast) != "hash") continue;
             foreach (var fKey; fastFnNames) {
@@ -404,7 +404,7 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
             foreach (var nsKey; keys(globals)) {
                 if (togaCustomStartUsed) break;
                 if (nsKey == "autoland" or nsKey == "tactical_radar" or
-                    nsKey == "msfs_mouse" or nsKey == "approach_hud" or nsKey == "airport_hud") continue;
+                    nsKey == "addon_mouse" or nsKey == "approach_hud" or nsKey == "airport_hud") continue;
                 var nsTbl = globals[nsKey];
                 if (typeof(nsTbl) != "hash") continue;
                 foreach (var fnKey; fnNames) {

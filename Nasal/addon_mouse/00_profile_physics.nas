@@ -1,5 +1,5 @@
 # ==============================================================================
-# MSFS-Tarzi Mouse Yoke Pro (Mode 1) + Ekran Sinir Tabanli Kamera (Mode 2 & 3)
+# AddOn-Tarzi Mouse Yoke Pro (Mode 1) + Ekran Sinir Tabanli Kamera (Mode 2 & 3)
 # Ozellikler:
 #  - Ucak tipine gore otomatik profil (GA / Jet / Helikopter)
 #  - FPS'den bagimsiz gercek-dt hidrolik giris yumusatma filtresi (~60 Hz)
@@ -10,7 +10,7 @@
 #  - Kamera degisiminde dis kamera ofset sizintisi korumali G-Force kafa hissi
 # ==============================================================================
 
-var ROOT = "/sim/msfs-mouse";
+var ROOT = "/sim/autoflight-mouse";
 
 # --- Sabitler ---
 var YOKE_PICKUP_RADIUS = 0.12;

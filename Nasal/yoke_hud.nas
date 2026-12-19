@@ -1,6 +1,6 @@
 # ==============================================================================
 # Modern Dairesel Aviyonik Yoke HUD (Sol Ust)
-# - Buyutulmus & olceklenebilir kadran (/sim/msfs-mouse/yoke-hud-scale)
+# - Buyutulmus & olceklenebilir kadran (/sim/autoflight-mouse/yoke-hud-scale)
 # - Merkezde ince hareketleri belirginlestiren gorsel buyutme (pow 0.70)
 # - Capraz Roll/Pitch cubuklari + Rudder + Parlayip Sonen THR & TRM olcekleri
 # Yalnizca Mode 1 (Yoke modu) aktifken gorunur. Kisayol: Alt + H
@@ -26,7 +26,7 @@ var FADE_HOLD   = 1.5;   # Degisiklikten sonra tam parlak kalma suresi (sn)
 var FADE_OUT    = 0.8;   # Yumusak sonme suresi (sn)
 var HUD_DT      = 0.04;  # 25 Hz akici guncelleme
 
-var SCALE_PROP  = "/sim/msfs-mouse/yoke-hud-scale";
+var SCALE_PROP  = "/sim/autoflight-mouse/yoke-hud-scale";
 
 # --- Dahili Durum ---
 var initialized       = 0;
@@ -48,6 +48,8 @@ var stickPip    = nil;
 var rudFill     = nil;
 var rudPip      = nil;
 var txtStatus   = nil;
+var txtMouseBadge = nil;
+var lastMouseBadge = "";
 var txtTelem    = nil;
 var lastState   = "";
 
@@ -169,6 +171,14 @@ var createHud = func {
         .setFontSize(11.5)
         .setColor(0.52, 0.92, 0.74, 0.96)
         .setTranslation(12, 7);
+
+    txtMouseBadge = hudRoot.createChild("text")
+        .setText("Mouse (Default)")
+        .setAlignment("center-top")
+        .setFont("LiberationFonts/LiberationSans-Bold.ttf")
+        .setFontSize(8.8)
+        .setColor(0.68, 0.76, 0.80, 0.85)
+        .setTranslation(CX, 8);
 
     hudRoot.createChild("text")
         .setText("[Alt+H] [Alt+J]")
@@ -431,10 +441,10 @@ var createPickupOverlay = func {
 var updatePickupOverlay = func {
     if (pickupWin == nil) return;
 
-    var hasMouse = contains(globals, "msfs_mouse") and ishash(globals["msfs_mouse"]) and
-                   contains(msfs_mouse, "yokePickup") and contains(msfs_mouse, "yokeLocked");
+    var hasMouse = contains(globals, "addon_mouse") and ishash(globals["addon_mouse"]) and
+                   contains(addon_mouse, "yokePickup") and contains(addon_mouse, "yokeLocked");
     var needPickup = isYokeMode() and hasMouse and
-                     msfs_mouse.yokePickup and !msfs_mouse.yokeLocked;
+                     addon_mouse.yokePickup and !addon_mouse.yokeLocked;
 
     if (!needPickup) {
         if (pickupShown) {
@@ -446,8 +456,8 @@ var updatePickupOverlay = func {
 
     var w = getprop("/sim/startup/xsize") or 1920;
     var h = getprop("/sim/startup/ysize") or 1080;
-    var tx = ((msfs_mouse.pickupTargetX * 0.5) + 0.5) * w;
-    var ty = (0.5 - (msfs_mouse.pickupTargetY * 0.5)) * h;
+    var tx = ((addon_mouse.pickupTargetX * 0.5) + 0.5) * w;
+    var ty = (0.5 - (addon_mouse.pickupTargetY * 0.5)) * h;
 
     pickupWin.setPosition(int(tx - (PICKUP_W / 2.0)), int(ty - (PICKUP_H / 2.0)));
 
@@ -599,12 +609,12 @@ var hudStep = func {
         state = "autoland";
     } elsif (!inYoke) {
         state = "monitor";
-    } elsif (contains(globals, "msfs_mouse") and ishash(globals["msfs_mouse"]) and
-             contains(msfs_mouse, "yokeLocked") and contains(msfs_mouse, "yokePickup")) {
-        if (msfs_mouse.yokeLocked) {
+    } elsif (contains(globals, "addon_mouse") and ishash(globals["addon_mouse"]) and
+             contains(addon_mouse, "yokeLocked") and contains(addon_mouse, "yokePickup")) {
+        if (addon_mouse.yokeLocked) {
             state = "locked";
             inThrottleMode = 1;
-        } elsif (msfs_mouse.yokePickup) {
+        } elsif (addon_mouse.yokePickup) {
             state = "pickup";
         }
     }
@@ -641,6 +651,24 @@ var hudStep = func {
             bgCard.setColor(0.46, 0.82, 0.68, 0.48);
             dialRing.setColor(0.48, 0.86, 0.72, 0.62);
             pickupRing.setColor(0.50, 0.86, 0.72, 0.42);
+        }
+    }
+
+    if (txtMouseBadge != nil) {
+        var mb = "Mouse (Default)";
+        if (contains(globals, "addon_mouse") and contains(addon_mouse, "getMouseModeBadge")) {
+            mb = addon_mouse.getMouseModeBadge();
+        }
+        if (mb != lastMouseBadge) {
+            lastMouseBadge = mb;
+            txtMouseBadge.setText(mb);
+            if (mb == "Mouse (AddOn)") {
+                txtMouseBadge.setColor(0.28, 0.90, 0.58, 0.98);
+            } elsif (mb == "AddOn: Standby") {
+                txtMouseBadge.setColor(0.96, 0.60, 0.26, 0.96);
+            } else {
+                txtMouseBadge.setColor(0.68, 0.76, 0.80, 0.85);
+            }
         }
     }
 

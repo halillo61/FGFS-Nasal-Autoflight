@@ -1,10 +1,10 @@
 # ==============================================================================
-# MSFS Mouse Yoke & HUD Oyun Ici Ayar Penceresi (Canvas Dialog)
-# Acma / Kapama: Alt + J  veya  Ust Menu -> Autoflight -> MSFS Mouse Yoke Settings...
+# AddOn Mouse Yoke & HUD Oyun Ici Ayar Penceresi (Canvas Dialog)
+# Acma / Kapama: Alt + J  veya  Ust Menu -> Autoflight -> AddOn Mouse Yoke Settings...
 # Tum ayarlar otomatik olarak autosave dosyasina kaydedilir.
 # ==============================================================================
 
-var ROOT = "/sim/msfs-mouse";
+var ROOT = "/sim/autoflight-mouse";
 
 var dialogWin = nil;
 
@@ -32,7 +32,7 @@ var openDialog = func {
     }
 
     var win = canvas.Window.new([455, 695], "dialog");
-    win.setTitle("MSFS Mouse Yoke Settings  [Alt+J]");
+    win.setTitle("AddOn Mouse Yoke Settings  [Alt+J]");
     win.del = func {
         dialogWin = nil;
         call(canvas.Window.del, [], me);
@@ -97,7 +97,7 @@ var openDialog = func {
     var profInfo = canvas.gui.widgets.Label.new(root, canvas.style, {});
     var updateProfLabel = func {
         var mode = getP("profile-mode", "auto");
-        var act = contains(globals, "msfs_mouse") ? msfs_mouse.getProfileLabel() : mode;
+        var act = contains(globals, "addon_mouse") ? addon_mouse.getProfileLabel() : mode;
         var modeTxt = (mode == "auto") ? ("Auto -> " ~ act) : ("Fixed: " ~ act);
         profInfo.setText("Active Profile: " ~ modeTxt);
     };
@@ -119,8 +119,8 @@ var openDialog = func {
                 .setFixedSize(94, 26)
                 .listen("clicked", func {
                     setP("profile-mode", key);
-                    if (contains(globals, "msfs_mouse")) {
-                        msfs_mouse.refreshProfile(key != "auto" ? 1 : 0);
+                    if (contains(globals, "addon_mouse")) {
+                        addon_mouse.refreshProfile(key != "auto" ? 1 : 0);
                     }
                     updateProfLabel();
                     gui.popupTip("Profile: " ~ label, 1.5);
@@ -221,7 +221,7 @@ var openDialog = func {
             setP("landing-card-enabled", 1);
             setP("callouts-enabled", 1);
             setP("cruise-strip-enabled", 1);
-            if (contains(globals, "msfs_mouse")) msfs_mouse.refreshProfile(0);
+            if (contains(globals, "addon_mouse")) addon_mouse.refreshProfile(0);
             gui.popupTip("Settings reset to defaults", 1.8);
             closeDialog();
             openDialog();
@@ -246,5 +246,5 @@ var toggle = func {
 
 setlistener("/sim/signals/fdm-initialized", func(n) {
     if (!n.getValue()) return;
-    print("msfs_settings: loaded (Alt+J / Autoflight menu)");
+    print("mouse_settings: loaded (Alt+J / Autoflight menu)");
 }, 1, 0);

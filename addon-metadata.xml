@@ -26,8 +26,8 @@
       </maintainer>
     </maintainers>
 
-    <short-description type="string">Unified HUD, Manual Glideslope Assist, Tactical Radar, Autoland, Autotaxi &amp; MSFS Mouse Yoke</short-description>
-    <long-description type="string">Aircraft-agnostic FlightGear 2024.1+ Nasal avionics and autoflight suite featuring a Unified Yoke/Approach HUD, Manual Glideslope Assist, Tactical Radar, Adaptive Autoland, Autonomous Autotaxi, and MSFS-style Mouse Yoke.</long-description>
+    <short-description type="string">Unified HUD, Manual Glideslope Assist, Tactical Radar, Autoland, Autotaxi &amp; AddOn Mouse Yoke</short-description>
+    <long-description type="string">Aircraft-agnostic FlightGear 2024.1+ Nasal avionics and autoflight suite featuring a Unified Yoke/Approach HUD, Manual Glideslope Assist, Tactical Radar, Adaptive Autoland, Autonomous Autotaxi, and AddOn Mouse Yoke.</long-description>
 
     <license>
       <designation type="string">GNU GPL version 2 or later</designation>

@@ -11,6 +11,22 @@
       <enabled type="bool">true</enabled>
 
       <item>
+        <label>Addon Active / Standby</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "addon_mouse")) addon_mouse.toggleAddonMaster();</script>
+        </binding>
+      </item>
+
+      <item>
+        <label>Mouse (AddOn) / Mouse (Default)</label>
+        <binding>
+          <command>nasal</command>
+          <script>if (contains(globals, "addon_mouse")) addon_mouse.toggleMouseEnabled();</script>
+        </binding>
+      </item>
+
+      <item>
         <label>Toggle All Avionics Panels (Alt+P)</label>
         <binding>
           <command>nasal</command>
@@ -59,10 +75,10 @@
       </item>
 
       <item>
-        <label>MSFS Mouse Yoke Settings... (Alt+J)</label>
+        <label>Mouse (AddOn) Settings... (Alt+J)</label>
         <binding>
           <command>nasal</command>
-          <script>if (contains(globals, "msfs_settings")) msfs_settings.toggle();</script>
+          <script>if (contains(globals, "mouse_settings")) mouse_settings.toggle();</script>
         </binding>
       </item>
 
@@ -70,7 +86,7 @@
         <label>Force Trim (Alt+T)</label>
         <binding>
           <command>nasal</command>
-          <script>if (contains(globals, "msfs_mouse")) msfs_mouse.onForceTrim();</script>
+          <script>if (contains(globals, "addon_mouse")) addon_mouse.onForceTrim();</script>
         </binding>
       </item>
 
@@ -78,7 +94,7 @@
         <label>Reset Trim (Ctrl+Alt+T)</label>
         <binding>
           <command>nasal</command>
-          <script>if (contains(globals, "msfs_mouse")) msfs_mouse.resetTrim();</script>
+          <script>if (contains(globals, "addon_mouse")) addon_mouse.resetTrim();</script>
         </binding>
       </item>
     </menu>

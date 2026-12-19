@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Optional AddOn Mouse Yoke & Look modes (1, 2, 3).
+  Loaded at runtime by Nasal/addon_mouse when /sim/autoflight-mouse/enabled is true.
+  Stock /input/mice/mouse[0]/mode[1..3] are backed up and restored when disabled.
+-->
+<PropertyList>
+ <input>
+  <mice>
+   <mouse n="0">
+
+    <!-- Mode 1 (Tab): AddOn Mouse Yoke -->
+    <mode n="1">
+     <cursor>crosshair</cursor>
+     <constrained type="bool">false</constrained>
+     <pass-through type="bool">false</pass-through>
+
+     <button n="1">
+      <binding n="0">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeMiddleDown();</script>
+      </binding>
+      <mod-up>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeMiddleUp();</script>
+       </binding>
+      </mod-up>
+      <mod-ctrl>
+       <binding n="0">
+        <command>nasal</command>
+        <script>view.resetFOV(); gui.popupTip("Zoom Reset", 1.2);</script>
+       </binding>
+      </mod-ctrl>
+      <mod-shift>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onForceTrim();</script>
+       </binding>
+      </mod-shift>
+     </button>
+
+     <button n="3">
+      <binding n="0">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(1, "normal");</script>
+      </binding>
+      <mod-alt>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(1, "fine");</script>
+       </binding>
+      </mod-alt>
+      <mod-shift>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(1, "fast");</script>
+       </binding>
+      </mod-shift>
+      <mod-ctrl>
+       <binding n="0">
+        <command>nasal</command>
+        <script>view.decrease();</script>
+       </binding>
+      </mod-ctrl>
+     </button>
+
+     <button n="4">
+      <binding n="0">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(-1, "normal");</script>
+      </binding>
+      <mod-alt>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(-1, "fine");</script>
+       </binding>
+      </mod-alt>
+      <mod-shift>
+       <binding n="0">
+        <command>nasal</command>
+        <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeWheel(-1, "fast");</script>
+       </binding>
+      </mod-shift>
+      <mod-ctrl>
+       <binding n="0">
+        <command>nasal</command>
+        <script>view.increase();</script>
+       </binding>
+      </mod-ctrl>
+     </button>
+
+     <x-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="1">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeX();</script>
+      </binding>
+     </x-axis>
+
+     <y-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="1">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onYokeY();</script>
+      </binding>
+     </y-axis>
+    </mode>
+
+    <!-- Mode 2 (Tab 2nd press): Screen-Edge Look Camera -->
+    <mode n="2">
+     <cursor>left-right</cursor>
+     <constrained type="bool">false</constrained>
+     <pass-through type="bool">false</pass-through>
+
+     <x-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onViewX();</script>
+      </binding>
+     </x-axis>
+
+     <y-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onViewY();</script>
+      </binding>
+     </y-axis>
+    </mode>
+
+    <!-- Mode 3: Right-click hold look mode -->
+    <mode n="3">
+     <cursor>left-right</cursor>
+     <constrained type="bool">false</constrained>
+     <pass-through type="bool">false</pass-through>
+
+     <x-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onViewX();</script>
+      </binding>
+     </x-axis>
+
+     <y-axis>
+      <binding n="0">
+       <command>nasal</command>
+       <script></script>
+      </binding>
+      <binding n="2">
+       <command>nasal</command>
+       <script>if (contains(globals, "addon_mouse")) addon_mouse.onViewY();</script>
+      </binding>
+     </y-axis>
+    </mode>
+
+   </mouse>
+  </mice>
+ </input>
+</PropertyList>

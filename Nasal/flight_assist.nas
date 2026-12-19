@@ -6,8 +6,8 @@
 #   Mouse Yoke modunda veya Autoland'de otomatik gorunur; Alt+K / Alt+P ile ac/kapa.
 # ==============================================================================
 
-var LANDING_CFG_PROP  = "/sim/msfs-mouse/landing-card-enabled";
-var CRUISE_CFG_PROP   = "/sim/msfs-mouse/cruise-strip-enabled";
+var LANDING_CFG_PROP  = "/sim/autoflight-mouse/landing-card-enabled";
+var CRUISE_CFG_PROP   = "/sim/autoflight-mouse/cruise-strip-enabled";
 
 var STEP_DT           = 0.10;
 var CARD_HOLD_SEC     = 8.5;
@@ -385,6 +385,8 @@ var setPanelMaster = func(on) {
 
 # Alt + P: Tum aviyonik panelleri (Yoke HUD + Yaklasma HUD + Taktik Radar + Ust Seyir Seridi)
 # tek tusla AYNI ANDA ac veya kapat!
+var firstPanelOpenDone = 0;
+
 var toggleAllPanels = func {
     var anyOn = isPanelShown();
     if (contains(globals, "yoke_hud") and contains(yoke_hud, "isPanelShown")) {
@@ -414,7 +416,24 @@ var toggleAllPanels = func {
     if (contains(globals, "autoland") and contains(autoland, "setPanelMaster")) {
         autoland.setPanelMaster(target);
     }
-    gui.popupTip(target ? "ALL AVIONICS PANELS: ON (Alt+P)" : "ALL AVIONICS PANELS: OFF (Alt+P)", 2.0);
+    if (target and !firstPanelOpenDone) {
+        firstPanelOpenDone = 1;
+        if (contains(globals, "addon_mouse") and contains(addon_mouse, "isMouseEnabled") and !addon_mouse.isMouseEnabled()) {
+            setprop("/sim/autoflight/enabled", 1);
+            setprop("/sim/autoflight-mouse/enabled", 1);
+            if (contains(addon_mouse, "syncMouseActiveState")) addon_mouse.syncMouseActiveState();
+            if (contains(addon_mouse, "showSuiteToast")) {
+                addon_mouse.showSuiteToast("Panels ON  ·  Mouse (AddOn)", [0.16, 0.82, 0.52, 0.95], 2.5);
+            }
+            return;
+        }
+    }
+    if (contains(globals, "addon_mouse") and contains(addon_mouse, "showSuiteToast")) {
+        addon_mouse.showSuiteToast(target ? "Panels: ON (Alt+P)" : "Panels: OFF (Alt+P)",
+                                   target ? [0.22, 0.74, 0.97, 0.95] : [0.65, 0.72, 0.82, 0.90], 2.0);
+    } else {
+        gui.popupTip(target ? "ALL AVIONICS PANELS: ON (Alt+P)" : "ALL AVIONICS PANELS: OFF (Alt+P)", 2.0);
+    }
 };
 
 var toggleCruiseStrip = func {

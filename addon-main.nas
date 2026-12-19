@@ -26,19 +26,22 @@ var _loadSingle = func(baseDir, file, ns) {
 var main = func(addon) {
     var root = addon.basePath;
     var nasalDir = root ~ "/Nasal";
-    var modRoot  = root ~ "/Nasal_modules";
+    var modRoot  = root ~ "/Nasal";
+    # Non-intrusive defaults: addon UI/hotkeys available, custom mouse OFF until toggled
+    if (getprop("/sim/autoflight/enabled") == nil) setprop("/sim/autoflight/enabled", 1);
+    if (getprop("/sim/autoflight-mouse/enabled") == nil) setprop("/sim/autoflight-mouse/enabled", 0);
 
     globals["nasal_autoflight_base_path"] = root;
     print("nasal-autoflight addon: loading from " ~ root);
 
-    # 1. Load msfs_mouse first so yoke_hud / msfs_settings / flight_assist see its symbols immediately
-    _loadModuleList(modRoot ~ "/msfs_mouse", "msfs_mouse", [
+    # 1. Load addon_mouse first so yoke_hud / mouse_settings / flight_assist see its symbols immediately
+    _loadModuleList(modRoot ~ "/addon_mouse", "addon_mouse", [
         "00_profile_physics.nas",
         "10_modes_input.nas"
     ]);
 
     # 2. Core standalone modules
-    _loadSingle(nasalDir, "msfs_settings.nas", "msfs_settings");
+    _loadSingle(nasalDir, "mouse_settings.nas", "mouse_settings");
     _loadSingle(nasalDir, "yoke_hud.nas",      "yoke_hud");
     _loadSingle(nasalDir, "airport_hud.nas",   "airport_hud");
     _loadSingle(nasalDir, "flight_assist.nas", "flight_assist");
