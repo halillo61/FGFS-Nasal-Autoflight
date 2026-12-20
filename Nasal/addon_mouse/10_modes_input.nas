@@ -593,8 +593,7 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
     midDragged = 0;
 
     if (mode == 3) {
-        if (prevMode == 1) rmbFromYoke = 1;
-        elsif (prevMode == 0) rmbFromYoke = 0;
+        rmbFromYoke = (prevMode == 1) ? 1 : 0;
         var ms = getMouseState();
         lastRelViewX = ms[2];
         lastRelViewY = ms[3];

@@ -480,6 +480,15 @@ var init = func {
     setlistener("/sim/current-view/view-number", func { updateCruiseStrip(); }, 0, 0);
     setlistener(CRUISE_CFG_PROP, func { updateCruiseStrip(); }, 0, 0);
     setlistener("/sim/startup/xsize", func { positionWindows(); }, 0, 0);
+    setlistener("/sim/signals/reinit", func(n) {
+        if (n.getValue()) {
+            wasAirborne = 0;
+            airborneSec = 0.0;
+            maxFlightAgl = 0.0;
+            samplingPeakG = 0;
+            cardTimer = 0.0;
+        }
+    }, 0, 0);
 
     mainTimer = maketimer(STEP_DT, step);
     mainTimer.start();

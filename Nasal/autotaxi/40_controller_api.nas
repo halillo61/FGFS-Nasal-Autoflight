@@ -397,6 +397,7 @@ var taxiStep = func {
                 smoothThr = 0.0;
                 setAllThrottle(0.0);
                 stopping  = 1;
+                setStatus("STOPPING: OFF PAVEMENT");
             }
         } else {
             offPavementSec = 0.0;
@@ -417,17 +418,19 @@ var taxiStep = func {
             var doneType = modeType;
             var doneLbl  = activeTargetLbl;
             var doneApt  = activeAptId;
+            var offPaveStop = (offPavementSec > 2.8);
             active      = 0;
             stopping    = 0;
             activeRoute = [];
             routeIdx    = 0;
+            if (taxiTimer != nil) taxiTimer.stop();
             setprop(ACTIVE_PROP, 0);
             setAllThrottle(0.0);
             setprop("/controls/gear/brake-left", 0.0);
             setprop("/controls/gear/brake-right", 0.0);
             setprop("/controls/flight/rudder", 0.0);
             setprop("/controls/gear/brake-parking", 1);
-            setStatus("ARRIVED: " ~ doneLbl);
+            setStatus(offPaveStop ? "STOPPED: OFF PAVEMENT" : ("ARRIVED: " ~ doneLbl));
             print(sprintf("autotaxi: COMPLETE %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
 
             if (doneType == "RUNWAY") {

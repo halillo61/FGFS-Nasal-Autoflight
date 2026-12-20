@@ -461,6 +461,8 @@ var triggerGoAround = func(nowSec, reason, distNM, rightOffM, wheelAgl, vsFpm, i
     goAroundReason = reason;
     xtrackInt      = 0.0;
     flareRetardOn  = 0;
+    pitchInt       = 0.0;
+    smoothTgtPitch = math.max(curPitch, 5.0);
     smoothTgtVs    = math.max(vsFpm, 500.0);
     logPhase("GOAROUND", distNM, rightOffM, wheelAgl, vsFpm, iasKt, curPitch);
     gui.popupTip("GO-AROUND (" ~ reason ~ ") — Re-entering approach pattern!", 3.5);

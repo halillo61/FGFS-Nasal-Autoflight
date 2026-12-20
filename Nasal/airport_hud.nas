@@ -680,6 +680,12 @@ var init = func {
     setlistener("/gear/gear[0]/wow", func { updateVisibility(); }, 0, 0);
     setlistener("/gear/gear[1]/wow", func { updateVisibility(); }, 0, 0);
     setlistener("/gear/gear[2]/wow", func { updateVisibility(); }, 0, 0);
+    setlistener("/sim/signals/reinit", func(n) {
+        if (n.getValue()) {
+            reachedClimbAgl = 0;
+            activeAptIds = {};
+        }
+    }, 0, 0);
 
     scanTimer = maketimer(SCAN_DT, scanStep);
     scanTimer.start();

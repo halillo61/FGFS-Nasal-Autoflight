@@ -655,6 +655,7 @@ var setEnabled = func(val) {
         scanStep();
         updateHudVisibility();
     } else {
+        manualPin = 0;
         tunnelEngaged = 0;
         engagedKey = "";
         setprop("/sim/approach-assist/engaged", 0);
@@ -746,9 +747,15 @@ var init = func {
     setlistener("/sim/signals/reinit", func(n) {
         if (n.getValue()) {
             clearTunnel();
-            lockedAptId = "";
+            lockedAptId = nil;
+            lockedRwyId = nil;
+            tunnelEngaged = 0;
+            engagedKey = "";
             departureActive = 0;
             lastHudShown = -1;
+            setprop("/sim/approach-assist/engaged", 0);
+            setprop("/sim/approach-assist/engaged-apt", "");
+            setprop("/sim/approach-assist/engaged-rwy", "");
         }
     }, 0, 0);
 
