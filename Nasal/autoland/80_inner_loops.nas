@@ -37,12 +37,34 @@ var runInnerLoops = func(c) {
     var elevSqrt  = contains(prof, "elevSqrt") ? prof.elevSqrt : 0;
 
     # 1) Roll -> Aileron (Black-Box SysID roll otoritesi normalizasyonu ile)
-    var sysRollS = sysidGetRollScale();
-    var rollErr  = targetRoll - curRoll;
-    var ailCmd   = (rollErr * (prof.rollKp * adaptRollGain * sysRollS) - rollRate * (prof.rollKd * math.sqrt(adaptRollGain * sysRollS))) * spdScale;
-    ailCmd      = math.clamp(ailCmd, -0.65, 0.65);
-    smoothAil  += (ailCmd - smoothAil) * math.clamp(0.35 * dtScale, 0.35, 0.85);
-    setprop("/controls/flight/aileron", applyStickCurve(smoothAil, effAilDz, effAilDz, ailSqrt));
+    var speedUp       = getprop("/sim/speed-up") or 1.0;
+    var fastSim       = (speedUp > 1.5 or simDt > 0.10);
+    var useXmlInner   = (getprop("/sim/autoflight/inner/xml-enabled") or 0) and (getprop("/sim/autoflight/enabled") or 0);
+    var xmlRollClosed = useXmlInner and (effAilDz < 0.001) and !ailSqrt and (getprop("/orientation/roll-rate-degps") != nil);
+    var xmlPitchClosed = useXmlInner and (elDzUp < 0.001) and (elDzDn < 0.001) and !elevSqrt and (getprop("/orientation/pitch-rate-degps") != nil);
+
+    var sysRollS  = sysidGetRollScale();
+    var rollErr   = targetRoll - curRoll;
+    var rollKpEff = prof.rollKp * adaptRollGain * sysRollS * spdScale;
+    var rollKdEff = prof.rollKd * math.sqrt(adaptRollGain * sysRollS) * spdScale;
+    var ailCmd    = (rollErr * rollKpEff) - (rollRate * rollKdEff);
+    ailCmd        = math.clamp(ailCmd, -0.65, 0.65);
+
+    setprop("/sim/autoflight/inner/target-roll-deg", targetRoll);
+    setprop("/sim/autoflight/inner/roll-slew-degps", fastSim ? 7.0 : 11.0);
+    setprop("/sim/autoflight/inner/roll-kp", rollKpEff);
+    setprop("/sim/autoflight/inner/roll-kd", rollKdEff);
+    setprop("/sim/autoflight/inner/xml-roll-closed", xmlRollClosed ? 1 : 0);
+
+    if (xmlRollClosed) {
+        smoothAil = getprop("/controls/flight/aileron") or ailCmd;
+    } elsif (useXmlInner) {
+        smoothAil = ailCmd;
+        setprop("/sim/autoflight/inner/aileron-cmd", applyStickCurve(ailCmd, effAilDz, effAilDz, ailSqrt));
+    } else {
+        smoothAil  += (ailCmd - smoothAil) * (1.0 - math.exp(-simDt / 0.06));
+        setprop("/controls/flight/aileron", applyStickCurve(smoothAil, effAilDz, effAilDz, ailSqrt));
+    }
 
     # 2) VS -> Target Pitch -> Elevator
     var vsErr       = targetVsFpm - vsFpm;
@@ -98,8 +120,11 @@ var runInnerLoops = func(c) {
         var effMaxPitchUp = (isMountainApproach and targetVsFpm > 1800.0)
             ? math.min(prof.maxPitchUp + 3.0, 22.0)
             : prof.maxPitchUp;
-        var pitchRateDamp = isTogaAir ? (pitchRate * 0.42) : (pitchRate * 0.20);
-        var rawPitch      = math.clamp(basePitch + (vsErr * vsToPitchGain) + pitchInt - pitchRateDamp, effMaxPitchDn, effMaxPitchUp);
+        var pitchRateDamp = (xmlPitchClosed and fastSim) ? 0.0 : (isTogaAir ? (pitchRate * 0.42) : (pitchRate * 0.20));
+        var bankPitchFf   = (!onGnd and phase != "FLARE" and phase != "TOGA_ROLL")
+            ? math.clamp((1.0 / math.max(math.cos(curRoll * D2R), 0.70) - 1.0) * 6.0, 0.0, 2.5)
+            : 0.0;
+        var rawPitch      = math.clamp(basePitch + bankPitchFf + (vsErr * vsToPitchGain) + pitchInt - pitchRateDamp, effMaxPitchDn, effMaxPitchUp);
         if (phase == "TOGA_CLIMB") {
             # Evrensel enerji / hiz-kaybi korumasi (delta kanat + dusuk TWR ucaklarda stall/cokme onleyici)
             var vSafeClimb = math.max(prof.vApp * 1.06, 58.0);
@@ -143,23 +168,45 @@ var runInnerLoops = func(c) {
     var elevDamp    = (prof.pitchKd * 1.25 * dampScale) * math.sqrt(adaptPitchGain * sysPitchS);
     var effSpdScale = (rotBoostBlend > 0.25) ? math.max(spdScale, 1.0) : spdScale;
     var elevCmd     = -(pitchErr * elevGain - pitchRate * elevDamp) * effSpdScale;
+    var elevBias = 0.0;
     if (phase == "TOGA_ROLL" and pitchRate > 3.0) {
         # Evrensel rotate pitch-rate limitleyicisi (kuyruk surtmesi / ani burun kalkisi onleyici)
-        elevCmd += math.clamp((pitchRate - 3.0) * 0.14, 0.0, 0.55);
-    }
-    if (phase == "TOGA_CLIMB" and wheelAgl < 180.0 and curPitch < 7.8) {
-        var nhFloor = contains(prof, "noseHeavy") ? (prof.noseHeavy * 0.12) : 0.0;
-        elevCmd = math.min(elevCmd, -(0.06 + nhFloor));
+        elevBias = math.clamp((pitchRate - 3.0) * 0.14, 0.0, 0.55);
+        elevCmd += elevBias;
     }
     var minElevUp       = (phase == "TOGA_ROLL" and iasKt >= vRotInner and curPitch < 5.0) ? -1.00 : -0.85;
     var maxElevDn       = (phase == "FLARE" or wheelAgl < 80.0 or onGnd) ? 0.55 : 0.85;
-    elevCmd             = math.clamp(elevCmd, minElevUp, maxElevDn);
-    smoothElev         += (elevCmd - smoothElev) * math.clamp(0.32 * dtScale, 0.32, 0.85);
-    setprop("/controls/flight/elevator", applyStickCurve(smoothElev, elDzDn, elDzUp, elevSqrt));
+    var effMaxElevDn    = maxElevDn;
+    if (phase == "TOGA_CLIMB" and wheelAgl < 180.0 and curPitch < 7.8) {
+        var nhFloor = contains(prof, "noseHeavy") ? (prof.noseHeavy * 0.12) : 0.0;
+        effMaxElevDn = math.min(effMaxElevDn, -(0.06 + nhFloor));
+        elevCmd = math.min(elevCmd, effMaxElevDn);
+    }
+    elevCmd             = math.clamp(elevCmd, minElevUp, effMaxElevDn);
 
+    setprop("/sim/autoflight/inner/target-pitch-deg", targetPitch);
+    setprop("/sim/autoflight/inner/pitch-slew-degps", (phase == "FLARE") ? 6.0 : (fastSim ? 3.5 : 5.5));
+    setprop("/sim/autoflight/inner/pitch-kp", elevGain * effSpdScale);
+    setprop("/sim/autoflight/inner/pitch-kd", elevDamp * effSpdScale);
+    setprop("/sim/autoflight/inner/elev-bias", elevBias);
+    setprop("/sim/autoflight/inner/elev-min", minElevUp);
+    setprop("/sim/autoflight/inner/elev-max", effMaxElevDn);
+    setprop("/sim/autoflight/inner/xml-pitch-closed", xmlPitchClosed ? 1 : 0);
+
+    if (xmlPitchClosed) {
+        smoothElev = getprop("/controls/flight/elevator") or elevCmd;
+    } elsif (useXmlInner) {
+        smoothElev = elevCmd;
+        setprop("/sim/autoflight/inner/elevator-cmd", applyStickCurve(elevCmd, elDzDn, elDzUp, elevSqrt));
+    } else {
+        smoothElev         += (elevCmd - smoothElev) * (1.0 - math.exp(-simDt / 0.07));
+        setprop("/controls/flight/elevator", applyStickCurve(smoothElev, elDzDn, elDzUp, elevSqrt));
+    }
+
+    var trimDtScale = math.min(dtScale, 2.5);
     if (!prof.fbw and phase == "TOGA_ROLL" and iasKt >= vRotInner and smoothElev < -0.70 and curPitch < 5.0) {
         var curTrmR = getprop("/controls/flight/elevator-trim") or 0.0;
-        setprop("/controls/flight/elevator-trim", math.clamp(curTrmR - (0.008 * dtScale), -0.35, 0.20));
+        setprop("/controls/flight/elevator-trim", math.clamp(curTrmR - (0.008 * trimDtScale), -0.35, 0.20));
     }
     if (!prof.fbw and phase != "FLARE" and phase != "TOGA_ROLL" and !onGnd) {
         var elevHeavy = (math.abs(smoothElev) > 0.32 and (smoothElev * pitchErr) < 0.0);
@@ -167,13 +214,19 @@ var runInnerLoops = func(c) {
             var curTrm  = getprop("/controls/flight/elevator-trim") or 0.0;
             var trmRate = elevHeavy ? 0.0065
                         : ((phase == "TOGA_CLIMB" and wheelAgl < 400.0) ? 0.0032 : 0.0018);
-            setprop("/controls/flight/elevator-trim", math.clamp(curTrm + (smoothElev * trmRate * dtScale), -0.85, 0.85));
+            setprop("/controls/flight/elevator-trim", math.clamp(curTrm + (smoothElev * trmRate * trimDtScale), -0.85, 0.85));
         }
     }
 
     # 3) Rudder
-    smoothRud += (rudCmd - smoothRud) * math.clamp(0.24 * dtScale, 0.24, 0.80);
-    setprop("/controls/flight/rudder", smoothRud);
+    if (useXmlInner) {
+        smoothRud = rudCmd;
+        setprop("/sim/autoflight/inner/rudder-cmd", rudCmd);
+    } else {
+        smoothRud += (rudCmd - smoothRud) * (1.0 - math.exp(-simDt / 0.10));
+        setprop("/controls/flight/rudder", smoothRud);
+    }
+    setprop("/sim/autoflight/inner/active", useXmlInner ? 1 : 0);
 
     # 4) Evrensel Canli MIL/Afterburner Kalibrasyonlu Ototrottle & Hiz Freni
     var tPosLive = getLiveThrottlePos();
@@ -240,9 +293,9 @@ var runInnerLoops = func(c) {
     }
     if (phase == "FLARE" and flareRetardOn and iasKt >= effVapp - 18.0) {
         setAfterburnerSwitches(0);
-        smoothThr    += (0.0 - smoothThr) * math.clamp(0.20 * dtScale, 0.20, 0.75);
+        smoothThr    += (0.0 - smoothThr) * (1.0 - math.exp(-simDt / 0.18));
         setAllThrottle(smoothThr);
-        smoothSpdBrk += (0.0 - smoothSpdBrk) * math.clamp(0.22 * dtScale, 0.22, 0.75);
+        smoothSpdBrk += (0.0 - smoothSpdBrk) * (1.0 - math.exp(-simDt / 0.16));
         setSpeedbrake(smoothSpdBrk);
     } else {
         var spdErr   = targetSpd - iasKt;
@@ -283,7 +336,7 @@ var runInnerLoops = func(c) {
 
         var minThr   = (machNowT > 0.84) ? 0.0 : math.clamp(0.06 + (spdErr + 14.0) * 0.006, 0.0, 0.06);
         thrCmd       = math.clamp(thrCmd, minThr, maxThr);
-        var thrAlpha = (!allowAB and tPosAbOn) ? 0.35 : math.clamp(0.12 * dtScale, 0.12, 0.55);
+        var thrAlpha = (!allowAB and tPosAbOn) ? 0.35 : (1.0 - math.exp(-simDt / 0.30));
         smoothThr   += (thrCmd - smoothThr) * thrAlpha;
         setAllThrottle(smoothThr);
 
@@ -305,7 +358,7 @@ var runInnerLoops = func(c) {
             (spdErr < sbSpdThresh or highBaseDesc or steepDiveDesc or crzOverspd)) {
             sbTgt = (highBaseDesc or steepDiveDesc) ? 1.0 : math.clamp((math.max(-spdErr, (machNowT - 0.82) * 450.0) - 10.0) / 24.0, 0.0, 1.0);
         }
-        smoothSpdBrk += (sbTgt - smoothSpdBrk) * math.clamp(0.22 * dtScale, 0.22, 0.70);
+        smoothSpdBrk += (sbTgt - smoothSpdBrk) * (1.0 - math.exp(-simDt / 0.16));
         setSpeedbrake(smoothSpdBrk);
     }
 };

@@ -389,12 +389,17 @@ var startToga = func {
     var engReady = isEngineRunning();
     var initPh   = "TOGA_CLIMB";
     if (onGnd) {
-        if (!engReady) {
+        if (!engReady or isCustomAutostartBusy()) {
             initPh = "TOGA_START";
             setprop("/controls/gear/brake-parking", 1);
             setBrakes(1.0);
-            setAllThrottle(0.05);
-            triggerUniversalAutostart(0);
+            if (!engReady) {
+                setAllThrottle(0.05);
+                triggerUniversalAutostart(0);
+            } else {
+                togaCustomStartUsed = 1;
+                setAllThrottle(primerThrottleWindow() ? 0.20 : 0.05);
+            }
         } else {
             initPh = "TOGA_ROLL";
             if (!prof.autoFlaps) {

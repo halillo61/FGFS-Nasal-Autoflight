@@ -93,10 +93,12 @@ var runPhaseCruiseHold = func(c) {
         }
 
         var tgtAltNow = (vnavOn and vnavDesiredAlt != nil) ? math.max(vnavDesiredAlt, terrainReqAltFt) : terrainReqAltFt;
-        cruiseTgtAltFt += (tgtAltNow - cruiseTgtAltFt) * math.clamp(0.08 * dtScale, 0.08, 0.50);
+        cruiseTgtAltFt += (tgtAltNow - cruiseTgtAltFt) * (1.0 - math.exp(-simDt / 0.45));
         var desBrg = normdeg360(directBrg + avoidAngleDeg);
         var trkErr = normdeg180(desBrg - acTrk);
-        targetRoll = math.clamp(trkErr * 1.05, -math.min(prof.maxBank, 28.0), math.min(prof.maxBank, 28.0));
+        var crzMaxB = ((getprop("/sim/speed-up") or 1.0) > 1.5) ? math.min(prof.maxBank, 22.0) : math.min(prof.maxBank, 28.0);
+        var crzGain = ((getprop("/sim/speed-up") or 1.0) > 1.5) ? 0.85 : 1.05;
+        targetRoll = math.clamp(trkErr * crzGain, -crzMaxB, crzMaxB);
 
         var altErr   = cruiseTgtAltFt - acAltFt;
         var maxSinkC = (vnavOn and vnavStage == "DESCENT")

@@ -6,6 +6,14 @@
   Custom AddOn mouse modes are loaded from Systems/addon-mouse-modes.xml only when enabled.
 -->
 <PropertyList>
+ <sim>
+  <systems>
+   <autopilot n="950">
+    <name>nasal-autoflight-inner-loops</name>
+    <path>[addon=org.flightgear.addons.nasal-autoflight]Systems/autoflight-inner-loops.xml</path>
+   </autopilot>
+  </systems>
+ </sim>
  <input>
   <keyboard>
 

@@ -133,6 +133,7 @@ var sysidSave = func(force = 0) {
 # --- Canli Pasif Gozlemci (Manuel + Otopilot Ucusunda Calisir) ---
 var sysidObserve = func(now, simDt, iasKt, vsFpm, iasDot, rollRate, pitchRate, curRoll, curPitch, onGnd) {
     if (onGnd or iasKt < 55.0 or simDt <= 0.005) return;
+    if ((getprop("/sim/speed-up") or 1.0) > 1.5 or simDt > 0.12) return;
 
     # Hiz normalizasyon faktoru (150 kt referans)
     var qScale = math.clamp((150.0 / math.max(iasKt, 60.0)), 0.35, 2.2);

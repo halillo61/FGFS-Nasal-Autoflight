@@ -35,8 +35,22 @@ var getGroundTrack = func {
     return getprop("/orientation/heading-deg") or 0.0;
 };
 
+# c172p ailesi soguk motor primer penceresi (c172p.xml "Mixture" kanali):
+# starter birakildiktan sonra 5 s boyunca (engine.nas primerTimer) use-primer=1 kalir;
+# JSBSim yag sicakligi <= 75 F iken karisim = levye x primer tablosu olur ve tablo
+# yalnizca throttle 0.1..0.5 araliginda 1 verir. Bu aralik disi throttle = yakit 0 = motor durur.
+var primerThrottleWindow = func {
+    if ((getprop("/controls/engines/engine/use-primer") or 0) != 1) return 0;
+    if (props.globals.getNode("/fdm/jsbsim/fcs/mixture-primer-cmd") == nil) return 0;
+    if (getprop("/controls/panel/glass")) return 0;
+    var ae = getprop("/controls/engines/active-engine") or 0;
+    var oilT = getprop("/engines/engine[" ~ ae ~ "]/oil-temperature-degf");
+    return (oilT == nil or oilT <= 75.0) ? 1 : 0;
+};
+
 var setAllThrottle = func(val) {
     val = math.clamp(val, 0.0, 1.0);
+    if (primerThrottleWindow()) val = math.clamp(val, 0.12, 0.45);
     if (val > 0.05 and props.globals.getNode("/fdm/jsbsim/systems/gascontrol/lock-command") != nil) {
         if ((getprop("/fdm/jsbsim/systems/gascontrol/lock-command") or 0) != 0)
             setprop("/fdm/jsbsim/systems/gascontrol/lock-command", 0);
@@ -242,6 +256,9 @@ var isEngineRunning = func {
 
 # Aktif ucagin kendi Nasal autostart sureci hala devam ediyor mu?
 var isCustomAutostartBusy = func {
+    if ((getprop("/engines/active-engine/auto-start") or 0) == 1) return 1;
+    if ((getprop("/controls/switches/starter") or 0) == 1) return 1;
+    if (primerThrottleWindow()) return 1;
     var procElapsed = getprop("/processes/autostart/elapsed-time");
     if (procElapsed != nil and procElapsed > 0.01) return 1;
     var procPos = getprop("/processes/autostart/pos");
@@ -440,13 +457,13 @@ var triggerUniversalAutostart = func(forceJsb = 0) {
         }
     }
 
+    if (togaCustomStartUsed and !forceJsb) {
+        return;
+    }
+
     for (var ti0 = 0; ti0 < 6; ti0 += 1) {
         if (props.globals.getNode("/consumables/fuel/tank[" ~ ti0 ~ "]/selected") != nil)
             setprop("/consumables/fuel/tank[" ~ ti0 ~ "]/selected", 1);
-    }
-
-    if (togaCustomStartUsed and !forceJsb) {
-        return;
     }
 
     setprop("/controls/electric/battery-switch", 1);

@@ -27,6 +27,9 @@ var stop = func(msg = nil) {
     routeJob              = nil;
     setprop(ACTIVE_PROP, 0);
     setprop(PHASE_PROP, "IDLE");
+    setprop("/sim/autoflight/inner/active", 0);
+    setprop("/sim/autoflight/inner/xml-roll-closed", 0);
+    setprop("/sim/autoflight/inner/xml-pitch-closed", 0);
 
     setReverser(0);
     setDragChute(0);
@@ -486,6 +489,16 @@ var initControlState = func(keepLearning = 0) {
     lastPitchDeg    = getprop("/orientation/pitch-deg") or 0.0;
     smoothTgtVs     = (getprop("/velocities/vertical-speed-fps") or 0.0) * 60.0;
     smoothTgtPitch  = lastPitchDeg;
+    setprop("/sim/autoflight/inner/target-roll-deg", lastRollDeg);
+    setprop("/sim/autoflight/inner/target-roll-smooth", lastRollDeg);
+    setprop("/sim/autoflight/inner/target-pitch-deg", lastPitchDeg);
+    setprop("/sim/autoflight/inner/target-pitch-smooth", lastPitchDeg);
+    setprop("/sim/autoflight/inner/aileron-cmd", smoothAil);
+    setprop("/sim/autoflight/inner/elevator-cmd", smoothElev);
+    setprop("/sim/autoflight/inner/rudder-cmd", smoothRud);
+    setprop("/sim/autoflight/inner/elev-bias", 0.0);
+    setprop("/sim/autoflight/inner/elev-min", -0.85);
+    setprop("/sim/autoflight/inner/elev-max", 0.85);
     flareEntryPitch = math.clamp(lastPitchDeg, 4.0, 11.0);
     flareRetardOn   = 0;
     lastAppLogNm    = 99.0;

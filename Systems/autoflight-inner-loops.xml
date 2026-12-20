@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Systems/autoflight-inner-loops.xml
+  FDM-synchronous (120 Hz, <sim><systems><autopilot n="950">) closed-loop PD,
+  target rate-limiter, and servo filter layer for FGFS Nasal Autoflight Suite.
+
+  - Runs at full FDM rate (fixed sim-dt even at 2x/4x/8x /sim/speed-up).
+  - Completely inert unless ALL THREE flags are true:
+      /sim/autoflight/enabled == 1
+      /sim/autoflight/inner/active == 1
+      /sim/autoflight/inner/xml-enabled == 1
+  - Closed-loop PD runs when xml-roll-closed / xml-pitch-closed == 1 (standard
+    aircraft without deadzone/sqrt stick curves).
+  - Otherwise falls back to FDM-sync exponential smoothing of Nasal commands.
+-->
+<PropertyList>
+
+ <!-- =================================================================== -->
+ <!-- 1A) Target Roll Rate Limiter (noise-spike)                          -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-target-roll-slew</name>
+  <type>noise-spike</type>
+  <input>/sim/autoflight/inner/target-roll-deg</input>
+  <output>/sim/autoflight/inner/target-roll-smooth</output>
+  <max-rate-of-change>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+    </and>
+   </condition>
+   <property>/sim/autoflight/inner/roll-slew-degps</property>
+  </max-rate-of-change>
+  <max-rate-of-change>1000</max-rate-of-change>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 1B) Roll -> Aileron: FDM-Sync Closed-Loop PD (Standard Aircraft)    -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-aileron-pd</name>
+  <type>gain</type>
+  <gain>1.0</gain>
+  <enable>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+     <property>/sim/autoflight/inner/xml-roll-closed</property>
+    </and>
+   </condition>
+  </enable>
+  <input>
+   <expression>
+    <difference>
+     <product>
+      <difference>
+       <property>/sim/autoflight/inner/target-roll-smooth</property>
+       <property>/orientation/roll-deg</property>
+      </difference>
+      <property>/sim/autoflight/inner/roll-kp</property>
+     </product>
+     <product>
+      <property>/orientation/roll-rate-degps</property>
+      <property>/sim/autoflight/inner/roll-kd</property>
+     </product>
+    </difference>
+   </expression>
+  </input>
+  <min>-0.65</min>
+  <max>0.65</max>
+  <output>/sim/autoflight/inner/aileron-cmd</output>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 1C) Aileron Servo Exponential Filter -> /controls/flight/aileron    -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-aileron-out</name>
+  <type>exponential</type>
+  <feedback-if-disabled>true</feedback-if-disabled>
+  <initialize-to>output</initialize-to>
+  <enable>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+    </and>
+   </condition>
+  </enable>
+  <input>/sim/autoflight/inner/aileron-cmd</input>
+  <output>/controls/flight/aileron</output>
+  <filter-time>0.06</filter-time>
+  <min>-0.65</min>
+  <max>0.65</max>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 2A) Target Pitch Rate Limiter (noise-spike)                         -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-target-pitch-slew</name>
+  <type>noise-spike</type>
+  <input>/sim/autoflight/inner/target-pitch-deg</input>
+  <output>/sim/autoflight/inner/target-pitch-smooth</output>
+  <max-rate-of-change>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+    </and>
+   </condition>
+   <property>/sim/autoflight/inner/pitch-slew-degps</property>
+  </max-rate-of-change>
+  <max-rate-of-change>1000</max-rate-of-change>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 2B) Pitch -> Elevator: FDM-Sync Closed-Loop PD (Standard Aircraft)  -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-elevator-pd</name>
+  <type>gain</type>
+  <gain>1.0</gain>
+  <enable>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+     <property>/sim/autoflight/inner/xml-pitch-closed</property>
+    </and>
+   </condition>
+  </enable>
+  <input>
+   <expression>
+    <sum>
+     <product>
+      <value>-1.0</value>
+      <difference>
+       <product>
+        <difference>
+         <property>/sim/autoflight/inner/target-pitch-smooth</property>
+         <property>/orientation/pitch-deg</property>
+        </difference>
+        <property>/sim/autoflight/inner/pitch-kp</property>
+       </product>
+       <product>
+        <property>/orientation/pitch-rate-degps</property>
+        <property>/sim/autoflight/inner/pitch-kd</property>
+       </product>
+      </difference>
+     </product>
+     <property>/sim/autoflight/inner/elev-bias</property>
+    </sum>
+   </expression>
+  </input>
+  <min>/sim/autoflight/inner/elev-min</min>
+  <max>/sim/autoflight/inner/elev-max</max>
+  <output>/sim/autoflight/inner/elevator-cmd</output>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 2C) Elevator Servo Exponential Filter -> /controls/flight/elevator  -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-elevator-out</name>
+  <type>exponential</type>
+  <feedback-if-disabled>true</feedback-if-disabled>
+  <initialize-to>output</initialize-to>
+  <enable>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+    </and>
+   </condition>
+  </enable>
+  <input>/sim/autoflight/inner/elevator-cmd</input>
+  <output>/controls/flight/elevator</output>
+  <filter-time>0.07</filter-time>
+  <min>-1.0</min>
+  <max>0.85</max>
+ </filter>
+
+ <!-- =================================================================== -->
+ <!-- 3) Rudder Exponential Filter -> /controls/flight/rudder             -->
+ <!-- =================================================================== -->
+ <filter>
+  <name>autoflight-inner-rudder-out</name>
+  <type>exponential</type>
+  <feedback-if-disabled>true</feedback-if-disabled>
+  <initialize-to>output</initialize-to>
+  <enable>
+   <condition>
+    <and>
+     <property>/sim/autoflight/enabled</property>
+     <property>/sim/autoflight/inner/active</property>
+     <property>/sim/autoflight/inner/xml-enabled</property>
+    </and>
+   </condition>
+  </enable>
+  <input>/sim/autoflight/inner/rudder-cmd</input>
+  <output>/controls/flight/rudder</output>
+  <filter-time>0.10</filter-time>
+  <min>-1.0</min>
+  <max>1.0</max>
+ </filter>
+
+</PropertyList>

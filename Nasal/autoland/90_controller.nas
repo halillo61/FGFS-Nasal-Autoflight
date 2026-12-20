@@ -2,6 +2,9 @@
 
 var controlStep = func {
     if (!active) {
+        setprop("/sim/autoflight/inner/active", 0);
+        setprop("/sim/autoflight/inner/xml-roll-closed", 0);
+        setprop("/sim/autoflight/inner/xml-pitch-closed", 0);
         var onGndIdle = isOnGround();
         if (onGndIdle and (getprop("/velocities/groundspeed-kt") or 0.0) < 4.0) {
             var gAgl = getprop("/position/altitude-agl-ft") or 0.0;
@@ -386,8 +389,8 @@ var controlStep = func {
         targetRoll: 0.0, targetVsFpm: 0.0, targetSpd: prof.vInt, rudCmd: 0.0
     };
 
-    if (phase == "ROLLOUT")    { runPhaseRollout(c);   return; }
-    if (phase == "TOGA_START") { runPhaseTogaStart(c); return; }
+    if (phase == "ROLLOUT")    { setprop("/sim/autoflight/inner/active", 0); setprop("/sim/autoflight/inner/xml-roll-closed", 0); setprop("/sim/autoflight/inner/xml-pitch-closed", 0); runPhaseRollout(c);   return; }
+    if (phase == "TOGA_START") { setprop("/sim/autoflight/inner/active", 0); setprop("/sim/autoflight/inner/xml-roll-closed", 0); setprop("/sim/autoflight/inner/xml-pitch-closed", 0); runPhaseTogaStart(c); return; }
 
     if (phase == "TOGA_ROLL" or phase == "TOGA_CLIMB" or phase == "TOGA_HOLD") {
         runPhaseTogaAir(c);
@@ -408,6 +411,26 @@ var init = func {
 
     props.globals.initNode(ACTIVE_PROP, 0, "BOOL");
     props.globals.initNode(PHASE_PROP, "IDLE", "STRING");
+    props.globals.initNode("/sim/autoflight/inner/active", 0, "BOOL");
+    props.globals.initNode("/sim/autoflight/inner/xml-enabled", 1, "BOOL");
+    props.globals.initNode("/sim/autoflight/inner/xml-roll-closed", 0, "BOOL");
+    props.globals.initNode("/sim/autoflight/inner/xml-pitch-closed", 0, "BOOL");
+    props.globals.initNode("/sim/autoflight/inner/target-roll-deg", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/target-roll-smooth", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/roll-slew-degps", 10.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/roll-kp", 0.02, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/roll-kd", 0.006, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/target-pitch-deg", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/target-pitch-smooth", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/pitch-slew-degps", 5.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/pitch-kp", 0.03, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/pitch-kd", 0.012, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/elev-bias", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/elev-min", -0.85, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/elev-max", 0.85, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/aileron-cmd", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/elevator-cmd", 0.0, "DOUBLE");
+    props.globals.initNode("/sim/autoflight/inner/rudder-cmd", 0.0, "DOUBLE");
     var vnNode = props.globals.getNode(VNAV_PROP);
     if (vnNode == nil or vnNode.getValue() == nil) {
         vnNode = props.globals.initNode(VNAV_PROP, 0, "BOOL");
@@ -430,6 +453,7 @@ var init = func {
     }, 0, 0);
 
     ctrlTimer = maketimer(DT, controlStep);
+    ctrlTimer.simulatedTime = 1;
     ctrlTimer.start();
 
     print(sprintf("autoland: loaded v30 (3-Layer + Universal-TO/GA + Sliced 30NM-192N-Valley/Outer-Tunnel + Nil-Tile-Guard + VNAV) | profile=%s | xml=%d fdm=%s | vCrz=%.0f vInt=%.0f vApp=%.0f gear=%.1fft | vnav=%d",

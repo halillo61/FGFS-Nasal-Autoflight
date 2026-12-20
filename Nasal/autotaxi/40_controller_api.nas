@@ -23,6 +23,8 @@ var prepareGroundForMove = func {
 
 var setAllThrottle = func(val) {
     val = math.clamp(val, 0.0, 1.0);
+    if (contains(globals, "autoland") and contains(autoland, "primerThrottleWindow") and autoland.primerThrottleWindow())
+        val = math.clamp(val, 0.12, 0.45);
     var moved = 0;
     if (contains(globals, "controls") and contains(controls, "engines")) {
         foreach (var e; controls.engines) {

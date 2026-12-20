@@ -39,7 +39,7 @@ var runPhaseTogaStart = func(c) {
         if (f35Stage != nil and (f35Stage == 1 or f35Stage == 2) and contains(globals, "f35") and contains(globals["f35"], "start_engine")) {
             globals["f35"]["start_engine"]();
         }
-        var customBusy = (dtStart < 25.0) ? isCustomAutostartBusy() : 0;
+        var customBusy = primerThrottleWindow() or ((dtStart < 25.0) ? isCustomAutostartBusy() : 0);
         if (isEngineRunning() and !customBusy) {
             togaRunReadySec += simDt;
             setAllThrottle(isLightGa ? 0.16 : 0.08);
@@ -74,8 +74,9 @@ var runPhaseTogaStart = func(c) {
 
         var n2Disp = getprop("/engines/engine[0]/n2") or getprop("/fdm/jsbsim/propulsion/engine[0]/n2") or
                      getprop("/engines/active-engine/rpm") or getprop("/engines/engine[0]/rpm") or 0.0;
-        updateBanner(sprintf("TO/GA [ENGINE START %.0f] %s | HDG %03.0f° -> %.0fft",
-                             n2Disp, togaDepAptId, togaHdg, togaSafeAltFt), 1);
+        var startTag = (isEngineRunning() and primerThrottleWindow()) ? "PRIMER WAIT" : "ENGINE START";
+        updateBanner(sprintf("TO/GA [%s %.0f] %s | HDG %03.0f° -> %.0fft",
+                             startTag, n2Disp, togaDepAptId, togaHdg, togaSafeAltFt), 1);
         return;
 };
 
@@ -203,7 +204,7 @@ var runPhaseTogaAir = func(c) {
         var maxBnkT    = (wheelAgl < 400.0) ? 15.0 : math.min(prof.maxBank, 28.0);
         targetRoll     = math.clamp(trkErrT * 1.10, -maxBnkT, maxBnkT);
 
-        if (avoidMode == "CLEAR" and wheelAgl > 580.0 and !isGearExtended() and learnSamples < 98.0) {
+        if (avoidMode == "CLEAR" and wheelAgl > 580.0 and !isGearExtended() and learnSamples < 98.0 and (getprop("/sim/speed-up") or 1.0) <= 1.5) {
             if (togaCalibStartSec <= 0.0) togaCalibStartSec = now;
             var calDt = now - togaCalibStartSec;
             if (calDt <= 8.0 and math.abs(trkErrT) < 14.0) {

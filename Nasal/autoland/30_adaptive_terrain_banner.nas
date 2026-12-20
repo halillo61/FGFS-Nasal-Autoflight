@@ -4,6 +4,7 @@
 
 var updateAdaptiveLearning = func(rollErr, rollRate, pitchErr, pitchRate, curRoll, iasKt, stepDt) {
     if (phase == "FLARE" or phase == "ROLLOUT" or phase == "IDLE" or phase == "TOGA_START" or phase == "TOGA_ROLL") return;
+    if ((getprop("/sim/speed-up") or 1.0) > 1.5 or stepDt > 0.12) return;
 
     var isVer = (contains(prof, "verified") and prof.verified);
     var pMin  = isVer ? 0.85 : 0.65;

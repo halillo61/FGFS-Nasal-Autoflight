@@ -146,8 +146,13 @@ var runPhaseApproach = func(c) {
         var dynMaxBank = (isMountainApproach or nRtB > 2 or math.abs(trkErr) > 25.0)
             ? math.clamp(prof.maxBank * 1.50, 35.0, 46.0)
             : prof.maxBank;
+        if (prof.vApp < 80.0) dynMaxBank = math.min(dynMaxBank, math.min(prof.maxBank + 4.0, 28.0));
         if (wheelAgl < 420.0 and vsFpm < 0.0) dynMaxBank = 18.0;
         var rollGainB  = (dynMaxBank > prof.maxBank) ? 1.35 : 1.05;
+        if ((getprop("/sim/speed-up") or 1.0) > 1.5) {
+            dynMaxBank = math.min(dynMaxBank, math.min(prof.maxBank, 24.0));
+            rollGainB  = math.min(rollGainB, 0.90);
+        }
         targetRoll     = math.clamp(trkErr * rollGainB, -dynMaxBank, dynMaxBank);
 
         var tgtAltFt = math.max(baseRefAlt, terrainReqAltFt);
@@ -191,6 +196,8 @@ var runPhaseApproach = func(c) {
         var reqR        = math.max(math.abs(rightOffM) / oneMinusCos, 240.0);
         var reqBankDeg  = math.atan2(gsMps * gsMps, 9.81 * reqR) * R2D;
         var maxTurnBank = isMountainApproach ? math.clamp(prof.maxBank * 1.50, 36.0, 46.0) : math.min(prof.maxBank + 6.0, 36.0);
+        if (prof.vApp < 80.0) maxTurnBank = math.min(maxTurnBank, 28.0);
+        if ((getprop("/sim/speed-up") or 1.0) > 1.5) maxTurnBank = math.min(maxTurnBank, math.min(prof.maxBank, 24.0));
         var smoothCap   = math.clamp(remDeg * 1.50, 3.0, maxTurnBank);
         targetRoll      = turnInSign * math.clamp(reqBankDeg, 3.0, smoothCap);
 
