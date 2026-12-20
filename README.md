@@ -2,6 +2,13 @@
 
 A modular, aircraft-agnostic **FlightGear** Nasal avionics, flight-assistance, and autoflight suite designed to run across aircraft without modifying aircraft files.
 
+## Special Thanks
+
+- **wlbragg:** Non-intrusive add-on design feedback (`Active/Standby` and default mouse pass-through).
+- **Josh Davidson (Octal450):** FDM-synchronous `Property Rules` feedback for inner control loops.
+
+---
+
 ![Full Cockpit Overview](Previews/01_cockpit_full_suite_overview.jpg)
 
 ---
@@ -189,11 +196,6 @@ Simply uncheck or remove the add-on folder in **FlightGear Launcher → Add-ons 
 - `Nasal/<module>/*.nas` — Multi-part modular suites loaded in strict numeric order (`00_` → `90_`).
 - `Systems/autoflight-inner-loops.xml` — FDM-synchronous `Property Rules` (`<autopilot n="950">`) inner roll/pitch/yaw/flare control loops.
 - `Models/` — Bundled 3D approach tunnel, runway frame, and airport boundary models.
-
-## Special Thanks
-
-- **wlbragg:** Non-intrusive add-on design feedback (`Active/Standby` and default mouse pass-through).
-- **Josh Davidson (Octal450):** FDM-synchronous `Property Rules` feedback for inner control loops.
 
 ## License
 GNU General Public License v2.0 or later (`GPL-2.0-or-later`) — compatible with FlightGear and FGAddon. See [LICENSE](LICENSE) for details.
