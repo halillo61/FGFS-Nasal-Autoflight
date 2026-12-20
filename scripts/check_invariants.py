@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Automated regression & invariant gate for FGFS-Nasal-Autoflight.
 
-Checks XML validity, asset transparency separation, mouse/camera contracts,
-3D HUD fade/anti-flash guards, tactical radar UX rules, and Property Rules /
-FBW stability invariants defined in docs/INVARIANTS.md.
+Verifies machine-checkable rules across ALL subsystems documented in
+docs/INVARIANTS.md (addon config, mouse/camera, approach engagement & tunnel,
+3D airport/runway HUD, radar/kroki, autotaxi, autoland/terrain/VNAV/TO-GA,
+and Property Rules / FBW inner loops).
 """
 from __future__ import annotations
 
-import glob
-import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -32,7 +31,7 @@ def read(rel: str) -> str:
 
 
 def main() -> int:
-    # 1. XML syntax validity for all addon/system/model XML files
+    # 1. XML validity (all addon/system/model XML)
     xml_files = sorted(
         list(ROOT.glob("*.xml"))
         + list((ROOT / "Systems").glob("*.xml"))
@@ -45,78 +44,124 @@ def main() -> int:
         except ET.ParseError as exc:
             check(False, f"XML parse error in {xf.relative_to(ROOT)}: {exc}")
 
-    # 2. Non-intrusive startup & no legacy msfs references
+    # 2. AddOn non-intrusive config & load order
     addon_cfg = read("addon-config.xml")
-    check("<mice>" not in addon_cfg, "addon-config.xml must NOT override <mice> at startup")
-    check('<autopilot n="950">' in addon_cfg, "addon-config.xml must register <autopilot n=\"950\">")
-    check('<autopilot n="100">' not in addon_cfg, "addon-config.xml must NOT collide with n=\"100\"")
+    check("<mice>" not in addon_cfg, "addon-config.xml must NOT override <mice>")
+    check('<autopilot n="950">' in addon_cfg, 'addon-config.xml must register <autopilot n="950">')
+    check('<autopilot n="100">' not in addon_cfg, 'addon-config.xml must NOT collide with n="100"')
 
-    # 3. Property Rules inner loops invariants
+    addon_main = read("addon-main.nas")
+    check('"/sim/autoflight-mouse/enabled"' in addon_main, "addon-main.nas must default mouse enabled prop")
+    check(addon_main.index("addon_mouse") < addon_main.index("yoke_hud"), "addon_mouse must load before yoke_hud")
+
+    # 3. Property Rules inner loops
     pr_xml = read("Systems/autoflight-inner-loops.xml")
-    check("<u_min>" not in pr_xml and "<u_max>" not in pr_xml, "Use <min>/<max>, not <u_min>/<u_max>, in autoflight-inner-loops.xml")
-    # Ensure aileron-out and elevator-out are gated by xml-roll-closed / xml-pitch-closed
+    check("<u_min>" not in pr_xml and "<u_max>" not in pr_xml, "No <u_min>/<u_max> in autoflight-inner-loops.xml")
     ail_out = re.search(r"<name>autoflight-inner-aileron-out</name>.*?</filter>", pr_xml, re.S)
     elv_out = re.search(r"<name>autoflight-inner-elevator-out</name>.*?</filter>", pr_xml, re.S)
-    check(ail_out is not None and "xml-roll-closed" in ail_out.group(0), "autoflight-inner-aileron-out must require xml-roll-closed")
-    check(elv_out is not None and "xml-pitch-closed" in elv_out.group(0), "autoflight-inner-elevator-out must require xml-pitch-closed")
+    check(ail_out is not None and "xml-roll-closed" in ail_out.group(0), "aileron-out must require xml-roll-closed")
+    check(elv_out is not None and "xml-pitch-closed" in elv_out.group(0), "elevator-out must require xml-pitch-closed")
 
-    # 4. 3D HUD XML wall/wire alpha separation (prevents opaque wall flashes)
+    # 4. 3D HUD wall/wire alpha separation
     tunnel_xml = read("Models/hud_tunnel.xml")
-    check("tunnel-wall-alpha" in tunnel_xml and "tunnel-line-alpha" in tunnel_xml, "hud_tunnel.xml must separate tunnel-wall-alpha and tunnel-line-alpha")
+    check("tunnel-wall-alpha" in tunnel_xml and "tunnel-line-alpha" in tunnel_xml, "hud_tunnel.xml must split wall/line alpha")
     for i in range(4):
         apt_xml = read(f"Models/hud_apt_{i}.xml")
         rwy_xml = read(f"Models/hud_rwy_{i}.xml")
-        check(f"apt[{i}]/wall-alpha" in apt_xml and f"apt[{i}]/wire-alpha" in apt_xml and f"apt[{i}]/label-alpha" in apt_xml,
-              f"hud_apt_{i}.xml must separate wall-alpha, wire-alpha, and label-alpha")
+        check(all(k in apt_xml for k in (f"apt[{i}]/wall-alpha", f"apt[{i}]/wire-alpha", f"apt[{i}]/label-alpha")),
+              f"hud_apt_{i}.xml must split wall/wire/label alpha")
         check(f"rwy[{i}]/wall-alpha" in rwy_xml and f"rwy[{i}]/wire-alpha" in rwy_xml,
-              f"hud_rwy_{i}.xml must separate wall-alpha and wire-alpha")
+              f"hud_rwy_{i}.xml must split wall/wire alpha")
 
-    # 5. Mouse / camera / autopilot handoff invariants
+    # 5. Mouse, camera, STOVL & autopilot release
+    mouse_phys = read("Nasal/addon_mouse/00_profile_physics.nas")
+    check("auto-hover-cmd" in mouse_phys and "stovl-blend" in mouse_phys, "STOVL/Auto-Hover guard missing in addon_mouse")
+    check("YOKE_PICKUP_RADIUS" in mouse_phys, "Anti-snap pickup guard missing in addon_mouse")
+
     mouse_in = read("Nasal/addon_mouse/10_modes_input.nas")
     check("stockMouseBackup" in mouse_in and 'fgcommand("reinit"' in mouse_in and '"subsystem": "input"' in mouse_in,
-          "10_modes_input.nas must preserve stockMouseBackup and reinit input subsystem")
+          "10_modes_input.nas must preserve stockMouseBackup and reinit input")
     check(mouse_in.count("if (fromYoke and cfgGlanceReset.getBoolValue() and isCockpitView())") == 2,
-          "10_modes_input.nas must scope RMB glance auto-center strictly to fromYoke (both listeners)")
-    check("var onAutopilotReleased = func" in mouse_in, "10_modes_input.nas must define onAutopilotReleased()")
+          "RMB glance auto-center must stay scoped to fromYoke in both listeners")
+    check("var onAutopilotReleased = func" in mouse_in, "onAutopilotReleased() missing in 10_modes_input.nas")
 
-    route_pl = read("Nasal/autoland/40_route_planner.nas")
-    check("addon_mouse.onAutopilotReleased()" in route_pl, "autoland.stop() must call addon_mouse.onAutopilotReleased()")
-    check('setprop("/sim/autoflight/inner/active", 0)' in route_pl, "autoland.stop() must clear /sim/autoflight/inner/active")
+    # 6. Approach HUD engagement thresholds & tunnel
+    app_state = read("Nasal/approach_hud/00_state_aircraft.nas")
+    for const in ("ENGAGE_MIN_NM", "ENGAGE_DROP_MIN_NM", "ENGAGE_MAX_NM", "ENGAGE_DROP_MAX_NM",
+                  "MIN_TUNNEL_AGL_FT", "DEPARTURE_HOLD_SEC", "CARRIER_GLIDE_DEG", "TOUCHDOWN_OFFSET_M"):
+        check(const in app_state, f"Missing engagement constant {const} in approach_hud/00_state_aircraft.nas")
 
-    # 6. 3D HUD Nasal anti-flash, two-layer coloring & panel-independent tunnel updates
-    apt_hud = read("Nasal/airport_hud.nas")
-    check("var wasAct" in apt_hud and "maxWA" in apt_hud and "maxWi" in apt_hud,
-          "airport_hud.nas must guard slot reuse against alpha flash (wasAct/maxWA/maxWi)")
-    check("ENGAGED_PROP" in apt_hud and "ENGAGED_APT_PROP" in apt_hud and "ENGAGED_RWY_PROP" in apt_hud,
-          "airport_hud.nas must read shared /sim/approach-assist/engaged* properties")
+    app_tun = read("Nasal/approach_hud/10_target_tunnel.nas")
+    check("findEngagedRunway" in app_tun and "findEngagedCarrier" in app_tun, "Missing land/carrier engagement functions")
+    check('lockedTargetTag = "AUTO"' in app_tun, "Missing Autoland bypass engagement marker")
 
     app_hud = read("Nasal/approach_hud/20_canvas_hud.nas")
-    check("var updateTunnelVisuals = func" in app_hud and "updateTunnelVisuals();" in app_hud,
-          "20_canvas_hud.nas must run updateTunnelVisuals() before isPanelShown() early return")
     hud_step_idx = app_hud.index("var hudStep = func")
     hud_step_body = app_hud[hud_step_idx:hud_step_idx + 220]
     check(hud_step_body.index("updateTunnelVisuals();") < hud_step_body.index("if (!isPanelShown()"),
-          "updateTunnelVisuals() must execute before isPanelShown() return in hudStep()")
-    check("tunnel-wall-alpha" in app_hud and "tunnel-line-alpha" in app_hud,
-          "20_canvas_hud.nas must drive tunnel-wall-alpha and tunnel-line-alpha separately")
+          "updateTunnelVisuals() must run before isPanelShown() return")
+    check("tunnel-wall-alpha" in app_hud and "tunnel-line-alpha" in app_hud, "Tunnel wall/line alpha props missing in 20_canvas_hud.nas")
+    check("inFlare" in app_hud, "Flare tunnel-color suppression missing in 20_canvas_hud.nas")
 
-    # 7. Tactical radar UX invariants
+    # 7. Airport 3D HUD & anti-flash
+    apt_hud = read("Nasal/airport_hud.nas")
+    for const in ("APT_MIN_SHOW_NM", "APT_FADE_START_NM", "RWY_MIN_SHOW_NM", "RWY_FADE_START_NM",
+                  "TAKEOFF_SHOW_AGL_FT", "LANDING_HIDE_AGL_FT", "ENGAGED_PROP", "ENGAGED_APT_PROP", "ENGAGED_RWY_PROP"):
+        check(const in apt_hud, f"Missing {const} in airport_hud.nas")
+    check("var wasAct" in apt_hud and "maxWA" in apt_hud and "maxWi" in apt_hud, "Slot reuse anti-flash guard missing in airport_hud.nas")
+    check("rwyMatchesId" in apt_hud, "Reciprocal runway matching missing in airport_hud.nas")
+
+    # 8. Yoke HUD, Flight Assist & Alt+P
+    yoke = read("Nasal/yoke_hud.nas")
+    check("txtMouseBadge" in yoke and "AUTOPILOT" in yoke, "Yoke HUD live badge or AUTOPILOT state missing")
+    fa = read("Nasal/flight_assist.nas")
+    check("firstPanelOpenDone" in fa, "Alt+P firstPanelOpenDone rule missing in flight_assist.nas")
+
+    # 9. Tactical radar & kroki
     rad_ev = read("Nasal/tactical_radar/10_events_window.nas")
-    check("if (expanded) {" in rad_ev, "10_events_window.nas X button must collapse expanded view before closing")
+    check("if (expanded) {" in rad_ev, "Expanded X button must collapse before closing")
     check(rad_ev.count('setManualTarget("");') >= 3, "Cancel Cruise / Cancel AL / Clear must call setManualTarget(\"\")")
+    check("Otomatik yer/park krokisi acilisi kaldirildi" in rad_ev, "Auto ground-map popup must stay disabled")
 
-    # 8. FBW / F-16 & c172p autoland stability invariants
+    # 10. Autotaxi invariants
+    tx_state = read("Nasal/autotaxi/00_state_surface.nas")
+    check("HARD_MAT_KEYS" in tx_state and "isParkingOccupied" in tx_state, "Surface/occupancy guards missing in autotaxi")
+    tx_ctrl = read("Nasal/autotaxi/40_controller_api.nas")
+    check("primerThrottleWindow" in tx_ctrl and "offPavementSec" in tx_ctrl, "Primer/off-pavement guards missing in autotaxi")
+    check("applyNwsAndSteering" in tx_ctrl, "NWS/steering helper missing in autotaxi")
+
+    # 11. Autoland: terrain, deep valley, Dijkstra, VNAV, primer, FBW/F-16, speed-up
+    sys_nas = read("Nasal/autoland/10_aircraft_systems.nas")
+    check("primerThrottleWindow" in sys_nas and "triggerUniversalAutostart" in sys_nas, "Primer/autostart helpers missing")
+
+    terr = read("Nasal/autoland/30_adaptive_terrain_banner.nas")
+    check("scanTerrainAhead" in terr and "terminalMode" in terr and "clearHoldSec" in terr, "Terrain scanner invariants missing")
+
+    route_pl = read("Nasal/autoland/40_route_planner.nas")
+    check("ringsNm" in route_pl and "stepRouteJob" in route_pl and "isMountainApproach" in route_pl, "30NM Dijkstra/mtnMode missing")
+    check("addon_mouse.onAutopilotReleased()" in route_pl, "autoland.stop() must call addon_mouse.onAutopilotReleased()")
+    check('setprop("/sim/autoflight/inner/active", 0)' in route_pl, "autoland.stop() must clear inner/active")
+
+    vnav = read("Nasal/autoland/50_vnav_starts.nas")
+    check("planVnavCruise" in vnav and "terrainFloorAlt" in vnav, "VNAV terrain floor planning missing")
+
+    ctrl = read("Nasal/autoland/90_controller.nas")
+    check("ctrlTimer.simulatedTime = 1" in ctrl, "ctrlTimer must use simulatedTime = 1")
+    check("approachRouteUnloaded" in ctrl, "Unloaded tile rebuild trigger missing in 90_controller.nas")
+    check("HIGH SINK RATE" in ctrl and "OFF CENTERLINE" in ctrl, "Go-Around safety triggers missing in 90_controller.nas")
+
     inner = read("Nasal/autoland/80_inner_loops.nas")
-    check("!prof.fbw and phase != \"FLARE\"" in inner, "bankPitchFf must be disabled when prof.fbw is true")
+    check('!prof.fbw and phase != "FLARE"' in inner, "bankPitchFf must be skipped for prof.fbw")
     check("applyStickCurve(smoothAil" in inner and "applyStickCurve(smoothElev" in inner,
-          "80_inner_loops.nas must smooth BEFORE applyStickCurve() for deadzone/FBW aircraft")
+          "80_inner_loops.nas must smooth BEFORE applyStickCurve() for FBW/deadzone aircraft")
 
     appr = read("Nasal/autoland/70_phase_approach.nas")
-    check("isFastJetXtrk" in appr and "0.0015" in appr, "70_phase_approach.nas must damp xtrackInt for fast jets")
+    check("isFastJetXtrk" in appr and "0.0015" in appr, "Fast-jet xtrackInt damping missing")
 
     sysid = read("Nasal/autoland/25_aircraft_sysid.nas")
     check("!prof.fbw and math.abs(ail)" in sysid and "!prof.fbw and math.abs(elv)" in sysid,
-          "25_aircraft_sysid.nas must skip rollAuth/pitchAuth updates for prof.fbw aircraft")
+          "FBW SysID roll/pitch guard missing")
+    check("speed-up" in sysid, "speed-up guard missing in sysidObserve()")
 
     if ERRORS:
         print(f"INVARIANTS FAILED ({len(ERRORS)} failures, {PASSED} passed):")
