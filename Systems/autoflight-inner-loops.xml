@@ -89,6 +89,7 @@
      <property>/sim/autoflight/enabled</property>
      <property>/sim/autoflight/inner/active</property>
      <property>/sim/autoflight/inner/xml-enabled</property>
+     <property>/sim/autoflight/inner/xml-roll-closed</property>
     </and>
    </condition>
   </enable>
@@ -179,6 +180,7 @@
      <property>/sim/autoflight/enabled</property>
      <property>/sim/autoflight/inner/active</property>
      <property>/sim/autoflight/inner/xml-enabled</property>
+     <property>/sim/autoflight/inner/xml-pitch-closed</property>
     </and>
    </condition>
   </enable>

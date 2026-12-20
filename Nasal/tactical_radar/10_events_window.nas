@@ -37,6 +37,20 @@ var onCompactClick = func(e) {
     # 1) Ust butonlar (y: 6..30)
     if (y >= 6 and y <= 30) {
         if (x >= 274 and x <= 306) {
+            if (expanded) {
+                # Buyuk MAP / KROKI / PARK-TAXI modundayken X kapatmak yerine kucultur
+                if (groundMode) userDismissedGroundMap = 1;
+                expanded = 0;
+                if (rangeIdx > 5) rangeIdx = 5;
+                if (contains(globals, "tactical_radar_kroki") and contains(tactical_radar_kroki, "markDirty")) {
+                    tactical_radar_kroki.markDirty();
+                }
+                positionWindows();
+                updateRadarVisibility();
+                if (!krokiMode and !groundMode) refreshNavData(1);
+                drawCompactRadar();
+                return;
+            }
             if (groundMode) userDismissedGroundMap = 1;
             toggle();
             return;
@@ -177,7 +191,7 @@ var onCompactClick = func(e) {
                 if (x >= 144 and x <= 226) { openKrokiForAutoland(); return; }
                 if (x >= 230 and x <= 306) {
                     if (contains(globals, "autoland")) autoland.stop("Auto-Cruise cancelled");
-                    drawCompactRadar();
+                    setManualTarget("");
                     return;
                 }
             } else {
@@ -188,7 +202,7 @@ var onCompactClick = func(e) {
                 }
                 if (x >= 212 and x <= 306) {
                     if (contains(globals, "autoland")) autoland.stop("Autoland cancelled");
-                    drawCompactRadar();
+                    setManualTarget("");
                     return;
                 }
             }

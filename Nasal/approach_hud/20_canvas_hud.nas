@@ -426,9 +426,66 @@ var updateHomingCompass = func(bearingDeg, relBrgDeg) {
     }
 };
 
+var updateTunnelVisuals = func {
+    var isEng = (tunnelEngaged and lockedAptId != nil and size(lockedAptId) >= 3) ? 1 : 0;
+    setprop("/sim/approach-assist/engaged", isEng);
+    setprop("/sim/approach-assist/engaged-apt", isEng ? lockedAptId : "");
+    setprop("/sim/approach-assist/engaged-rwy", isEng ? (lockedRwyId or "") : "");
+
+    if (!isEng or lockedThrCoord == nil or lockedTdCoord == nil) return;
+    var ac = geo.aircraft_position();
+    if (ac == nil) return;
+
+    var distThrM  = ac.distance_to(lockedThrCoord);
+    var distNM    = distThrM * M_TO_NM;
+    var distTdM   = ac.distance_to(lockedTdCoord);
+    var rwyElevFt = lockedRwyElevM * M_TO_FT;
+    var acAltFt   = getprop("/position/altitude-ft") or 0.0;
+    var relAltM   = (acAltFt - rwyElevFt) / M_TO_FT;
+    var gsCenter  = lockedIsCarrier ? CARRIER_GLIDE_DEG : GLIDE_ANGLE_DEG;
+
+    var radial   = lockedTdCoord.course_to(ac);
+    var absLoc   = math.abs(normdeg180(radial - (lockedRwyHdg + 180.0)));
+    var gsErrAbs = (distTdM > 40.0 and relAltM > -20.0)
+        ? math.abs((math.atan2(relAltM, distTdM) * 180.0 / math.pi) - gsCenter)
+        : 0.0;
+
+    # Flare veya cok kisa finalde (duzgun hizadayken) bilincli burun kaldirma yuzunden sariya donmesin
+    var alPhase = getprop("/sim/autoland/phase") or "";
+    var inFlare = (alPhase == "FLARE" or alPhase == "ROLLOUT" or (distNM < 0.25 and absLoc < 3.0));
+    var tr = 0.16; var tg = 0.96; var tb = 0.48; # Yesil: rotada
+    if (!inFlare) {
+        if (absLoc >= 5.0 or gsErrAbs >= 0.65) {
+            tr = 1.00; tg = 0.26; tb = 0.22;     # Kirmizi: ciddi sapma
+        } elsif (absLoc >= 2.0 or gsErrAbs >= 0.25) {
+            tr = 1.00; tg = 0.64; tb = 0.14;     # Turuncu: sinirda
+        }
+    }
+
+    var distFade = math.clamp((distNM - 0.08) / (0.60 - 0.08), 0.0, 1.0);
+    var aglFt    = getprop("/position/altitude-agl-ft") or 0.0;
+    var aglFade  = math.clamp((aglFt - 35.0) / (250.0 - 35.0), 0.0, 1.0);
+    var ta       = math.min(distFade, aglFade);
+    var twa      = ta * 0.06; # Orijinal .ac cam seffafligi (asla opak duvar olmaz!)
+    var tla      = ta * 0.28; # Orijinal .ac cizgi seffafligi
+
+    var tk   = 0.22;
+    var curR = getprop("/sim/approach-assist/tunnel-r"); if (curR == nil) curR = tr;
+    var curG = getprop("/sim/approach-assist/tunnel-g"); if (curG == nil) curG = tg;
+    var curB = getprop("/sim/approach-assist/tunnel-b"); if (curB == nil) curB = tb;
+    var curW = getprop("/sim/approach-assist/tunnel-wall-alpha"); if (curW == nil) curW = twa;
+    var curL = getprop("/sim/approach-assist/tunnel-line-alpha"); if (curL == nil) curL = tla;
+    setprop("/sim/approach-assist/tunnel-r", curR + ((tr - curR) * tk));
+    setprop("/sim/approach-assist/tunnel-g", curG + ((tg - curG) * tk));
+    setprop("/sim/approach-assist/tunnel-b", curB + ((tb - curB) * tk));
+    setprop("/sim/approach-assist/tunnel-wall-alpha", curW + ((twa - curW) * tk));
+    setprop("/sim/approach-assist/tunnel-line-alpha", curL + ((tla - curL) * tk));
+};
+
 var hudStep = func {
     updateHudVisibility();
     updateGearAndCallouts();
+    updateTunnelVisuals();
     if (!isPanelShown() or hudWin == nil) return;
 
     updateWindDisplay();
@@ -600,6 +657,9 @@ var setEnabled = func(val) {
     } else {
         tunnelEngaged = 0;
         engagedKey = "";
+        setprop("/sim/approach-assist/engaged", 0);
+        setprop("/sim/approach-assist/engaged-apt", "");
+        setprop("/sim/approach-assist/engaged-rwy", "");
         clearTunnel();
         updateHudVisibility();
     }
@@ -638,6 +698,11 @@ var init = func {
 
     props.globals.initNode("/sim/approach-assist/enabled", 1, "BOOL");
     props.globals.initNode("/sim/approach-assist/tunnel-visible", 0, "BOOL");
+    props.globals.initNode("/sim/approach-assist/tunnel-r", 0.16, "DOUBLE");
+    props.globals.initNode("/sim/approach-assist/tunnel-g", 0.96, "DOUBLE");
+    props.globals.initNode("/sim/approach-assist/tunnel-b", 0.48, "DOUBLE");
+    props.globals.initNode("/sim/approach-assist/tunnel-wall-alpha", 0.06, "DOUBLE");
+    props.globals.initNode("/sim/approach-assist/tunnel-line-alpha", 0.28, "DOUBLE");
     props.globals.initNode(MANUAL_TARGET_PROP, "", "STRING");
     props.globals.initNode(MANUAL_RWY_PROP, "", "STRING");
 

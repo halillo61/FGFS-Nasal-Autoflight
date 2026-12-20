@@ -39,11 +39,12 @@ var stop = func(msg = nil) {
     if (!isOnGround()) {
         interpolate("/controls/flight/aileron", 0.0, 0.15);
         interpolate("/controls/flight/rudder", 0.0, 0.15);
-        if (contains(globals, "addon_mouse")) {
+    }
+    if (contains(globals, "addon_mouse")) {
+        if (contains(addon_mouse, "onAutopilotReleased")) {
+            addon_mouse.onAutopilotReleased();
+        } else {
             addon_mouse.syncSmoothedFromProps();
-            if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1) {
-                addon_mouse.armYokePickupIfNeeded(0.0, 0.0, 0);
-            }
         }
     }
 

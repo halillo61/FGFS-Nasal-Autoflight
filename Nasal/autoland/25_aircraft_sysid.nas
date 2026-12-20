@@ -138,9 +138,9 @@ var sysidObserve = func(now, simDt, iasKt, vsFpm, iasDot, rollRate, pitchRate, c
     # Hiz normalizasyon faktoru (150 kt referans)
     var qScale = math.clamp((150.0 / math.max(iasKt, 60.0)), 0.35, 2.2);
 
-    # 1) Roll otoritesi olcumu (deg/s per 1.0 aileron @ 150 kt)
+    # 1) Roll otoritesi olcumu (FBW ucaklar hizdan bagimsiz rate komutlar, qScale bozar)
     var ail = getprop("/controls/flight/aileron") or 0.0;
-    if (math.abs(ail) > 0.08 and math.abs(rollRate) > 2.5 and math.abs(curRoll) < 50.0) {
+    if (!prof.fbw and math.abs(ail) > 0.08 and math.abs(rollRate) > 2.5 and math.abs(curRoll) < 50.0) {
         if ((ail * rollRate) > 0.0) {
             var obsRollA = math.clamp((math.abs(rollRate) / math.abs(ail)) * qScale, 12.0, 160.0);
             var wR = (sysid.samplesRoll < 20) ? 0.14 : 0.03;
@@ -150,10 +150,9 @@ var sysidObserve = func(now, simDt, iasKt, vsFpm, iasDot, rollRate, pitchRate, c
         }
     }
 
-    # 2) Pitch otoritesi olcumu (deg/s per 1.0 elevator @ 150 kt)
-    # Not: FG'de elevator < 0 => burun yukari (pitchRate > 0)
+    # 2) Pitch otoritesi olcumu (Not: FG'de elevator < 0 => burun yukari, FBW'de atla)
     var elv = getprop("/controls/flight/elevator") or 0.0;
-    if (math.abs(elv) > 0.06 and math.abs(pitchRate) > 1.2 and math.abs(curPitch) < 25.0 and math.abs(curRoll) < 25.0) {
+    if (!prof.fbw and math.abs(elv) > 0.06 and math.abs(pitchRate) > 1.2 and math.abs(curPitch) < 25.0 and math.abs(curRoll) < 25.0) {
         if ((-elv * pitchRate) > 0.0) {
             var obsPitchA = math.clamp((math.abs(pitchRate) / math.abs(elv)) * qScale, 6.0, 90.0);
             var wP = (sysid.samplesPitch < 20) ? 0.14 : 0.03;

@@ -139,38 +139,59 @@
 
  <animation>
   <type>material</type>
-  <object-name>apt_label</object-name>
+  <object-name>bound_wall</object-name>
   <enable-hot type="bool">false</enable-hot>
   <diffuse>
-   <red>0.20</red>
-   <green>1.00</green>
-   <blue>0.52</blue>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
   </diffuse>
   <emission>
-   <red>0.20</red>
-   <green>1.00</green>
-   <blue>0.52</blue>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
   </emission>
+  <transparency>
+   <alpha-prop>/sim/airport-hud/apt[1]/wall-alpha</alpha-prop>
+  </transparency>
+ </animation>
+
+ <animation>
+  <type>material</type>
+  <object-name>bound_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <diffuse>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
+  </diffuse>
+  <emission>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
+  </emission>
+  <transparency>
+   <alpha-prop>/sim/airport-hud/apt[1]/wire-alpha</alpha-prop>
+  </transparency>
  </animation>
 
  <animation>
   <type>material</type>
   <object-name>apt_label</object-name>
-  <object-name>bound_wire</object-name>
   <enable-hot type="bool">false</enable-hot>
-  <condition>
-   <property>/sim/airport-hud/apt[1]/priority</property>
-  </condition>
   <diffuse>
-   <red>0.28</red>
-   <green>0.96</green>
-   <blue>1.00</blue>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
   </diffuse>
   <emission>
-   <red>0.28</red>
-   <green>0.96</green>
-   <blue>1.00</blue>
+   <red-prop>/sim/airport-hud/apt[1]/r</red-prop>
+   <green-prop>/sim/airport-hud/apt[1]/g</green-prop>
+   <blue-prop>/sim/airport-hud/apt[1]/b</blue-prop>
   </emission>
+  <transparency>
+   <alpha-prop>/sim/airport-hud/apt[1]/label-alpha</alpha-prop>
+  </transparency>
  </animation>
 
  <animation>

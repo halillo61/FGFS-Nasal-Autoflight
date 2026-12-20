@@ -407,11 +407,24 @@ var applyCustomMouseModes = func {
         var newMode = tmp.getNode("input/mice/mouse[0]/mode[" ~ m ~ "]", 0);
         if (newMode != nil) {
             var dst = props.globals.getNode("/input/mice/mouse[0]/mode[" ~ m ~ "]", 1);
-            dst.removeChildren();
-            props.copy(newMode, dst);
+            # Start from stock mode backup so button[0] and button[2] (right-click look/cycle) stay intact
+            var saved = (stockMouseBackup != nil) ? stockMouseBackup.getNode("mode[" ~ m ~ "]", 0) : nil;
+            if (saved != nil) {
+                dst.removeChildren();
+                props.copy(saved, dst);
+            }
+            # Replace only the specific child nodes defined in addon-mouse-modes.xml
+            foreach (var ch; newMode.getChildren()) {
+                var cname = ch.getName();
+                var cidx  = ch.getIndex();
+                var target = dst.getNode(cname ~ "[" ~ cidx ~ "]", 1);
+                target.removeChildren();
+                props.copy(ch, target);
+            }
         }
     }
     customMouseApplied = 1;
+    fgcommand("reinit", props.Node.new({"subsystem": "input"}));
 };
 
 var restoreStockMouseModes = func {
@@ -425,6 +438,14 @@ var restoreStockMouseModes = func {
         }
     }
     customMouseApplied = 0;
+    fgcommand("reinit", props.Node.new({"subsystem": "input"}));
+};
+
+var onAutopilotReleased = func {
+    yokeLocked = 0;
+    yokePickup = 0;
+    lastThrottleY = nil;
+    syncSmoothedFromProps();
 };
 
 var syncMouseActiveState = func {
@@ -596,6 +617,7 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
             gui.popupTip("YOKE LOCKED | Throttle Active (Middle-click to unlock)", 2.0);
         } else {
             lastThrottleY = nil;
+            yokePickup = 0;
             syncSmoothedFromProps();
             if (prevMode == 3) {
                 armYokePickupIfNeeded(lastYokeNormX, lastYokeNormY, 0);

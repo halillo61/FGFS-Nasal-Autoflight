@@ -75,6 +75,44 @@
  </animation>
 
  <animation>
+  <type>material</type>
+  <object-name>rwy_wall</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <diffuse>
+   <red-prop>/sim/airport-hud/rwy[0]/r</red-prop>
+   <green-prop>/sim/airport-hud/rwy[0]/g</green-prop>
+   <blue-prop>/sim/airport-hud/rwy[0]/b</blue-prop>
+  </diffuse>
+  <emission>
+   <red-prop>/sim/airport-hud/rwy[0]/r</red-prop>
+   <green-prop>/sim/airport-hud/rwy[0]/g</green-prop>
+   <blue-prop>/sim/airport-hud/rwy[0]/b</blue-prop>
+  </emission>
+  <transparency>
+   <alpha-prop>/sim/airport-hud/rwy[0]/wall-alpha</alpha-prop>
+  </transparency>
+ </animation>
+
+ <animation>
+  <type>material</type>
+  <object-name>rwy_wire</object-name>
+  <enable-hot type="bool">false</enable-hot>
+  <diffuse>
+   <red-prop>/sim/airport-hud/rwy[0]/r</red-prop>
+   <green-prop>/sim/airport-hud/rwy[0]/g</green-prop>
+   <blue-prop>/sim/airport-hud/rwy[0]/b</blue-prop>
+  </diffuse>
+  <emission>
+   <red-prop>/sim/airport-hud/rwy[0]/r</red-prop>
+   <green-prop>/sim/airport-hud/rwy[0]/g</green-prop>
+   <blue-prop>/sim/airport-hud/rwy[0]/b</blue-prop>
+  </emission>
+  <transparency>
+   <alpha-prop>/sim/airport-hud/rwy[0]/wire-alpha</alpha-prop>
+  </transparency>
+ </animation>
+
+ <animation>
   <object-name>rwy_wall</object-name>
   <object-name>rwy_wire</object-name>
   <enable-hot type="bool">false</enable-hot>

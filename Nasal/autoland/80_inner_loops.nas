@@ -58,12 +58,12 @@ var runInnerLoops = func(c) {
 
     if (xmlRollClosed) {
         smoothAil = getprop("/controls/flight/aileron") or ailCmd;
-    } elsif (useXmlInner) {
-        smoothAil = ailCmd;
-        setprop("/sim/autoflight/inner/aileron-cmd", applyStickCurve(ailCmd, effAilDz, effAilDz, ailSqrt));
     } else {
+        # Smooth BEFORE deadzone/stick curve to avoid 100-145ms FLCS deadzone-smearing lag
         smoothAil  += (ailCmd - smoothAil) * (1.0 - math.exp(-simDt / 0.06));
-        setprop("/controls/flight/aileron", applyStickCurve(smoothAil, effAilDz, effAilDz, ailSqrt));
+        var ailOut  = applyStickCurve(smoothAil, effAilDz, effAilDz, ailSqrt);
+        setprop("/sim/autoflight/inner/aileron-cmd", ailOut);
+        setprop("/controls/flight/aileron", ailOut);
     }
 
     # 2) VS -> Target Pitch -> Elevator
@@ -121,7 +121,7 @@ var runInnerLoops = func(c) {
             ? math.min(prof.maxPitchUp + 3.0, 22.0)
             : prof.maxPitchUp;
         var pitchRateDamp = (xmlPitchClosed and fastSim) ? 0.0 : (isTogaAir ? (pitchRate * 0.42) : (pitchRate * 0.20));
-        var bankPitchFf   = (!onGnd and phase != "FLARE" and phase != "TOGA_ROLL")
+        var bankPitchFf   = (!onGnd and !prof.fbw and phase != "FLARE" and phase != "TOGA_ROLL")
             ? math.clamp((1.0 / math.max(math.cos(curRoll * D2R), 0.70) - 1.0) * 6.0, 0.0, 2.5)
             : 0.0;
         var rawPitch      = math.clamp(basePitch + bankPitchFf + (vsErr * vsToPitchGain) + pitchInt - pitchRateDamp, effMaxPitchDn, effMaxPitchUp);
@@ -195,12 +195,12 @@ var runInnerLoops = func(c) {
 
     if (xmlPitchClosed) {
         smoothElev = getprop("/controls/flight/elevator") or elevCmd;
-    } elsif (useXmlInner) {
-        smoothElev = elevCmd;
-        setprop("/sim/autoflight/inner/elevator-cmd", applyStickCurve(elevCmd, elDzDn, elDzUp, elevSqrt));
     } else {
+        # Smooth BEFORE deadzone/stick curve to avoid 100-145ms FLCS deadzone-smearing lag
         smoothElev         += (elevCmd - smoothElev) * (1.0 - math.exp(-simDt / 0.07));
-        setprop("/controls/flight/elevator", applyStickCurve(smoothElev, elDzDn, elDzUp, elevSqrt));
+        var elevOut         = applyStickCurve(smoothElev, elDzDn, elDzUp, elevSqrt);
+        setprop("/sim/autoflight/inner/elevator-cmd", elevOut);
+        setprop("/controls/flight/elevator", elevOut);
     }
 
     var trimDtScale = math.min(dtScale, 2.5);

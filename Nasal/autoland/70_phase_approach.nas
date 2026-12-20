@@ -242,11 +242,16 @@ var runPhaseApproach = func(c) {
 
         var bankLim = (wheelAgl < 180.0) ? 9.0 : ((wheelAgl < 500.0) ? 16.0 : prof.maxBank);
 
-        # Yumusak anti-windup (sifir gecisinde sicrama yapmadan sonumler)
+        # Yumusak anti-windup (sifir gecisinde sicrama yapmadan sonumler; hizli jetlerde S-salinimini onler)
+        var isFastJetXtrk = (prof.vApp >= 100.0);
+        var xWinM   = isFastJetXtrk ? 40.0 : 55.0;
+        var xWinDeg = isFastJetXtrk ? 6.0 : 8.0;
+        var xGain   = isFastJetXtrk ? 0.0015 : 0.0035;
+        var xLim    = isFastJetXtrk ? 1.8 : 3.5;
         if (prevRightOffM != nil and (rightOffM * prevRightOffM) < 0.0) {
             xtrackInt *= 0.45;
-        } elsif (math.abs(rightOffM) < 55.0 and math.abs(trkOffRwy) < 8.0 and math.abs(lastTargetRoll) < (bankLim * 0.85)) {
-            xtrackInt = math.clamp(xtrackInt - (rightOffM * 0.0035 * simDt), -3.5, 3.5);
+        } elsif (math.abs(rightOffM) < xWinM and math.abs(trkOffRwy) < xWinDeg and math.abs(lastTargetRoll) < (bankLim * 0.85)) {
+            xtrackInt = math.clamp(xtrackInt - (rightOffM * xGain * simDt), -xLim, xLim);
         } else {
             xtrackInt *= math.max(0.75, 1.0 - (0.06 * dtScale));
         }

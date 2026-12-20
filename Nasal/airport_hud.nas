@@ -10,11 +10,14 @@ var MAX_APT_SLOTS       = 4;
 var MAX_RWY_SLOTS       = 4;
 var SCAN_RANGE_NM       = 45.0;
 var OCEAN_MAX_NM        = 65.0;
-var APT_MIN_SHOW_NM     = 1.8;    # Bu mesafeden yakin havaalaninin dis duvari gizlenir (disko/parlama onleme)
-var RWY_MIN_SHOW_NM     = 0.45;   # Pist ustunde / kisa finalde gercek pist cizgilerini kapatmaz
+var APT_MIN_SHOW_NM     = 1.5;    # Bu mesafeden yakin havaalaninin dis duvari tamamen gizlenir
+var APT_FADE_START_NM   = 3.0;    # Havaalani cercevesi ve etiketi bu mesafede sonmeye baslar
+var RWY_MIN_SHOW_NM     = 0.15;   # Pist cercevesi bu mesafeden yakin tamamen gizlenir
+var RWY_FADE_START_NM   = 0.90;   # Pist cercevesi bu mesafede sonmeye baslar
 var TAKEOFF_SHOW_AGL_FT = 400.0;  # Kalkista bu irtifayi gecmeden yakin havaalani duvarlari acilmaz
 var LANDING_HIDE_AGL_FT = 90.0;   # Iniste bu irtifanin altinda tamamen gizlenir
-var SCAN_DT             = 1.5;
+var SCAN_DT             = 0.5;
+var FADE_LERP_SEC       = 1.0;
 
 var M_TO_FT             = 3.28084;
 var M_TO_NM             = 1.0 / 1852.0;
@@ -24,6 +27,10 @@ var ROOT_PROP           = "/sim/airport-hud";
 var CFG_PROP            = "/sim/autoflight-mouse/airport-bounds-enabled";
 var LABEL_CFG_PROP      = "/sim/autoflight-mouse/airport-labels-enabled";
 var MANUAL_TARGET_PROP  = "/sim/approach-assist/manual-target-apt";
+var MANUAL_RWY_PROP     = "/sim/approach-assist/manual-target-rwy";
+var ENGAGED_PROP        = "/sim/approach-assist/engaged";
+var ENGAGED_APT_PROP    = "/sim/approach-assist/engaged-apt";
+var ENGAGED_RWY_PROP    = "/sim/approach-assist/engaged-rwy";
 
 var initialized         = 0;
 var modelsLoaded        = 0;
@@ -242,11 +249,34 @@ var initSlotProps = func(base, defLen, defWid, defHgt, withLabel = 0) {
     props.globals.initNode(base ~ "/len-m", defLen, "DOUBLE");
     props.globals.initNode(base ~ "/wid-m", defWid, "DOUBLE");
     props.globals.initNode(base ~ "/hgt-m", defHgt, "DOUBLE");
+    props.globals.initNode(base ~ "/r", 0.20, "DOUBLE");
+    props.globals.initNode(base ~ "/g", 1.00, "DOUBLE");
+    props.globals.initNode(base ~ "/b", 0.52, "DOUBLE");
+    props.globals.initNode(base ~ "/wall-alpha", withLabel ? 0.07 : 0.12, "DOUBLE");
+    props.globals.initNode(base ~ "/wire-alpha", withLabel ? 0.85 : 0.92, "DOUBLE");
     if (withLabel) {
         props.globals.initNode(base ~ "/label", "", "STRING");
         props.globals.initNode(base ~ "/label-scale", 1.0, "DOUBLE");
         props.globals.initNode(base ~ "/label-z", 80.0, "DOUBLE");
+        props.globals.initNode(base ~ "/label-alpha", 1.0, "DOUBLE");
         props.globals.initNode(base ~ "/priority", 0, "BOOL");
+    }
+};
+
+var smoothTo = func(propPath, target, alphaRate) {
+    var cur = getprop(propPath);
+    if (cur == nil) cur = target;
+    setprop(propPath, cur + ((target - cur) * alphaRate));
+};
+
+var applyVisual = func(base, tr, tg, tb, twa, twia, tla, alphaRate) {
+    smoothTo(base ~ "/r", tr, alphaRate);
+    smoothTo(base ~ "/g", tg, alphaRate);
+    smoothTo(base ~ "/b", tb, alphaRate);
+    smoothTo(base ~ "/wall-alpha", twa, alphaRate);
+    smoothTo(base ~ "/wire-alpha", twia, alphaRate);
+    if (tla != nil) {
+        smoothTo(base ~ "/label-alpha", tla, alphaRate);
     }
 };
 
@@ -255,7 +285,48 @@ var getPriorityAirportId = func {
     if (size(manual) >= 3) return string.uc(manual);
     var rmDest = getprop("/autopilot/route-manager/destination/airport") or "";
     if (size(rmDest) >= 3) return string.uc(rmDest);
+    var eng = getprop(ENGAGED_PROP) ? 1 : 0;
+    if (eng) {
+        var engApt = getprop(ENGAGED_APT_PROP) or "";
+        if (size(engApt) >= 3) return string.uc(engApt);
+    }
     return "";
+};
+
+var getPriorityRunwayId = func {
+    var manual = getprop(MANUAL_RWY_PROP) or "";
+    if (size(manual) >= 1) return string.uc(manual);
+    var eng = getprop(ENGAGED_PROP) ? 1 : 0;
+    if (eng) {
+        var engRwy = getprop(ENGAGED_RWY_PROP) or "";
+        if (size(engRwy) >= 1) return string.uc(engRwy);
+    }
+    return "";
+};
+
+var rwyMatchesId = func(rw, targetId) {
+    if (rw == nil or size(targetId) == 0) return 0;
+    var rid = string.uc(rw.id or "");
+    if (rid == targetId) return 1;
+    # Reciprocal runway check (e.g. stored 07R vs engaged 25L)
+    if (size(rid) >= 2 and size(targetId) >= 2) {
+        var n1 = num(substr(rid, 0, 2));
+        var n2 = num(substr(targetId, 0, 2));
+        if (n1 != nil and n2 != nil) {
+            var recip = math.mod(n1 + 17, 36) + 1;
+            if (recip == n2) {
+                var s1 = size(rid) > 2 ? substr(rid, 2, 1) : "";
+                var s2 = size(targetId) > 2 ? substr(targetId, 2, 1) : "";
+                if ((s1 == "" and s2 == "") or
+                    (s1 == "C" and s2 == "C") or
+                    (s1 == "L" and s2 == "R") or
+                    (s1 == "R" and s2 == "L")) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
 };
 
 var attachSlotModel = func(xmlPath, base) {
@@ -420,6 +491,10 @@ var scanStep = func {
 
     var nextIds = {};
     var rwyQueue = [];
+    var prioApt = getPriorityAirportId();
+    var prioRwy = getPriorityRunwayId();
+    var hasActiveApt = (size(prioApt) >= 3);
+    var lerpK = 1.0 - math.exp(-SCAN_DT / FADE_LERP_SEC);
 
     for (var i = 0; i < MAX_APT_SLOTS; i += 1) {
         var base = ROOT_PROP ~ "/apt[" ~ i ~ "]";
@@ -437,7 +512,7 @@ var scanStep = func {
             continue;
         }
 
-        # Mesafeye duyarli yukseklik + 3D okunabilir ICAO etiketi
+        # Mesafeye duyarli yukseklik + 3D okunabilir ICAO etiketi + yumusak sonumleme
         var distM = ac.distance_to(b.coord);
         var dNM   = distM * M_TO_NM;
         if (dNM >= APT_MIN_SHOW_NM) {
@@ -446,13 +521,23 @@ var scanStep = func {
             var lblZ = hgtM + 45.0 + (distM * 0.010);
             var lblTxt = item.isPrio ? sprintf("[%s] %.0fNM", item.apt.id, dNM)
                                      : sprintf("%s %.0fNM", item.apt.id, dNM);
+            var distFade = math.clamp((dNM - APT_MIN_SHOW_NM) / (APT_FADE_START_NM - APT_MIN_SHOW_NM), 0.0, 1.0);
             setprop(base ~ "/label", lblTxt);
             setprop(base ~ "/label-scale", lblScale);
             setprop(base ~ "/label-z", lblZ);
             setprop(base ~ "/priority", item.isPrio ? 1 : 0);
+            if (!hasActiveApt) {
+                applyVisual(base, 0.20, 1.00, 0.52, distFade * 0.07, distFade * 0.85, distFade, lerpK);
+            } elsif (item.isPrio) {
+                applyVisual(base, 0.20, 1.00, 0.50, distFade * 0.08, distFade * 0.90, distFade, lerpK);
+            } else {
+                # Diger havaalanlari cok soluk mavi (duvar 0.02, cizgi 0.24) & etiketsiz
+                applyVisual(base, 0.10, 0.24, 0.42, distFade * 0.02, distFade * 0.24, 0.0, lerpK);
+            }
             setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
         } else {
             setprop(base ~ "/priority", 0);
+            applyVisual(base, 0.20, 1.00, 0.52, 0.0, 0.0, 0.0, lerpK);
             setSlotValues(base, 0, 0, 0, 0, 0, 1000, 600, 30);
         }
 
@@ -474,10 +559,10 @@ var scanStep = func {
         # Birincil havaalaninin tum pistleri oncelikli; kalan slotlara yakin havaalanlarinin ana pisti
         if (i == 0) {
             foreach (var rw; rwList) {
-                append(rwyQueue, { apt: item.apt, rwy: rw });
+                append(rwyQueue, { apt: item.apt, rwy: rw, isPrioApt: item.isPrio });
             }
         } elsif (nr > 0) {
-            append(rwyQueue, { apt: item.apt, rwy: rwList[0] });
+            append(rwyQueue, { apt: item.apt, rwy: rwList[0], isPrioApt: item.isPrio });
         }
     }
 
@@ -510,8 +595,30 @@ var scanStep = func {
         var dRwyNM = ac.distance_to(pMid) * M_TO_NM;
         if (dRwyNM >= RWY_MIN_SHOW_NM) {
             var rwyHgtM = math.clamp(1.6 + (dRwyNM * 0.45), 1.6, 15.0);
+            var rwyFade = math.clamp((dRwyNM - RWY_MIN_SHOW_NM) / (RWY_FADE_START_NM - RWY_MIN_SHOW_NM), 0.0, 1.0);
+            var wasAct  = getprop(rbase ~ "/active") ? 1 : 0;
+            var rwyK    = (!wasAct) ? 1.0 : lerpK;
+            var isTargetRwy = (size(prioRwy) > 0 and entry.isPrioApt and rwyMatchesId(rw, prioRwy));
+            if (size(prioRwy) > 0 and entry.isPrioApt) {
+                if (isTargetRwy) {
+                    applyVisual(rbase, 0.20, 1.00, 0.50, rwyFade * 0.12, rwyFade * 0.92, nil, rwyK);
+                } else {
+                    # Aktif alanda hedeflenmeyen diger pistler cok soluk mavi (aktif yesilden net ayrilir)
+                    applyVisual(rbase, 0.10, 0.24, 0.42, rwyFade * 0.015, rwyFade * 0.20, nil, rwyK);
+                }
+            } elsif (hasActiveApt and !entry.isPrioApt) {
+                applyVisual(rbase, 0.10, 0.24, 0.42, rwyFade * 0.02, rwyFade * 0.22, nil, rwyK);
+            } else {
+                applyVisual(rbase, 0.20, 1.00, 0.52, rwyFade * 0.12, rwyFade * 0.90, nil, rwyK);
+            }
+            # Inise yakin slot yeniden kullanildiginda parlama yapmamasi icin alpha'yi tavanla
+            var maxWA = rwyFade * 0.12;
+            var maxWi = rwyFade * 0.92;
+            if ((getprop(rbase ~ "/wall-alpha") or 0.0) > maxWA) setprop(rbase ~ "/wall-alpha", maxWA);
+            if ((getprop(rbase ~ "/wire-alpha") or 0.0) > maxWi) setprop(rbase ~ "/wire-alpha", maxWi);
             setSlotValues(rbase, 1, pMid.lat(), pMid.lon(), elevM, hdg, lenM, widM, rwyHgtM);
         } else {
+            applyVisual(rbase, 0.20, 1.00, 0.52, 0.0, 0.0, nil, 1.0);
             setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
         }
     }
@@ -551,6 +658,10 @@ var init = func {
     props.globals.initNode(ROOT_PROP ~ "/visible", 0, "BOOL");
     props.globals.initNode(ROOT_PROP ~ "/labels-enabled", lblNode.getBoolValue() ? 1 : 0, "BOOL");
     props.globals.initNode(MANUAL_TARGET_PROP, "", "STRING");
+    props.globals.initNode(MANUAL_RWY_PROP, "", "STRING");
+    props.globals.initNode(ENGAGED_PROP, 0, "BOOL");
+    props.globals.initNode(ENGAGED_APT_PROP, "", "STRING");
+    props.globals.initNode(ENGAGED_RWY_PROP, "", "STRING");
 
     # Havada dogrudan baslatildiysa (orn. 10 NM final) beklemeden aktif et
     var initAgl = getprop("/position/altitude-agl-ft") or 0.0;
