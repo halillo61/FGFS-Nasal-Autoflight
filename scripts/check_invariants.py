@@ -85,6 +85,27 @@ def main() -> int:
           "RMB glance auto-center must stay scoped to fromYoke in both listeners")
     check("var onAutopilotReleased = func" in mouse_in, "onAutopilotReleased() missing in 10_modes_input.nas")
 
+    check("var isRelativeLook = func" in mouse_in and mouse_in.count("if (isRelativeLook())") == 2,
+          "RMB look from Mode 0 must be relative (mode property never becomes 3 in spring-loaded look)")
+    check(mouse_in.count("cancelViewReset(") >= 3, "Glance reset must be cancelled by new looks / view changes")
+    check(mouse_in.count('fgcommand("reinit"') == 1 and mouse_in.count("scheduleInputReinit();") == 2,
+          "Input reinit must go through the deferred scheduleInputReinit()")
+    check("io.read_properties(xmlPath)" in mouse_in and "io.read_properties(xmlPath, tmp)" not in mouse_in,
+          "applyCustomMouseModes() must not pass detached props.Node to io.read_properties()")
+    check("var isMouseActive = func" in mouse_in and mouse_in.count("if (!isMouseActive()) return;") >= 3,
+          "Mouse listeners must be gated by isMouseActive() (enabled + customMouseApplied)")
+
+    # 5b. Standby must hide panels (listener + visibility gate), not just stop timers
+    for rel in ("flight_assist.nas", "yoke_hud.nas", "airport_hud.nas", "approach_hud/20_canvas_hud.nas",
+                "tactical_radar/20_draw_api.nas", "autoland/90_controller.nas", "autotaxi/40_controller_api.nas",
+                "addon_mouse/10_modes_input.nas"):
+        check('setlistener("/sim/autoflight/enabled"' in read(f"Nasal/{rel}"), f"Standby listener missing in {rel}")
+    for rel, gate in (("flight_assist.nas", "shouldShowCruiseStrip"), ("yoke_hud.nas", "shouldShowHud"),
+                      ("airport_hud.nas", "isEnabled"), ("approach_hud/20_canvas_hud.nas", "isPanelShown"),
+                      ("tactical_radar/00_state_navdb.nas", "shouldShowRadar")):
+        body = read(f"Nasal/{rel}").split(f"var {gate} = func", 1)[-1][:120]
+        check("isStandby()" in body, f"{gate}() must be gated by isStandby() in {rel}")
+
     # 6. Approach HUD engagement thresholds & tunnel
     app_state = read("Nasal/approach_hud/00_state_aircraft.nas")
     for const in ("ENGAGE_MIN_NM", "ENGAGE_DROP_MIN_NM", "ENGAGE_MAX_NM", "ENGAGE_DROP_MAX_NM",
@@ -119,12 +140,15 @@ def main() -> int:
     # 8. Yoke HUD, Flight Assist & Alt+P
     yoke = read("Nasal/yoke_hud.nas")
     check("txtMouseBadge" in yoke and "AUTOPILOT" in yoke, "Yoke HUD live badge or AUTOPILOT state missing")
+    check("isMouseActive" in yoke, "yoke_hud.nas must gate pickup reticle on addon_mouse.isMouseActive()")
     fa = read("Nasal/flight_assist.nas")
-    check("firstPanelOpenDone" in fa, "Alt+P firstPanelOpenDone rule missing in flight_assist.nas")
+    check("firstPanelOpenDone" not in fa, "Alt+P must not auto-enable AddOn mouse")
+    check("var stripEnabled" in fa and "setprop(CRUISE_CFG_PROP, on ? 1 : 0)" not in fa,
+          "flight_assist setPanelMaster(0) must not overwrite archived CRUISE_CFG_PROP")
 
     # 9. Tactical radar & kroki
     rad_ev = read("Nasal/tactical_radar/10_events_window.nas")
-    check("if (expanded) {" in rad_ev, "Expanded X button must collapse before closing")
+    check('.setText("X")' not in rad_ev, "Radar panel X close button must stay removed")
     check(rad_ev.count('setManualTarget("");') >= 3, "Cancel Cruise / Cancel AL / Clear must call setManualTarget(\"\")")
     check("Otomatik yer/park krokisi acilisi kaldirildi" in rad_ev, "Auto ground-map popup must stay disabled")
 
@@ -166,6 +190,8 @@ def main() -> int:
     check("flareVsBase" in appr and "flareVsMin" in appr, "Taxonomy-based flare VS wiring missing in 70_phase_approach.nas")
 
     sysid = read("Nasal/autoland/25_aircraft_sysid.nas")
+    check("call(io.read_properties, [path]" in sysid and "[path, tmp]" not in sysid,
+          "sysidLoad() must not pass detached props.Node to io.read_properties()")
     check("!prof.fbw and math.abs(ail)" in sysid and "!prof.fbw and math.abs(elv)" in sysid,
           "FBW SysID roll/pitch guard missing")
     check("speed-up" in sysid, "speed-up guard missing in sysidObserve()")

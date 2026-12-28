@@ -131,7 +131,13 @@ var isAutotaxiActive = func {
     return getprop("/sim/autotaxi/active") ? 1 : 0;
 };
 
+var isStandby = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v != nil and !v) ? 1 : 0;
+};
+
 var shouldShowRadar = func {
+    if (isStandby()) return 0;
     return (enabled and (isYokeContext() or isAutolandActive() or isAutotaxiActive() or manualPin)) or krokiMode or groundMode or expanded;
 };
 

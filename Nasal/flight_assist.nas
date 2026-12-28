@@ -49,11 +49,17 @@ var stripWin          = nil;
 var stripShadow       = nil;
 var stripTxt          = nil;
 var stripShown        = 0;
+var stripEnabled      = 1;
 var stripManualPin    = 0;   # Alt+K ile Mouse Yoke disinda da goruntuleme kilidi
 
 var mainTimer         = nil;
 
 # --- Yardimci Fonksiyonlar ---
+
+var isStandby = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v != nil and !v) ? 1 : 0;
+};
 
 var normdeg180 = func(a) {
     while (a >= 180.0) a -= 360.0;
@@ -284,6 +290,7 @@ var isAutolandActive = func {
 };
 
 var shouldShowCruiseStrip = func {
+    if (isStandby() or !stripEnabled) return 0;
     var on = getprop(CRUISE_CFG_PROP);
     if (on == nil) on = 1;
     if (!on) return 0;
@@ -317,6 +324,7 @@ var updateCruiseStrip = func {
 };
 
 var step = func {
+    if (isStandby()) return;
     updateCruiseStrip();
 
     var onGnd = isOnGround();
@@ -379,14 +387,25 @@ var isPanelShown = func {
 
 var setPanelMaster = func(on) {
     stripManualPin = on ? 1 : 0;
-    setprop(CRUISE_CFG_PROP, on ? 1 : 0);
+    stripEnabled = on ? 1 : 0;
+    if (on) setprop(CRUISE_CFG_PROP, 1);
+    updateCruiseStrip();
+};
+
+var onMasterChanged = func {
+    if (isStandby()) {
+        wasAirborne   = 0;
+        airborneSec   = 0.0;
+        maxFlightAgl  = 0.0;
+        samplingPeakG = 0;
+        cardTimer     = 0.0;
+        if (cardShown) { cardWin.hide(); cardShown = 0; }
+    }
     updateCruiseStrip();
 };
 
 # Alt + P: Tum aviyonik panelleri (Yoke HUD + Yaklasma HUD + Taktik Radar + Ust Seyir Seridi)
 # tek tusla AYNI ANDA ac veya kapat!
-var firstPanelOpenDone = 0;
-
 var toggleAllPanels = func {
     var anyOn = isPanelShown();
     if (contains(globals, "yoke_hud") and contains(yoke_hud, "isPanelShown")) {
@@ -402,7 +421,8 @@ var toggleAllPanels = func {
         if (autoland.isPanelShown()) anyOn = 1;
     }
 
-    var target = anyOn ? 0 : 1;
+    var target = (isStandby() or !anyOn) ? 1 : 0;
+    if (isStandby()) setprop("/sim/autoflight/enabled", 1);
     setPanelMaster(target);
     if (contains(globals, "yoke_hud") and contains(yoke_hud, "setPanelMaster")) {
         yoke_hud.setPanelMaster(target);
@@ -416,18 +436,6 @@ var toggleAllPanels = func {
     if (contains(globals, "autoland") and contains(autoland, "setPanelMaster")) {
         autoland.setPanelMaster(target);
     }
-    if (target and !firstPanelOpenDone) {
-        firstPanelOpenDone = 1;
-        if (contains(globals, "addon_mouse") and contains(addon_mouse, "isMouseEnabled") and !addon_mouse.isMouseEnabled()) {
-            setprop("/sim/autoflight/enabled", 1);
-            setprop("/sim/autoflight-mouse/enabled", 1);
-            if (contains(addon_mouse, "syncMouseActiveState")) addon_mouse.syncMouseActiveState();
-            if (contains(addon_mouse, "showSuiteToast")) {
-                addon_mouse.showSuiteToast("Panels ON  ·  Mouse (AddOn)", [0.16, 0.82, 0.52, 0.95], 2.5);
-            }
-            return;
-        }
-    }
     if (contains(globals, "addon_mouse") and contains(addon_mouse, "showSuiteToast")) {
         addon_mouse.showSuiteToast(target ? "Panels: ON (Alt+P)" : "Panels: OFF (Alt+P)",
                                    target ? [0.22, 0.74, 0.97, 0.95] : [0.65, 0.72, 0.82, 0.90], 2.0);
@@ -437,10 +445,11 @@ var toggleAllPanels = func {
 };
 
 var toggleCruiseStrip = func {
+    if (isStandby()) { gui.popupTip("AddOn: Standby", 1.6); return; }
     var visNow = shouldShowCruiseStrip();
     if (!visNow) {
-        # Yoke/Autoland disindaysa (Mode 0/2) Alt+K ile ac ve sabitle; Yoke icindeyse sadece config=1 yap
         stripManualPin = (!isYokeContext() and !isAutolandActive()) ? 1 : 0;
+        stripEnabled = 1;
         setprop(CRUISE_CFG_PROP, 1);
         updateCruiseStrip();
         gui.popupTip("Top Cruise Strip: ON (Alt+K)", 1.6);
@@ -478,6 +487,7 @@ var init = func {
     setlistener("/sim/autoland/active", func { updateCruiseStrip(); }, 0, 0);
     setlistener("/sim/current-view/internal", func { updateCruiseStrip(); }, 0, 0);
     setlistener("/sim/current-view/view-number", func { updateCruiseStrip(); }, 0, 0);
+    setlistener("/sim/autoflight/enabled", onMasterChanged, 0, 0);
     setlistener(CRUISE_CFG_PROP, func { updateCruiseStrip(); }, 0, 0);
     setlistener("/sim/startup/xsize", func { positionWindows(); }, 0, 0);
     setlistener("/sim/signals/reinit", func(n) {

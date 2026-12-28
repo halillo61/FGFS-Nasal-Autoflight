@@ -242,7 +242,6 @@ var runPhaseApproach = func(c) {
 
         var bankLim = (wheelAgl < 180.0) ? 9.0 : ((wheelAgl < 500.0) ? 16.0 : prof.maxBank);
 
-        # Yumusak anti-windup (sifir gecisinde sicrama yapmadan sonumler; hizli jetlerde S-salinimini onler)
         var isFastJetXtrk = (prof.vApp >= 100.0);
         var xWinM   = isFastJetXtrk ? 40.0 : 55.0;
         var xWinDeg = isFastJetXtrk ? 6.0 : 8.0;
@@ -257,7 +256,6 @@ var runPhaseApproach = func(c) {
         }
         prevRightOffM = rightOffM;
 
-        # Tek temiz hiz sonumlemesi (hizli jetlerde ve kisa/dar pistlerde S-salinimini onler)
         var velLead  = isFastJetXtrk ? 3.4 : 2.6;
         var effOff   = rightOffM + (rightVelMps * velLead);
         var ppAngle  = (math.atan2(-effOff, lookL) * R2D) + xtrackInt;

@@ -213,8 +213,8 @@ var openDialog = func {
             setP("smart-ground-rudder", 1);
             setP("rudder-autocenter", 1);
             setP("cockpit-glance-reset", 1);
-            setP("head-lean-enabled", 1);
-            setP("head-motion-enabled", 1);
+            setP("head-lean-enabled", 0);
+            setP("head-motion-enabled", 0);
             setP("yoke-hud-scale", 1.20);
             setP("airport-bounds-enabled", 1);
             setP("airport-labels-enabled", 1);
@@ -243,6 +243,10 @@ var openDialog = func {
 var toggle = func {
     openDialog();
 };
+
+setlistener("/sim/autoflight/enabled", func(n) {
+    if (!n.getValue()) closeDialog();
+}, 0, 0);
 
 setlistener("/sim/signals/fdm-initialized", func(n) {
     if (!n.getValue()) return;

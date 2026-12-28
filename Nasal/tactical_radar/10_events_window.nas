@@ -36,27 +36,8 @@ var onCompactClick = func(e) {
 
     # 1) Ust butonlar (y: 6..30)
     if (y >= 6 and y <= 30) {
-        if (x >= 274 and x <= 306) {
-            if (expanded) {
-                # Buyuk MAP / KROKI / PARK-TAXI modundayken X kapatmak yerine kucultur
-                if (groundMode) userDismissedGroundMap = 1;
-                expanded = 0;
-                if (rangeIdx > 5) rangeIdx = 5;
-                if (contains(globals, "tactical_radar_kroki") and contains(tactical_radar_kroki, "markDirty")) {
-                    tactical_radar_kroki.markDirty();
-                }
-                positionWindows();
-                updateRadarVisibility();
-                if (!krokiMode and !groundMode) refreshNavData(1);
-                drawCompactRadar();
-                return;
-            }
-            if (groundMode) userDismissedGroundMap = 1;
-            toggle();
-            return;
-        }
         if (groundMode) {
-            if (x >= 142 and x <= 204) {
+            if (x >= 186 and x <= 246) {
                 # [KUCULT / BUYUT]: Yer krokisinde kalarak sag alta al veya ortada buyut
                 userDismissedGroundMap = 1;
                 expanded = !expanded;
@@ -66,7 +47,7 @@ var onCompactClick = func(e) {
                 drawCompactRadar();
                 return;
             }
-            if (x >= 210 and x <= 268) {
+            if (x >= 250 and x <= 306) {
                 # [RADAR]: Radara don
                 userDismissedGroundMap = 1;
                 groundMode = 0;
@@ -80,27 +61,27 @@ var onCompactClick = func(e) {
             return;
         }
         if (krokiMode) {
-            if (x >= 150 and x <= 204) {
+            if (x >= 190 and x <= 246) {
                 toggleExpand();
                 return;
             }
-            if (x >= 210 and x <= 268) {
+            if (x >= 250 and x <= 306) {
                 krokiMode = 0;
                 drawCompactRadar();
                 return;
             }
         } else {
-            if (x >= 94 and x <= 146) {
+            if (x >= 136 and x <= 188) {
                 if (contains(globals, "autoland") and contains(autoland, "toggleVnav")) autoland.toggleVnav();
                 else setprop(VNAV_PROP, (getprop(VNAV_PROP) ? 0 : 1));
                 drawCompactRadar();
                 return;
             }
-            if (x >= 150 and x <= 192) {
+            if (x >= 192 and x <= 238) {
                 toggleExpand();
                 return;
             }
-            if (x >= 198 and x <= 228) {
+            if (x >= 242 and x <= 272) {
                 if (rangeIdx > 0) {
                     rangeIdx -= 1;
                     refreshNavData(1);
@@ -108,7 +89,7 @@ var onCompactClick = func(e) {
                 }
                 return;
             }
-            if (x >= 234 and x <= 264) {
+            if (x >= 276 and x <= 306) {
                 var maxIdx = getMaxRangeIdx();
                 if (rangeIdx < maxIdx) {
                     rangeIdx += 1;
@@ -159,7 +140,7 @@ var onCompactClick = func(e) {
     var curRwy = getprop(RWY_TGT_PROP) or "";
     if (y >= 306 and y <= 338) {
         if (txOn and !alOn) {
-            if (x >= 200 and x <= 306) {
+            if (x >= 202 and x <= 306) {
                 if (contains(globals, "autotaxi")) autotaxi.cancel(0);
                 drawCompactRadar();
                 return;
@@ -168,64 +149,64 @@ var onCompactClick = func(e) {
             if (isToga) {
                 var depId = (contains(globals, "autoland") and autoland.togaDepAptId != nil) ? autoland.togaDepAptId : "";
                 if (size(curTgt) >= 3 and curTgt != depId) {
-                    if (x >= 102 and x <= 160) {
+                    if (x >= 104 and x <= 162) {
                         if (contains(globals, "autoland")) autoland.startCruise(curTgt);
                         drawCompactRadar();
                         return;
                     }
-                    if (x >= 164 and x <= 238) { openKrokiForAutoland(); return; }
-                    if (x >= 242 and x <= 306) {
+                    if (x >= 166 and x <= 240) { openKrokiForAutoland(); return; }
+                    if (x >= 244 and x <= 306) {
                         if (contains(globals, "autoland")) autoland.stop("TO/GA cancelled — level flight engaged");
                         drawCompactRadar();
                         return;
                     }
                 } else {
-                    if (x >= 144 and x <= 226) { openKrokiForAutoland(); return; }
-                    if (x >= 230 and x <= 306) {
+                    if (x >= 146 and x <= 228) { openKrokiForAutoland(); return; }
+                    if (x >= 232 and x <= 306) {
                         if (contains(globals, "autoland")) autoland.stop("TO/GA cancelled — level flight engaged");
                         drawCompactRadar();
                         return;
                     }
                 }
             } elsif (size(curRwy) == 0) {
-                if (x >= 144 and x <= 226) { openKrokiForAutoland(); return; }
-                if (x >= 230 and x <= 306) {
+                if (x >= 146 and x <= 228) { openKrokiForAutoland(); return; }
+                if (x >= 232 and x <= 306) {
                     if (contains(globals, "autoland")) autoland.stop("Auto-Cruise cancelled");
                     setManualTarget("");
                     return;
                 }
             } else {
-                if (x >= 154 and x <= 208) {
+                if (x >= 156 and x <= 210) {
                     if (contains(globals, "autoland") and contains(autoland, "startToga")) autoland.startToga();
                     drawCompactRadar();
                     return;
                 }
-                if (x >= 212 and x <= 306) {
+                if (x >= 214 and x <= 306) {
                     if (contains(globals, "autoland")) autoland.stop("Autoland cancelled");
                     setManualTarget("");
                     return;
                 }
             }
         } elsif (size(curTgt) >= 3) {
-            if (x >= 94 and x <= 142) {
+            if (x >= 98 and x <= 146) {
                 if (contains(globals, "autoland") and contains(autoland, "startToga")) autoland.startToga();
                 drawCompactRadar();
                 return;
             }
-            if (x >= 146 and x <= 196) {
+            if (x >= 150 and x <= 198) {
                 if (contains(globals, "autoland")) autoland.startCruise(curTgt);
                 drawCompactRadar();
                 return;
             }
-            if (x >= 200 and x <= 252) { openKrokiForAutoland(); return; }
-            if (x >= 256 and x <= 306) { setManualTarget(""); return; }
+            if (x >= 202 and x <= 254) { openKrokiForAutoland(); return; }
+            if (x >= 258 and x <= 306) { setManualTarget(""); return; }
         } else {
-            if (x >= 144 and x <= 208) {
+            if (x >= 148 and x <= 212) {
                 if (contains(globals, "autoland") and contains(autoland, "startToga")) autoland.startToga();
                 drawCompactRadar();
                 return;
             }
-            if (x >= 214 and x <= 306) { openKrokiForAutoland(); return; }
+            if (x >= 216 and x <= 306) { openKrokiForAutoland(); return; }
         }
     }
 
@@ -278,7 +259,7 @@ var createCompactRadar = func {
     # Ust butonlar: Radar modu ([VNAV], [MAP], [-], [+])
     topZoomGrp = radarRoot.createChild("group");
     btnVnavBox = topZoomGrp.createChild("path")
-        .rect(94, 7, 52, 22, {"border-radius": 5})
+        .rect(136, 7, 52, 22, {"border-radius": 5})
         .setColorFill(0.10, 0.14, 0.15, 0.84)
         .setColor(0.48, 0.62, 0.60, 0.55)
         .setStrokeLineWidth(1.0);
@@ -288,10 +269,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(8.5)
         .setColor(0.70, 0.80, 0.78, 0.88)
-        .setTranslation(120, 18);
+        .setTranslation(162, 18);
 
     topZoomGrp.createChild("path")
-        .rect(150, 7, 42, 22, {"border-radius": 5})
+        .rect(192, 7, 46, 22, {"border-radius": 5})
         .setColorFill(0.08, 0.18, 0.23, 0.88)
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
@@ -301,10 +282,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(9.5)
         .setColor(0.88, 0.96, 0.98, 0.96)
-        .setTranslation(171, 18);
+        .setTranslation(215, 18);
 
     topZoomGrp.createChild("path")
-        .rect(198, 7, 28, 22, {"border-radius": 5})
+        .rect(242, 7, 30, 22, {"border-radius": 5})
         .setColorFill(0.09, 0.21, 0.17, 0.88)
         .setColor(0.48, 0.84, 0.70, 0.68)
         .setStrokeLineWidth(1.0);
@@ -314,10 +295,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(14)
         .setColor(0.90, 0.96, 0.94, 0.96)
-        .setTranslation(212, 18);
+        .setTranslation(257, 18);
 
     topZoomGrp.createChild("path")
-        .rect(234, 7, 28, 22, {"border-radius": 5})
+        .rect(276, 7, 30, 22, {"border-radius": 5})
         .setColorFill(0.09, 0.21, 0.17, 0.88)
         .setColor(0.48, 0.84, 0.70, 0.68)
         .setStrokeLineWidth(1.0);
@@ -327,12 +308,12 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(13)
         .setColor(0.90, 0.96, 0.94, 0.96)
-        .setTranslation(248, 18);
+        .setTranslation(291, 18);
 
     # Ust butonlar: Kroki modu ([BUYUT], [< GERI])
     topBackGrp = radarRoot.createChild("group");
     topBackGrp.createChild("path")
-        .rect(150, 7, 54, 22, {"border-radius": 5})
+        .rect(190, 7, 56, 22, {"border-radius": 5})
         .setColorFill(0.08, 0.18, 0.23, 0.88)
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
@@ -342,10 +323,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(9.0)
         .setColor(0.88, 0.96, 0.98, 0.96)
-        .setTranslation(177, 18);
+        .setTranslation(218, 18);
 
     topBackGrp.createChild("path")
-        .rect(210, 7, 56, 22, {"border-radius": 5})
+        .rect(250, 7, 56, 22, {"border-radius": 5})
         .setColorFill(0.08, 0.18, 0.23, 0.88)
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
@@ -355,13 +336,13 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(10)
         .setColor(0.88, 0.96, 0.98, 0.96)
-        .setTranslation(238, 18);
+        .setTranslation(278, 18);
     topBackGrp.hide();
 
     # Ust butonlar: GROUND modu ([KUCULT / BUYUT], [RADAR])
     topGroundGrp = radarRoot.createChild("group");
     topGroundGrp.createChild("path")
-        .rect(142, 7, 62, 22, {"border-radius": 5})
+        .rect(186, 7, 60, 22, {"border-radius": 5})
         .setColorFill(0.08, 0.18, 0.23, 0.88)
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
@@ -371,10 +352,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(8.8)
         .setColor(0.88, 0.96, 0.98, 0.96)
-        .setTranslation(173, 18);
+        .setTranslation(216, 18);
 
     topGroundGrp.createChild("path")
-        .rect(210, 7, 56, 22, {"border-radius": 5})
+        .rect(250, 7, 56, 22, {"border-radius": 5})
         .setColorFill(0.09, 0.21, 0.17, 0.88)
         .setColor(0.48, 0.84, 0.70, 0.72)
         .setStrokeLineWidth(1.0);
@@ -384,23 +365,10 @@ var createCompactRadar = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(9.0)
         .setColor(0.90, 0.96, 0.94, 0.96)
-        .setTranslation(238, 18);
+        .setTranslation(278, 18);
     topGroundGrp.hide();
 
     # [X] kapat
-    radarRoot.createChild("path")
-        .rect(274, 7, 30, 22, {"border-radius": 5})
-        .setColorFill(0.24, 0.10, 0.10, 0.88)
-        .setColor(0.95, 0.52, 0.48, 0.72)
-        .setStrokeLineWidth(1.0);
-    radarRoot.createChild("text")
-        .setText("X")
-        .setAlignment("center-center")
-        .setFont("LiberationFonts/LiberationSans-Bold.ttf")
-        .setFontSize(11)
-        .setColor(0.98, 0.84, 0.82, 0.96)
-        .setTranslation(289, 18);
-
     # Sol ust [PARK / YER] butonu (Radar modunda gorunur)
     parkBtnGrp = radarRoot.createChild("group");
     parkBtnGrp.createChild("path")

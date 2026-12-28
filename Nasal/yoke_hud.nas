@@ -85,6 +85,11 @@ var pickupPhase = 0.0;
 
 # --- Yardimci Fonksiyonlar ---
 
+var isStandby = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v != nil and !v) ? 1 : 0;
+};
+
 var isYokeMode = func {
     var mode = getprop("/devices/status/mice/mouse[0]/mode") or 0;
     if (mode != 3) lastNonGlanceMode = mode;
@@ -99,7 +104,7 @@ var isAutolandActive = func {
 };
 
 var shouldShowHud = func {
-    return enabled and (isYokeMode() or isAutolandActive() or manualPin);
+    return !isStandby() and enabled and (isYokeMode() or isAutolandActive() or manualPin);
 };
 
 # Kucuk merkez hareketlerini kadranda net gostermek icin yumusak gorsel buyutme
@@ -442,8 +447,9 @@ var updatePickupOverlay = func {
     if (pickupWin == nil) return;
 
     var hasMouse = contains(globals, "addon_mouse") and ishash(globals["addon_mouse"]) and
-                   contains(addon_mouse, "yokePickup") and contains(addon_mouse, "yokeLocked");
-    var needPickup = isYokeMode() and hasMouse and
+                   contains(addon_mouse, "yokePickup") and contains(addon_mouse, "yokeLocked") and
+                   (!contains(addon_mouse, "isMouseActive") or addon_mouse.isMouseActive());
+    var needPickup = !isStandby() and isYokeMode() and hasMouse and
                      addon_mouse.yokePickup and !addon_mouse.yokeLocked;
 
     if (!needPickup) {
@@ -544,6 +550,7 @@ var updateVisibility = func {
 };
 
 var hudStep = func {
+    if (isStandby()) return;
     # Yakalama hedefi Yoke HUD kapali olsa bile Mode 1'de calisir
     updatePickupOverlay();
 
@@ -610,7 +617,8 @@ var hudStep = func {
     } elsif (!inYoke) {
         state = "monitor";
     } elsif (contains(globals, "addon_mouse") and ishash(globals["addon_mouse"]) and
-             contains(addon_mouse, "yokeLocked") and contains(addon_mouse, "yokePickup")) {
+             contains(addon_mouse, "yokeLocked") and contains(addon_mouse, "yokePickup") and
+             (!contains(addon_mouse, "isMouseActive") or addon_mouse.isMouseActive())) {
         if (addon_mouse.yokeLocked) {
             state = "locked";
             inThrottleMode = 1;
@@ -719,6 +727,7 @@ var setPanelMaster = func(on) {
 };
 
 var toggle = func {
+    if (isStandby()) { gui.popupTip("AddOn: Standby", 1.6); return; }
     var visNow = shouldShowHud();
     if (!visNow) {
         # Yoke/Autoland disindaysa (Mode 0/2) Alt+H ile ac ve sabitle; Yoke icindeyse sadece enabled=1 yap
@@ -755,6 +764,7 @@ var init = func {
     setlistener("/sim/current-view/internal", func { updateVisibility(); }, 0, 0);
     setlistener("/sim/current-view/view-number", func { updateVisibility(); }, 0, 0);
     setlistener("/sim/autoland/active", func { updateVisibility(); }, 0, 0);
+    setlistener("/sim/autoflight/enabled", func { updateVisibility(); }, 0, 0);
     setlistener(SCALE_PROP, func { applyScaleAndPosition(); }, 0, 0);
     setlistener("/sim/yoke-hud/enabled", func(n) {
         enabled = n.getValue() ? 1 : 0;

@@ -224,7 +224,6 @@ var commandGearUp = func {
     gearFallbackDone = 0;
 };
 
-# Evrensel motor calisma kontrolu (JSBSim + YASim + Jet N1/N2 + Piston RPM + active-engine + 1..4 motor)
 var isEngineRunning = func {
     var actRun = getprop("/engines/active-engine/running");
     var cut0   = getprop("/controls/engines/engine[0]/cutoff");

@@ -1,6 +1,13 @@
 # --- 25 Hz Kapali Cevrim Evrensel Ucus Kontrolcusu ---
 
 var controlStep = func {
+    var _afEn = getprop("/sim/autoflight/enabled");
+    if (_afEn != nil and !_afEn) {
+        setprop("/sim/autoflight/inner/active", 0);
+        setprop("/sim/autoflight/inner/xml-roll-closed", 0);
+        setprop("/sim/autoflight/inner/xml-pitch-closed", 0);
+        return;
+    }
     if (!active) {
         setprop("/sim/autoflight/inner/active", 0);
         setprop("/sim/autoflight/inner/xml-roll-closed", 0);
@@ -441,6 +448,13 @@ var init = func {
 
     createBanner();
     setlistener("/sim/startup/xsize", func { positionBanner(); }, 0, 0);
+    setlistener("/sim/autoflight/enabled", func(n) {
+        if (n.getValue()) return;
+        stop();
+        setprop("/sim/autoflight/inner/active", 0);
+        setprop("/sim/autoflight/inner/xml-roll-closed", 0);
+        setprop("/sim/autoflight/inner/xml-pitch-closed", 0);
+    }, 0, 0);
     setlistener("/sim/signals/reinit", func(n) {
         if (n.getValue()) {
             sysidSave(0);

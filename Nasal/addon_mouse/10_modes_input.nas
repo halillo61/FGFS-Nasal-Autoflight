@@ -26,6 +26,13 @@ var resetTrim = func {
     gui.popupTip("TRIM RESET (0%)", 1.5);
 };
 
+var onAutopilotReleased = func {
+    yokeLocked = 0;
+    yokePickup = 0;
+    lastThrottleY = nil;
+    syncSmoothedFromProps();
+};
+
 # --- Hidrolik Giris Yumusatma Filtresi (~60 Hz, FPS'den Bagimsiz) ---
 
 var smoothStep = func {
@@ -264,9 +271,33 @@ var hasBuiltInHeadLean = func {
 };
 
 var leanBaseX = nil;
+var viewResetToken  = 0;
+var viewResetEndSec = 0.0;
+
+var cancelViewReset = func(viewChanged = 0) {
+    viewResetToken += 1;
+    if (systime() > viewResetEndSec) return;
+    viewResetEndSec = 0.0;
+    interpolate("/sim/current-view/heading-offset-deg");
+    interpolate("/sim/current-view/pitch-offset-deg");
+    if (viewChanged) interpolate("/sim/current-view/roll-offset-deg");
+    if (leanBaseX != nil) {
+        interpolate("/sim/current-view/x-offset-m");
+        if (!viewChanged and leanViewNum == getCurrentViewNumber()) {
+            setprop("/sim/current-view/x-offset-m", leanBaseX);
+        }
+    }
+};
+
+var scheduleViewReset = func {
+    viewResetToken += 1;
+    var tok = viewResetToken;
+    settimer(func { if (tok == viewResetToken) resetCockpitViewSmooth(); }, 0, 1);
+};
 
 var resetCockpitViewSmooth = func {
     if (!isCockpitView()) return;
+    viewResetEndSec = systime() + COCKPIT_RESET_TIME + 0.25;
     var base = getBaseViewConfig();
     var curH = getprop("/sim/current-view/heading-offset-deg") or 0.0;
     var diff = normdeg180(curH - base[0]);
@@ -292,13 +323,19 @@ var rmbFromYoke  = 0;
 var lastRelViewX = nil;
 var lastRelViewY = nil;
 
+var isRelativeLook = func {
+    var mode = getprop("/devices/status/mice/mouse[0]/mode") or 0;
+    if (mode == 3) return !rmbFromYoke;
+    return mode == 0;
+};
+
 var onViewX = func {
     if (getprop("/devices/status/mice/mouse[0]/button[0]")) return;
     if (getprop("/devices/status/mice/mouse[0]/button[1]")) return;
     if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
 
     var m = getMouseState();
-    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 3 and !rmbFromYoke) {
+    if (isRelativeLook()) {
         if (lastRelViewX != nil) {
             var dx = m[2] - lastRelViewX;
             var curH = getprop("/sim/current-view/heading-offset-deg") or 0.0;
@@ -348,7 +385,7 @@ var onViewY = func {
     if (getprop("/devices/status/mice/mouse[0]/button[2]")) wasRightLooking = 1;
 
     var m = getMouseState();
-    if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 3 and !rmbFromYoke) {
+    if (isRelativeLook()) {
         if (lastRelViewY != nil) {
             var dy = m[3] - lastRelViewY;
             var curP = getprop("/sim/current-view/pitch-offset-deg") or 0.0;
@@ -371,6 +408,7 @@ var onViewY = func {
 
 var stockMouseBackup = nil;
 var customMouseApplied = 0;
+var mouseMenuPinned = 0;
 
 var isAddonEnabled = func {
     var v = getprop("/sim/autoflight/enabled");
@@ -381,6 +419,10 @@ var isMouseEnabled = func {
     if (!isAddonEnabled()) return 0;
     var v = getprop(ROOT ~ "/enabled");
     return (v == nil) ? 0 : (v ? 1 : 0);
+};
+
+var isMouseActive = func {
+    return isMouseEnabled() and customMouseApplied;
 };
 
 var backupStockMouseModes = func {
@@ -395,36 +437,58 @@ var backupStockMouseModes = func {
     }
 };
 
+var inputReinitPending = 0;
+var scheduleInputReinit = func {
+    if (inputReinitPending) return;
+    inputReinitPending = 1;
+    settimer(func {
+        inputReinitPending = 0;
+        fgcommand("reinit", props.Node.new({"subsystem": "input"}));
+    }, 0, 1);
+};
+
+var resetMouseInputState = func {
+    yokeLocked = 0; yokePickup = 0;
+    midPressed = 0; midDragged = 0;
+    lastThrottleY = nil;
+    lastYokeNormX = 0.0; lastYokeNormY = 0.0;
+    wasRightLooking = 0; rmbFromYoke = 0;
+    lastRelViewX = nil; lastRelViewY = nil;
+    ailDirty = 0; elevDirty = 0; rudDirty = 0;
+    lastMouseMode = getprop("/devices/status/mice/mouse[0]/mode") or 0;
+};
+
 var applyCustomMouseModes = func {
     if (customMouseApplied) return;
     backupStockMouseModes();
     var base = globals["nasal_autoflight_base_path"];
     if (base == nil) return;
     var xmlPath = base ~ "/Systems/addon-mouse-modes.xml";
-    var tmp = props.Node.new();
-    io.read_properties(xmlPath, tmp);
+    var tmp = io.read_properties(xmlPath);
+    if (tmp == nil or tmp.getNode("input/mice/mouse[0]/mode[1]", 0) == nil) {
+        print("addon_mouse: ERROR could not read ", xmlPath, " (stock mouse kept)");
+        return;
+    }
     for (var m = 1; m <= 3; m += 1) {
         var newMode = tmp.getNode("input/mice/mouse[0]/mode[" ~ m ~ "]", 0);
         if (newMode != nil) {
             var dst = props.globals.getNode("/input/mice/mouse[0]/mode[" ~ m ~ "]", 1);
-            # Start from stock mode backup so button[0] and button[2] (right-click look/cycle) stay intact
+            dst.removeChildren();
+            props.copy(newMode, dst);
             var saved = (stockMouseBackup != nil) ? stockMouseBackup.getNode("mode[" ~ m ~ "]", 0) : nil;
             if (saved != nil) {
-                dst.removeChildren();
-                props.copy(saved, dst);
-            }
-            # Replace only the specific child nodes defined in addon-mouse-modes.xml
-            foreach (var ch; newMode.getChildren()) {
-                var cname = ch.getName();
-                var cidx  = ch.getIndex();
-                var target = dst.getNode(cname ~ "[" ~ cidx ~ "]", 1);
-                target.removeChildren();
-                props.copy(ch, target);
+                foreach (var bi; [0, 2, 3, 4]) {
+                    if (newMode.getNode("button[" ~ bi ~ "]", 0) == nil) {
+                        var sb = saved.getNode("button[" ~ bi ~ "]", 0);
+                        if (sb != nil) props.copy(sb, dst.getNode("button[" ~ bi ~ "]", 1));
+                    }
+                }
             }
         }
     }
     customMouseApplied = 1;
-    fgcommand("reinit", props.Node.new({"subsystem": "input"}));
+    resetMouseInputState();
+    scheduleInputReinit();
 };
 
 var restoreStockMouseModes = func {
@@ -438,32 +502,29 @@ var restoreStockMouseModes = func {
         }
     }
     customMouseApplied = 0;
-    fgcommand("reinit", props.Node.new({"subsystem": "input"}));
-};
-
-var onAutopilotReleased = func {
-    yokeLocked = 0;
-    yokePickup = 0;
-    lastThrottleY = nil;
-    syncSmoothedFromProps();
+    resetMouseInputState();
+    scheduleInputReinit();
 };
 
 var syncMouseActiveState = func {
     if (isMouseEnabled()) {
         applyCustomMouseModes();
-        syncSmoothedFromProps();
-        lastSmoothRt = systime();
-        if (smoothTimer == nil) {
-            smoothTimer = maketimer(SMOOTH_DT, smoothStep);
+        if (isMouseActive()) {
+            syncSmoothedFromProps();
+            lastSmoothRt = systime();
+            if (smoothTimer == nil) {
+                smoothTimer = maketimer(SMOOTH_DT, smoothStep);
+            }
+            smoothTimer.start();
         }
-        smoothTimer.start();
     } else {
         if (smoothTimer != nil) smoothTimer.stop();
         clearHeadMotion(1);
+        if (appliedHeadLean != 0.0 and leanBaseX != nil and leanViewNum == getCurrentViewNumber()) {
+            setprop("/sim/current-view/x-offset-m", leanBaseX);
+        }
         appliedHeadLean = 0.0;
         leanViewNum = -1;
-        lastThrottleY = nil;
-        ailDirty = 0; elevDirty = 0; rudDirty = 0;
         restoreStockMouseModes();
     }
 };
@@ -478,7 +539,7 @@ var toastTimer = nil;
 
 var getMouseModeBadge = func {
     if (!isAddonEnabled()) return "AddOn: Standby";
-    if (!isMouseEnabled()) return "Mouse (Default)";
+    if (!isMouseActive()) return "Mouse (Default)";
     return "Mouse (AddOn)";
 };
 
@@ -527,6 +588,7 @@ var showSuiteToast = func(msg, accent = nil, duration = 2.5) {
 
 var toggleMouseEnabled = func {
     var next = isMouseEnabled() ? 0 : 1;
+    mouseMenuPinned = next;
     setprop(ROOT ~ "/enabled", next);
     if (next and !isAddonEnabled()) setprop("/sim/autoflight/enabled", 1);
     syncMouseActiveState();
@@ -537,12 +599,6 @@ var toggleMouseEnabled = func {
 var toggleAddonMaster = func {
     var next = isAddonEnabled() ? 0 : 1;
     setprop("/sim/autoflight/enabled", next);
-    if (!next) {
-        setprop(ROOT ~ "/enabled", 0);
-        if (contains(globals, "flight_assist") and contains(flight_assist, "setPanelMaster")) {
-            flight_assist.setPanelMaster(0);
-        }
-    }
     syncMouseActiveState();
     showSuiteToast(next ? ("AddOn: Active  ·  " ~ getMouseModeBadge()) : "AddOn: Standby",
                    next ? [0.22, 0.74, 0.97, 0.95] : [0.95, 0.55, 0.22, 0.95], 2.8);
@@ -550,18 +606,19 @@ var toggleAddonMaster = func {
 
 
 setlistener("/devices/status/mice/mouse[0]/button[0]", func(n) {
-    if (!isMouseEnabled()) return;
+    if (!isMouseActive()) return;
     if (!n.getValue() and (getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1) {
         onYokeLeftUp();
     }
 }, 0, 0);
 
 setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
-    if (!isMouseEnabled()) return;
+    if (!isMouseActive()) return;
     var pressed = n.getValue() or 0;
     if (pressed) {
         var m = getprop("/devices/status/mice/mouse[0]/mode") or 0;
         if (!getprop("/sim/mouse/right-button-mode-cycle-enabled") and m != 2) {
+            cancelViewReset();
             wasRightLooking = 1;
             rmbFromYoke = (m == 1) ? 1 : 0;
             var ms = getMouseState();
@@ -575,7 +632,7 @@ setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
         lastRelViewX = nil;
         lastRelViewY = nil;
         if (fromYoke and cfgGlanceReset.getBoolValue() and isCockpitView()) {
-            settimer(func { resetCockpitViewSmooth(); }, 0);
+            scheduleViewReset();
         }
         if ((getprop("/devices/status/mice/mouse[0]/mode") or 0) == 1 and !yokeLocked) {
             armYokePickupIfNeeded(lastYokeNormX, lastYokeNormY, 0);
@@ -584,16 +641,28 @@ setlistener("/devices/status/mice/mouse[0]/button[2]", func(n) {
 }, 0, 0);
 
 setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
-    if (!isMouseEnabled()) return;
     var prevMode = lastMouseMode;
     var mode = n.getValue() or 0;
     lastMouseMode = mode;
+    if (mode == 1 and isAddonEnabled() and !isMouseEnabled()) {
+        setprop(ROOT ~ "/enabled", 1);
+        syncMouseActiveState();
+        return;
+    }
+    if (mode == 0 and isMouseEnabled() and !mouseMenuPinned) {
+        setprop(ROOT ~ "/enabled", 0);
+        syncMouseActiveState();
+        return;
+    }
+    if (!isMouseActive()) return;
+    if (mode >= 2) cancelViewReset();
 
     midPressed = 0;
     midDragged = 0;
 
     if (mode == 3) {
-        rmbFromYoke = (prevMode == 1) ? 1 : 0;
+        if (prevMode == 1) rmbFromYoke = 1;
+        elsif (prevMode == 0) rmbFromYoke = 0;
         var ms = getMouseState();
         lastRelViewX = ms[2];
         lastRelViewY = ms[3];
@@ -606,7 +675,7 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
         lastRelViewX = nil;
         lastRelViewY = nil;
         if (fromYoke and cfgGlanceReset.getBoolValue() and isCockpitView()) {
-            settimer(func { resetCockpitViewSmooth(); }, 0);
+            scheduleViewReset();
         }
     }
 
@@ -616,10 +685,13 @@ setlistener("/devices/status/mice/mouse[0]/mode", func(n) {
             gui.popupTip("YOKE LOCKED | Throttle Active (Middle-click to unlock)", 2.0);
         } else {
             lastThrottleY = nil;
-            yokePickup = 0;
             syncSmoothedFromProps();
             if (prevMode == 3) {
                 armYokePickupIfNeeded(lastYokeNormX, lastYokeNormY, 0);
+            } else {
+                yokePickup = 0;
+                lastYokeNormX = 0.0;
+                lastYokeNormY = 0.0;
             }
         }
     } else {
@@ -633,6 +705,7 @@ setlistener(ROOT ~ "/profile-mode", func {
 }, 0, 0);
 
 setlistener("/sim/current-view/view-number", func {
+    cancelViewReset(1);
     # Gorunum degistiginde yeni kameranin ofsetine dokunmadan dahili ofset takibini sifirla
     clearHeadMotion(0);
     appliedHeadLean = 0.0;

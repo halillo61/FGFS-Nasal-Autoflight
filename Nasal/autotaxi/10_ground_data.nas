@@ -321,7 +321,8 @@ var loadAirportGroundData = func(icao) {
                     # Scenery yuklu degilse (sfArc[2] == 0) groundnet arc'ini cezalandirma
                     paved = sfArc[2] ? sfArc[0] : 1;
                 }
-                var costM  = paved ? dM : (dM * 10.0);
+                var onRwyArc = (data.nodes[u].isOnRunway or data.nodes[v].isOnRunway) ? 1 : 0;
+                var costM  = paved ? (onRwyArc ? (dM * 12.0) : dM) : (dM * 10.0);
 
                 addEdge(u, v, costM, dM, a[2], a[3]);
                 addEdge(v, u, costM, dM, a[2], a[3]);
@@ -409,27 +410,30 @@ var loadAirportGroundData = func(icao) {
             call(parsexml, [cPath, cStart, cEnd, func(d) {}], nil, nil, errC);
             if (size(errC) == 0) {
                 data.hasAptCache = 1;
+                var useTaxiLinesFirst = 0;
                 if (!data.hasGroundnet and size(cEdges) > 0) {
-                    foreach (var nid; keys(cNodes)) {
-                        data.nodes[nid] = cNodes[nid];
-                        if (!contains(data.adj, nid)) data.adj[nid] = [];
-                    }
-                    var seenC = {};
-                    foreach (var ce; cEdges) {
-                        var u = ce[0]; var v = ce[1];
-                        if (!contains(data.nodes, u) or !contains(data.nodes, v)) continue;
-                        var dM = data.nodes[u].coord.distance_to(data.nodes[v].coord);
-                        if (dM < 0.2 or dM > 4000.0) continue;
-                        var cM = (data.nodes[u].isOnRunway or data.nodes[v].isOnRunway) ? (dM * 10.0) : dM;
-                        append(data.adj[u], { to: v, costM: cM, distM: dM, pushback: 0, name: "APT" });
-                        if (!ce[2]) append(data.adj[v], { to: u, costM: cM, distM: dM, pushback: 0, name: "APT" });
-                        var ak = (u < v) ? (u ~ ":" ~ v) : (v ~ ":" ~ u);
-                        if (!contains(seenC, ak)) {
-                            seenC[ak] = 1;
-                            append(data.arcs, [u, v, 1]);
+                    if (!useTaxiLinesFirst) {
+                        foreach (var nid; keys(cNodes)) {
+                            data.nodes[nid] = cNodes[nid];
+                            if (!contains(data.adj, nid)) data.adj[nid] = [];
                         }
+                        var seenC = {};
+                        foreach (var ce; cEdges) {
+                            var u = ce[0]; var v = ce[1];
+                            if (!contains(data.nodes, u) or !contains(data.nodes, v)) continue;
+                            var dM = data.nodes[u].coord.distance_to(data.nodes[v].coord);
+                            if (dM < 0.2 or dM > 4000.0) continue;
+                            var cM = (data.nodes[u].isOnRunway or data.nodes[v].isOnRunway) ? (dM * 12.0) : dM;
+                            append(data.adj[u], { to: v, costM: cM, distM: dM, pushback: 0, name: "APT" });
+                            if (!ce[2]) append(data.adj[v], { to: u, costM: cM, distM: dM, pushback: 0, name: "APT" });
+                            var ak = (u < v) ? (u ~ ":" ~ v) : (v ~ ":" ~ u);
+                            if (!contains(seenC, ak)) {
+                                seenC[ak] = 1;
+                                append(data.arcs, [u, v, 1]);
+                            }
+                        }
+                        if (size(data.arcs) > 0) data.hasGroundnet = 1;
                     }
-                    if (size(data.arcs) > 0) data.hasGroundnet = 1;
                 }
                 if (size(data.parkings) == 0 and size(cParks) > 0) {
                     var pIdx = 15000;

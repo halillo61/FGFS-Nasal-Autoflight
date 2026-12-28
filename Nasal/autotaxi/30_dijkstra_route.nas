@@ -106,7 +106,7 @@ var solveDijkstra = func(data, startIdx, goalIdx) {
         foreach (var ed; data.adj[u]) {
             var v = ed.to;
             var turnPen = 0.0;
-            if (inBrg != nil and data.nodes[v] != nil and data.nodes[u].coord.distance_to(data.nodes[v].coord) > 1.0) {
+            if (ed.distM >= 12.0 and inBrg != nil and data.nodes[v] != nil and data.nodes[u].coord.distance_to(data.nodes[v].coord) > 1.0) {
                 var outBrg = data.nodes[u].coord.course_to(data.nodes[v].coord);
                 var tAng = math.abs(normdeg180(outBrg - inBrg));
                 if (tAng > 125.0) turnPen = 140.0;
@@ -175,10 +175,14 @@ var smoothTaxiRoute = func(data, wps) {
     var n = size(wps);
     while (i < n - 1) {
         var bestJ = i + 1;
-        if (wps[i].idx >= 50000 and wps[i + 1].idx >= 50000) {
-            var maxJ = math.min(n - 1, i + 8);
+        var isGridNode = (wps[i].idx >= 50000 and wps[i + 1].idx >= 50000);
+        var isShortStair = (!isGridNode and wps[i].idx >= 0 and wps[i].idx < 30000 and
+                            wps[i].coord.distance_to(wps[i + 1].coord) < 12.0);
+        if (isGridNode or isShortStair) {
+            var maxJ = math.min(n - 1, i + (isShortStair ? 24 : 10));
             for (var j = maxJ; j > i + 1; j -= 1) {
-                if (wps[j].idx < 50000) continue;
+                if (isGridNode and wps[j].idx < 50000) continue;
+                if (isShortStair and wps[j].idx >= 30000) continue;
                 if (segmentIsClearHard(wps[i].coord, wps[j].coord, data.runways, 4.0)) {
                     bestJ = j;
                     break;
@@ -189,9 +193,8 @@ var smoothTaxiRoute = func(data, wps) {
         i = bestJ;
     }
 
-    # 2) Ekrandaki gercek asfalt merkezleme (Groundnet + Tarama tum dugumler)
     for (var k = 1; k < size(pulled) - 1; k += 1) {
-        if (pulled[k].idx < 0) continue;
+        if (pulled[k].idx < 50000) continue;
         var cPrev = pulled[k - 1].coord;
         var cCur  = pulled[k].coord;
         var cNext = pulled[k + 1].coord;

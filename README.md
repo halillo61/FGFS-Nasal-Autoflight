@@ -128,7 +128,7 @@ Each overlay stays clean and unobtrusive at the edges of the screen, and every f
 | Expanded Tactical Radar (`ICAO` Search & Actions) | Expanded Ground Map (`VACATE RWY` & Parking Stands) | Active Autotaxi (Dijkstra Pavement Route) |
 | :---: | :---: | :---: |
 | ![Expanded Tactical Radar](Previews/16_tactical_radar_expanded_icao_mode.png) | ![Expanded Ground Map](Previews/15_ground_map_expanded_autotaxi_stands.png) | ![Autotaxi Live Route](Previews/17_autotaxi_live_dijkstra_routing.png) |
-| *`RDR 10NM`, `ICAO` lookup, `TO/GA`, `CRZ`, `LAND`, `CLR`* | *Zoom/pan airport layout, clickable runway ends & stands* | *Live cyan/yellow Dijkstra route to `West_Parking` (`970m`)* |
+| *`RDR 20NM`, `SHRINK`, `ICAO` lookup, right-aligned controls* | *Framed airport layout, clickable runway ends & stands* | *Live cyan Dijkstra route to KLGB RWY 16L (`1373m`)* |
 
 ---
 
@@ -139,6 +139,32 @@ Each overlay stays clean and unobtrusive at the edges of the screen, and every f
 
 - **Anti-Snap Yoke Pickup Guard (`CENTER CURSOR`)** — After releasing camera look, the aircraft holds its exact pitch/roll attitude while the amber target reticle guides your cursor back to the active stick position — zero sudden snaps:
   ![Anti-Snap Yoke Pickup Guard](Previews/19_anti_snap_yoke_pickup_guard_center_cursor.jpg)
+
+---
+
+---
+
+### 5. Recent Visual & Control Updates (KLAX / KLGB Night Test)
+
+- **Green Target Runway vs Amber Secondary Airports:** Your planned runway and airport stand out in green while nearby non-target airports and alternate runways drop to muted amber so you never confuse them at night or on low graphics:
+  ![Target Green vs Secondary Amber Airports](Previews/23_airport_3d_green_vs_amber.png)
+
+- **Glideslope & Centerline Color-Changing 3D Tunnel:** The 3D approach tunnel shifts color live based on your alignment—red when well off-course, amber near the limit, and green on glidepath/centerline—then suppresses color shifts during flare:
+  | Off-Course (Red Tunnel) | Turning onto Final (9 NM, Label Visible) |
+  | :---: | :---: |
+  | ![Off-Course Red Tunnel](Previews/24_approach_tunnel_red_off_course.png) | ![Target vs Secondary 9NM](Previews/25_target_vs_secondary_airports_9nm.png) |
+
+- **Distance Label Fade (5 NM → 4 NM) & Clean Short Final:** The priority airport's 3D distance label fades smoothly between 5 NM and 4 NM and hides completely below 4 NM so the runway stays clear during approach and flare:
+  | Aligned Final (Tunnel Turning Amber/Green) | Short Final (1.8 NM, Label Hidden) |
+  | :---: | :---: |
+  | ![Aligned Final Tunnel](Previews/26_approach_tunnel_aligned_final.png) | ![Short Final Clean Runway](Previews/27_short_final_label_hidden_below_4nm.png) |
+
+- **Touchdown & Analysis Card (`KLAX RWY 25R`):** Flare callout at 50 ft AGL followed by the landing analysis card (`-216 fpm | 2.06 G | 155 kt | 1.9m L`):
+  | Flare (50 ft AGL Callout) | Landing Analysis Card |
+  | :---: | :---: |
+  | ![Flare 50ft](Previews/28_flare_50ft_klax_25r.png) | ![Landing Analysis](Previews/29_landing_analysis_klax_25r.png) |
+
+- **Mouse & Panel Workflow:** Pressing `Tab` enables AddOn Mouse together with the HUD panels and returns to `Mouse (Default)` when cycling back to mode 0. Enabling `Mouse (AddOn)` from the `Autoflight` menu pins it on until turned off from the menu. `Alt+P` toggles panels only, and `Addon Active / Standby` cleanly hides all UI and releases autopilot/mouse control.
 
 ---
 
@@ -179,7 +205,8 @@ fgfs --addon=/path/to/FGFS-Nasal-Autoflight
 | **`Alt + G`** | Toggle **Approach Tunnel & HUD** |
 | **`Alt + H`** | Toggle **Control Monitor / Yoke HUD & Airport Boundaries** |
 | **`Alt + K`** | Toggle **Minimalist Top Cruise Strip** |
-| **`Alt + P`** | Master toggle for **all avionics panels & active status banner** at once |
+| **`Alt + P`** | Master toggle for **all avionics panels & active status banner** at once (leaves mouse unchanged) |
+| **`Tab`** | Cycle mouse modes; auto-enables `Mouse (AddOn)` in mode 1 and restores `Mouse (Default)` in mode 0 (unless pinned from menu) |
 
 ---
 
@@ -191,7 +218,7 @@ Simply uncheck or remove the add-on folder in **FlightGear Launcher → Add-ons 
 
 ## Architecture
 - `addon-main.nas` — Official FlightGear `--addon` entry point loading all modules from `addon.basePath` in deterministic order.
-- `addon-config.xml` & `addon-menubar-items.xml` — Declarative keybindings, mouse-mode overrides, and `Autoflight` menubar entries.
+- `addon-config.xml` & `addon-menubar-items.xml` — Declarative keybindings, `<autopilot n="950">` Property Rules registration, and `Autoflight` menubar entries (no `<mice>` override).
 - `Nasal/*.nas` — Standalone core modules (`mouse_settings`, `yoke_hud`, `airport_hud`, `flight_assist`).
 - `Nasal/<module>/*.nas` — Multi-part modular suites loaded in strict numeric order (`00_` → `90_`).
 - `Systems/autoflight-inner-loops.xml` — FDM-synchronous `Property Rules` (`<autopilot n="950">`) inner roll/pitch/yaw/flare control loops.

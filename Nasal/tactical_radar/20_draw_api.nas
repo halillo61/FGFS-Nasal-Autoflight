@@ -296,8 +296,8 @@ var drawCompactRadar = func {
         btnAutoBox.hide(); btnAutoTxt.hide();
         var txTxt = contains(globals, "autotaxi") ? autotaxi.getStatusText() : "TAXI ACTIVE";
         txtTarget.setColor(0.96, 0.84, 0.48, 0.96).setText(txTxt);
-        btnCancelBox.reset().rect(200, 310, 104, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.80).setStrokeLineWidth(1.1);
-        btnCancelTxt.setText("CANCEL TAXI").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(252, 323);
+        btnCancelBox.reset().rect(202, 310, 104, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.80).setStrokeLineWidth(1.1);
+        btnCancelTxt.setText("CANCEL TAXI").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(254, 323);
         btnCancelBox.show(); btnCancelTxt.show();
     } elsif (alOn) {
         var rw = getprop(RWY_TGT_PROP) or "";
@@ -306,24 +306,24 @@ var drawCompactRadar = func {
             var depId = (contains(globals, "autoland") and autoland.togaDepAptId != nil) ? autoland.togaDepAptId : "";
             if (size(manualId) >= 3 and manualId != depId) {
                 txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("TGT: " ~ manualId);
-                btnCruiseBox.reset().rect(102, 310, 58, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
-                btnCruiseTxt.setText("CRUISE").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(131, 323);
+                btnCruiseBox.reset().rect(104, 310, 58, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
+                btnCruiseTxt.setText("CRUISE").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(133, 323);
                 btnCruiseBox.show(); btnCruiseTxt.show();
-                btnAutoBox.reset().rect(164, 310, 74, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(201, 323);
+                btnAutoBox.reset().rect(166, 310, 74, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
+                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(203, 323);
                 btnAutoBox.show(); btnAutoTxt.show();
-                btnCancelBox.reset().rect(242, 310, 62, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(273, 323);
+                btnCancelBox.reset().rect(244, 310, 62, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
+                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(275, 323);
                 btnCancelBox.show(); btnCancelTxt.show();
             } else {
                 btnCruiseBox.hide(); btnCruiseTxt.hide();
                 var stgLbl = (ph == "TOGA_START") ? "SPOOL" : ((ph == "TOGA_ROLL") ? "ROLL" : ((ph == "TOGA_CLIMB") ? "CLIMB" : "LEVEL"));
                 txtTarget.setColor(0.96, 0.84, 0.48, 0.96).setText("TO/GA: " ~ stgLbl);
-                btnAutoBox.reset().rect(144, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
+                btnAutoBox.reset().rect(146, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
+                btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(187, 323);
                 btnAutoBox.show(); btnAutoTxt.show();
-                btnCancelBox.reset().rect(230, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
+                btnCancelBox.reset().rect(232, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
+                btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(269, 323);
                 btnCancelBox.show(); btnCancelTxt.show();
             }
         } elsif (size(rw) == 0) {
@@ -331,36 +331,36 @@ var drawCompactRadar = func {
             btnCruiseBox.hide(); btnCruiseTxt.hide();
             var lbl = (ph == "HOLD") ? ("HOLD: " ~ manualId) : ("CRUISE: " ~ manualId);
             txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText(lbl);
-            btnAutoBox.reset().rect(144, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-            btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(185, 323);
+            btnAutoBox.reset().rect(146, 310, 82, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
+            btnAutoTxt.setText("SEL RWY").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(187, 323);
             btnAutoBox.show(); btnAutoTxt.show();
-            btnCancelBox.reset().rect(230, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-            btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(267, 323);
+            btnCancelBox.reset().rect(232, 310, 74, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
+            btnCancelTxt.setText("CANCEL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(269, 323);
             btnCancelBox.show(); btnCancelTxt.show();
         } else {
             btnCruiseBox.hide(); btnCruiseTxt.hide();
             btnAutoBox.hide(); btnAutoTxt.hide();
             txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText(sprintf("AL: %s %s [%s]", manualId, rw, ph));
-            btnTogaBox.reset().rect(154, 310, 54, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
-            btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(181, 323);
+            btnTogaBox.reset().rect(156, 310, 54, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
+            btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(183, 323);
             btnTogaBox.show(); btnTogaTxt.show();
-            btnCancelBox.reset().rect(212, 310, 92, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-            btnCancelTxt.setText("CANCEL AL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(258, 323);
+            btnCancelBox.reset().rect(214, 310, 92, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
+            btnCancelTxt.setText("CANCEL AL").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(260, 323);
             btnCancelBox.show(); btnCancelTxt.show();
         }
     } elsif (size(manualId) >= 3) {
         txtTarget.setColor(0.50, 0.86, 0.94, 0.96).setText("TGT: " ~ manualId);
-        btnTogaBox.reset().rect(94, 310, 48, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
-        btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(118, 323);
+        btnTogaBox.reset().rect(98, 310, 48, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
+        btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(122, 323);
         btnTogaBox.show(); btnTogaTxt.show();
-        btnCruiseBox.reset().rect(146, 310, 50, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
-        btnCruiseTxt.setText("CRZ").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(171, 323);
+        btnCruiseBox.reset().rect(150, 310, 48, 25, {"border-radius": 5}).setColorFill(0.08, 0.18, 0.23, 0.90).setColor(0.50, 0.86, 0.94, 0.78).setStrokeLineWidth(1.1);
+        btnCruiseTxt.setText("CRZ").setColor(0.88, 0.96, 0.98, 0.96).setTranslation(174, 323);
         btnCruiseBox.show(); btnCruiseTxt.show();
-        btnAutoBox.reset().rect(200, 310, 52, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-        btnAutoTxt.setText("LAND").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(226, 323);
+        btnAutoBox.reset().rect(202, 310, 52, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
+        btnAutoTxt.setText("LAND").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(228, 323);
         btnAutoBox.show(); btnAutoTxt.show();
-        btnCancelBox.reset().rect(256, 310, 48, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
-        btnCancelTxt.setText("CLR").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(280, 323);
+        btnCancelBox.reset().rect(258, 310, 48, 25, {"border-radius": 5}).setColorFill(0.24, 0.10, 0.10, 0.90).setColor(0.95, 0.52, 0.48, 0.78).setStrokeLineWidth(1.1);
+        btnCancelTxt.setText("CLR").setColor(0.98, 0.88, 0.86, 0.96).setTranslation(282, 323);
         btnCancelBox.show(); btnCancelTxt.show();
     } else {
         btnCruiseBox.hide(); btnCruiseTxt.hide();
@@ -372,11 +372,11 @@ var drawCompactRadar = func {
         } else {
             txtTarget.setColor(0.74, 0.88, 0.84, 0.90).setText("AUTO" ~ hint);
         }
-        btnTogaBox.reset().rect(144, 310, 64, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
-        btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(176, 323);
+        btnTogaBox.reset().rect(148, 310, 64, 25, {"border-radius": 5}).setColorFill(0.22, 0.18, 0.08, 0.90).setColor(0.96, 0.82, 0.46, 0.78).setStrokeLineWidth(1.1);
+        btnTogaTxt.setText("TO/GA").setColor(0.98, 0.94, 0.82, 0.96).setTranslation(180, 323);
         btnTogaBox.show(); btnTogaTxt.show();
-        btnAutoBox.reset().rect(214, 310, 90, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
-        btnAutoTxt.setText("AUTOLAND").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(259, 323);
+        btnAutoBox.reset().rect(216, 310, 90, 25, {"border-radius": 5}).setColorFill(0.09, 0.21, 0.17, 0.90).setColor(0.52, 0.90, 0.74, 0.78).setStrokeLineWidth(1.1);
+        btnAutoTxt.setText("AUTOLAND").setColor(0.90, 0.96, 0.94, 0.96).setTranslation(261, 323);
         btnAutoBox.show(); btnAutoTxt.show();
     }
 };
@@ -390,6 +390,7 @@ var redrawActive = func {
 };
 
 var stepDraw = func {
+    if (isStandby()) return;
     checkAutoGroundTransitions();
     updateRadarVisibility();
     if (!isOpen) return;
@@ -414,6 +415,7 @@ var setPanelMaster = func(on) {
 };
 
 var toggle = func {
+    if (isStandby()) { gui.popupTip("AddOn: Standby", 1.6); return; }
     if (!shouldShowRadar()) {
         enabled    = 1;
         manualPin  = (!isYokeContext() and !isAutolandActive()) ? 1 : 0;
@@ -445,6 +447,7 @@ var openKrokiForAutoland = func {
 };
 
 var onAutolandTrigger = func {
+    if (isStandby()) { gui.popupTip("AddOn: Standby", 1.6); return; }
     if (contains(globals, "tactical_radar_kroki")) {
         tactical_radar_kroki.onAutolandTrigger();
     }
@@ -467,6 +470,10 @@ var init = func {
     updateRadarVisibility();
 
     setlistener("/devices/status/mice/mouse[0]/mode", func {
+        updateRadarVisibility();
+        if (isOpen) redrawActive();
+    }, 0, 0);
+    setlistener("/sim/autoflight/enabled", func {
         updateRadarVisibility();
         if (isOpen) redrawActive();
     }, 0, 0);

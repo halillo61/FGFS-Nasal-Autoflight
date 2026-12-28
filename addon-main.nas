@@ -58,6 +58,7 @@ var main = func(addon) {
         "00_state_surface.nas",
         "10_ground_data.nas",
         "20_grid_scanner.nas",
+        "25_chart_raster.nas",
         "30_dijkstra_route.nas",
         "40_controller_api.nas"
     ]);

@@ -64,10 +64,9 @@ var sysidLoad = func {
         sysid.loaded = 0;
         return 0;
     }
-    var tmp = props.Node.new();
     var err = [];
-    call(io.read_properties, [path, tmp], nil, nil, err);
-    if (size(err) > 0) return 0;
+    var tmp = call(io.read_properties, [path], nil, nil, err);
+    if (size(err) > 0 or tmp == nil) return 0;
 
     var gNum = func(k, def) {
         var v = tmp.getValue(k);
@@ -138,7 +137,6 @@ var sysidObserve = func(now, simDt, iasKt, vsFpm, iasDot, rollRate, pitchRate, c
     # Hiz normalizasyon faktoru (150 kt referans)
     var qScale = math.clamp((150.0 / math.max(iasKt, 60.0)), 0.35, 2.2);
 
-    # 1) Roll otoritesi olcumu (FBW ucaklar hizdan bagimsiz rate komutlar, qScale bozar)
     var ail = getprop("/controls/flight/aileron") or 0.0;
     if (!prof.fbw and math.abs(ail) > 0.08 and math.abs(rollRate) > 2.5 and math.abs(curRoll) < 50.0) {
         if ((ail * rollRate) > 0.0) {
@@ -150,7 +148,6 @@ var sysidObserve = func(now, simDt, iasKt, vsFpm, iasDot, rollRate, pitchRate, c
         }
     }
 
-    # 2) Pitch otoritesi olcumu (Not: FG'de elevator < 0 => burun yukari, FBW'de atla)
     var elv = getprop("/controls/flight/elevator") or 0.0;
     if (!prof.fbw and math.abs(elv) > 0.06 and math.abs(pitchRate) > 1.2 and math.abs(curPitch) < 25.0 and math.abs(curRoll) < 25.0) {
         if ((-elv * pitchRate) > 0.0) {
@@ -251,7 +248,6 @@ var sysidRecordTouchdown = func(vsFpm) {
 var sysidFinishLanding = func {
     if (sysid.tdCount >= 2) {
         if (sysid.tdMinVs > -320.0) {
-            # Yumusak/hizli ziplamada burun kaldirmayi hafifce azalt (sert burun-asagi temasi onle)
             sysid.flareBias = math.clamp(sysid.flareBias - 0.25, -1.0, 2.5);
             sysid.dirty = 1;
             print(sprintf("autoland: [SYSID] soft bounced landing (%d contacts, %.0f fpm) -> flareBias=%+.2f°",

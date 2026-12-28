@@ -9,7 +9,10 @@
 - **Açılış varsayılanları (`addon-main.nas:30-31`):** `/sim/autoflight/enabled = 1`, `/sim/autoflight-mouse/enabled = 0` (stok fareye açılışta dokunulmaz).
 - **Non-intrusive `addon-config.xml`:** `<mice>` override **yok**; `<autopilot n="950">` (`Systems/autoflight-inner-loops.xml`, `n="100"` ile çakışmaz).
 - **Kısayollar (`addon-config.xml:19-103`):** `Alt+G` Approach HUD, `Alt+H` Yoke HUD, `Alt+J` Settings, `Alt+K` Cruise Strip, `Alt+L` Autoland/Kroki, `Alt+M` Radar, `Alt+P` Tüm Paneller, `Alt+T` Force Trim, `Ctrl+Alt+T` Reset Trim.
-- **Standby (`AddOn Active / Standby`):** `/sim/autoflight/enabled = 0` → paneller gizlenir, `smoothTimer`/`headMotion` durur, stok `Mouse (Default)` geri yüklenir.
+- **Standby (`AddOn Active / Standby`):** Her UI modülü `/sim/autoflight/enabled` için kendi listener'ına ve görünürlük kapısında `isStandby()` kontrolüne sahiptir (yalnızca timer'ı erken döndürmek yetmez, paneller donar).
+  - `0`: `stripWin`, `cardWin`, `warnWin`, `hudWin` (yoke + approach), `radarWin`, `pickupWin`, `bannerWin`, ayar penceresi ve 3D modeller (`airport-hud/visible`, `tunnel-visible`) anında gizlenir; `autoland.stop()` + `autotaxi.cancel(1)` çalışır, `inner/active` ve `inner/xml-*-closed` `0` olur; `Mouse (Default)` geri yüklenir. Yalnızca kısa ömürlü durum toast'ı görünebilir.
+  - `1`: paneller ve fare önceki tercihleriyle geri gelir (Standby `autoflight-mouse/enabled`, `cruise-strip-enabled` ve pin değerlerini **ezmez**). Autoland/Autotaxi kendiliğinden yeniden angaje **olmaz**.
+  - Standby'da `Alt+G/H/K/L/M` yalnızca `AddOn: Standby` ipucu verir; `Alt+P` eklentiyi uyandırıp panelleri açar.
 - **`Alt+P` ilk açılış kuralı (`flight_assist.nas:419-431`):** Yalnızca ilk `Alt+P` açılışında (`!firstPanelOpenDone`) `Mouse (AddOn)` otomatik açılır; sonraki `Alt+P` yalnızca UI aç/kapatır.
 - **Toast:** `showSuiteToast` `"overlay"` (2024.2 `canvas.Window._CLASS` varsa) + `capture-events: 0`.
 
@@ -21,14 +24,15 @@
   - LMB drag = rudder (yer ölçeklemesi: `gs <= 20 kt` → `%100`, `20..90+ kt` → `%38`).
   - MMB drag = throttle (`-(dy/h)*sens`), MMB click = `yokeLocked` toggle (gaz modu).
   - Wheel: gaz modunda `0.005` (`Alt`), `0.02` (normal), `0.05` (`Shift`); normalde trim `0.0001`/`0.001`/`0.01`; `Ctrl+Wheel` zoom, `Ctrl+MMB` zoom reset, `Shift+MMB` Force Trim.
-- **Mod 2 (`Tab` 2.) / Mod 3 (RMB hold):** Mutlak ekran-kenar kamera (`±150°` hdg, `±70°` pitch, `VIEW_DEADZONE=0.02`, `VIEW_EDGE_MARGIN=0.05`).
-- **`stockMouseBackup` + `reinit(input)` (`10_modes_input.nas:372-436`):** Stok `button[0]` ve `button[2]` korunur; yalnızca `addon-mouse-modes.xml` alt düğümleri üzerine yazılır; aç/kapa sonrası `fgcommand("reinit", {subsystem: "input"})` zorunludur.
-- **`fromYoke` RMB auto-center (`10_modes_input.nas:533-599`):** `resetCockpitViewSmooth()` (`0.18s`, `normdeg180`) **yalnızca** `fromYoke == 1` ve `cfgGlanceReset` ve kokpit içindeyken çalışır.
+- **Mod 2 (`Tab` 2.) / Mod 1'den RMB hold:** Mutlak ekran-kenar kamera (`±150°` hdg, `±70°` pitch, `VIEW_DEADZONE=0.02`, `VIEW_EDGE_MARGIN=0.05`).
+- **Mod 0'dan RMB hold:** Göreli bakış (`0.25°/px`), imleç konumuna sıçrama ve auto-center yok. `right-button-mode-cycle-enabled = 0` (FG varsayılanı) iken RMB, Mod 3 binding'lerini çalıştırır ama `mode` property'si `0/1/2` **kalır**; ayrım `isRelativeLook()` ile yapılır, `mode == 3` tek başına yeterli değildir.
+- **`stockMouseBackup` + `reinit(input)` (`10_modes_input.nas`):** Eklentinin tanımlamadığı stok `button[0]`, `button[2]` ve tekerlek `button[3]/[4]` (Mod 2 zoom) korunur; stok eksen binding'leri asla. Aç/kapa sonrası `fgcommand("reinit", {subsystem: "input"})` zorunludur ve `scheduleInputReinit()` ile **bir sonraki karede** çalışır (tetikleyen binding'i çalışırken yok etmemek için). Her geçişte kilit/pickup/bakış durumu sıfırlanır.
+- **`fromYoke` RMB auto-center (`10_modes_input.nas`):** `resetCockpitViewSmooth()` (`0.18s`, `normdeg180`) **yalnızca** `fromYoke == 1` ve `cfgGlanceReset` ve kokpit içindeyken çalışır. Yeni RMB bakışı, Mod 2/3 girişi veya görünüm değişimi bekleyen/süren reset'i `cancelViewReset()` ile iptal eder (`setprop` süren `interpolate`'i durdurmaz).
 - **Anti-snap pickup (`00_profile_physics.nas:278-308`):** `YOKE_PICKUP_RADIUS = 0.12`; `|dx|` veya `|dy| > 0.12` ise kilitlenir, imleç `±0.12` içine girince devralır.
 - **Hidrolik yumuşatma:** `SMOOTH_DT = 0.016s` (~60 Hz), `smoothing-tau = 0.035s` (`0.005..0.15`).
 - **Force Trim (`10_modes_input.nas:3-25`):** `newT = clamp(curT + curE * 0.85, -1, 1)`, elevator `0.14s`'de `0`'a gider; `resetTrim` `0.18s`.
 - **STOVL / Auto-Hover (`00_profile_physics.nas:256-260`):** `auto-hover-cmd > 0.5` veya `stovl-blend > 0.5` iken `rudderAutoCenter` ve yoke-lock rudder sıfırlama kapatılır.
-- **Head-lean / Head-motion:** Varsayılan kapalı (`0`). `head-lean` `|relH| > 65°` üstünde `0.14m` (max `0.25m`), uçağın dahili `pilot_view_limiter`'ı varsa pasif. View değişiminde `clearHeadMotion(0)`.
+- **Head-lean / Head-motion:** Varsayılan kapalı (`0`), ayar penceresindeki `Reset` dahil. `head-lean` `|relH| > 65°` üstünde `0.14m` (max `0.25m`), uçağın dahili `pilot_view_limiter`'ı varsa pasif. View değişiminde `clearHeadMotion(0)`.
 - **Autopilot çıkışı:** `autoland.stop()` koşulsuz `addon_mouse.onAutopilotReleased()` çağırır (`yokeLocked=0`, `yokePickup=0`, `lastThrottleY=nil`).
 
 ---

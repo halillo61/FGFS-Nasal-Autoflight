@@ -356,7 +356,13 @@ var updateGearAndCallouts = func {
     }
 };
 
+var isStandby = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v != nil and !v) ? 1 : 0;
+};
+
 var isPanelShown = func {
+    if (isStandby()) return 0;
     var alActive = getprop("/sim/autoland/active") ? 1 : 0;
     return enabled and (isYokeContext() or alActive or manualPin);
 };
@@ -368,7 +374,7 @@ var updateHudVisibility = func {
     var inCockpit  = isCockpitView();
     # 2D Yaklasma HUD paneli dis kamerada da acik kalir (kullanici kapatana kadar!)
     var showPanel  = isPanelShown();
-    var showTunnel = (alActive and inCockpit and !isOnGroundRaw() and tunnelEngaged) or
+    var showTunnel = (!isStandby() and alActive and inCockpit and !isOnGroundRaw() and tunnelEngaged) or
                      (showPanel and inCockpit and isAirborne() and tunnelEngaged);
     setprop("/sim/approach-assist/tunnel-visible", showTunnel ? 1 : 0);
     if (hudWin == nil) return;
@@ -450,15 +456,14 @@ var updateTunnelVisuals = func {
         ? math.abs((math.atan2(relAltM, distTdM) * 180.0 / math.pi) - gsCenter)
         : 0.0;
 
-    # Flare veya cok kisa finalde (duzgun hizadayken) bilincli burun kaldirma yuzunden sariya donmesin
     var alPhase = getprop("/sim/autoland/phase") or "";
     var inFlare = (alPhase == "FLARE" or alPhase == "ROLLOUT" or (distNM < 0.25 and absLoc < 3.0));
-    var tr = 0.16; var tg = 0.96; var tb = 0.48; # Yesil: rotada
+    var tr = 0.16; var tg = 0.96; var tb = 0.48;
     if (!inFlare) {
         if (absLoc >= 5.0 or gsErrAbs >= 0.65) {
-            tr = 1.00; tg = 0.26; tb = 0.22;     # Kirmizi: ciddi sapma
+            tr = 1.00; tg = 0.26; tb = 0.22;
         } elsif (absLoc >= 2.0 or gsErrAbs >= 0.25) {
-            tr = 1.00; tg = 0.64; tb = 0.14;     # Turuncu: sinirda
+            tr = 1.00; tg = 0.64; tb = 0.14;
         }
     }
 
@@ -466,8 +471,8 @@ var updateTunnelVisuals = func {
     var aglFt    = getprop("/position/altitude-agl-ft") or 0.0;
     var aglFade  = math.clamp((aglFt - 35.0) / (250.0 - 35.0), 0.0, 1.0);
     var ta       = math.min(distFade, aglFade);
-    var twa      = ta * 0.06; # Orijinal .ac cam seffafligi (asla opak duvar olmaz!)
-    var tla      = ta * 0.28; # Orijinal .ac cizgi seffafligi
+    var twa      = ta * 0.06;
+    var tla      = ta * 0.28;
 
     var tk   = 0.22;
     var curR = getprop("/sim/approach-assist/tunnel-r"); if (curR == nil) curR = tr;
@@ -483,6 +488,7 @@ var updateTunnelVisuals = func {
 };
 
 var hudStep = func {
+    if (isStandby()) return;
     updateHudVisibility();
     updateGearAndCallouts();
     updateTunnelVisuals();
@@ -644,6 +650,29 @@ var hudStep = func {
 
 # --- Ac / Kapa (Alt + G) ---
 
+var clearEngagement = func {
+    tunnelEngaged = 0;
+    engagedKey = "";
+    setprop("/sim/approach-assist/engaged", 0);
+    setprop("/sim/approach-assist/engaged-apt", "");
+    setprop("/sim/approach-assist/engaged-rwy", "");
+    clearTunnel();
+};
+
+var onMasterChanged = func {
+    if (isStandby()) {
+        lockedAptId = nil;
+        lockedRwyId = nil;
+        clearEngagement();
+        calloutTimer = 0.0;
+        prevCalloutAgl = 0.0;
+        if (warnShown) { warnWin.hide(); warnShown = 0; }
+    } else {
+        scanStep();
+    }
+    updateHudVisibility();
+};
+
 var setEnabled = func(val) {
     enabled = val ? 1 : 0;
     setprop("/sim/approach-assist/enabled", enabled);
@@ -656,12 +685,7 @@ var setEnabled = func(val) {
         updateHudVisibility();
     } else {
         manualPin = 0;
-        tunnelEngaged = 0;
-        engagedKey = "";
-        setprop("/sim/approach-assist/engaged", 0);
-        setprop("/sim/approach-assist/engaged-apt", "");
-        setprop("/sim/approach-assist/engaged-rwy", "");
-        clearTunnel();
+        clearEngagement();
         updateHudVisibility();
     }
 };
@@ -672,6 +696,7 @@ var setPanelMaster = func(on) {
 };
 
 var toggle = func {
+    if (isStandby()) { gui.popupTip("AddOn: Standby", 1.6); return; }
     if (!isPanelShown()) {
         manualPin = (!isYokeContext() and !(getprop("/sim/autoland/active") ? 1 : 0)) ? 1 : 0;
         setEnabled(1);
@@ -730,6 +755,7 @@ var init = func {
     setlistener("/devices/status/mice/mouse[0]/mode", func { updateHudVisibility(); }, 0, 0);
     setlistener("/sim/current-view/internal", func { updateHudVisibility(); }, 0, 0);
     setlistener("/sim/current-view/view-number", func { updateHudVisibility(); }, 0, 0);
+    setlistener("/sim/autoflight/enabled", onMasterChanged, 0, 0);
     setlistener(MANUAL_TARGET_PROP, func { scanStep(); }, 0, 0);
     setlistener(MANUAL_RWY_PROP, func { scanStep(); }, 0, 0);
     setlistener("/sim/autoland/active", func {

@@ -104,6 +104,9 @@ var engageRoute = func(aptId, mType, lbl, wps, alignHdg = nil, rwyThr = nil) {
     wpMinDist       = 1e9;
     active          = 1;
     print(sprintf("autotaxi: ENGAGED %s %s | wp=%d | hdg=%.0f", aptId, lbl, size(wps), getprop("/orientation/heading-deg") or 0.0));
+    taxiLog(sprintf("ENGAGED %s %s | wp=%d | hdg=%.0f | lat=%.6f lon=%.6f",
+                    aptId, lbl, size(wps), getprop("/orientation/heading-deg") or 0.0,
+                    getprop("/position/latitude-deg") or 0.0, getprop("/position/longitude-deg") or 0.0));
     lastProbeSec    = 0.0;
     if (taxiTimer != nil) taxiTimer.start();
 
@@ -130,8 +133,8 @@ var startTaxiToParking = func(icao, parkIdx) {
     var ac = geo.aircraft_position();
     if (ac == nil) return 0;
 
-    var wps = nil;
-    if (data.hasGroundnet) {
+    var wps = solveChartRasterRoute(data, ac, pk.coord, "PARK " ~ pk.label, 1);
+    if (wps == nil and data.hasGroundnet) {
         var acHdg0    = getprop("/orientation/heading-deg") or 0.0;
         var startNode = findNearestConnectedNode(data, ac, 0, 1e9, 1, acHdg0);
         var goalNode  = contains(data.adj, pk.idx) and size(data.adj[pk.idx]) > 0
@@ -199,8 +202,12 @@ var startTaxiToRunway = func(icao, rwyId) {
     var p50  = geo.Coord.new(thr).apply_course_distance(rHdg, (rwy.threshold or 0.0) + 50.0);
     var p85  = geo.Coord.new(thr).apply_course_distance(rHdg, (rwy.threshold or 0.0) + 85.0);
 
-    var wps = nil;
-    if (data.hasGroundnet) {
+    var wps = solveChartRasterRoute(data, ac, p15, "RWY " ~ rwyId, 0);
+    if (wps != nil) {
+        append(wps, { lat: p50.lat(), lon: p50.lon(), coord: p50, idx: -1 });
+        append(wps, { lat: p85.lat(), lon: p85.lon(), coord: p85, idx: -1 });
+    }
+    if (wps == nil and data.hasGroundnet) {
         var acHdg0    = getprop("/orientation/heading-deg") or 0.0;
         var startNode = findNearestConnectedNode(data, ac, 0, 1e9, 1, acHdg0);
         var bridgePt  = nil;
@@ -311,6 +318,8 @@ var getStatusText = func { return statusText; };
 # --- 20 Hz Evrensel Yer Surus Kontrolcusu ---
 
 var taxiStep = func {
+    var _afEn = getprop("/sim/autoflight/enabled");
+    if (_afEn != nil and !_afEn) return;
     if (!active) return;
     if ((getprop("/sim/freeze/master") or 0) or (getprop("/sim/replay/replay-state") or 0)) return;
 
@@ -392,12 +401,14 @@ var taxiStep = func {
         var sfNow = inspectSurfaceAt(ac.lat(), ac.lon());
         if (sfNow[2] and !sfNow[0] and !sfNow[1]) {
             offPavementSec += simDt;
-            if (offPavementSec > 2.8) {
+            if (offPavementSec > 4.5) {
                 thrInt    = 0.0;
                 smoothThr = 0.0;
                 setAllThrottle(0.0);
                 stopping  = 1;
                 setStatus("STOPPING: OFF PAVEMENT");
+                taxiLog(sprintf("OFF_PAVE STOP %s %s | hdg=%.1f lat=%.6f lon=%.6f",
+                                activeAptId, activeTargetLbl, acHdg, ac.lat(), ac.lon()));
             }
         } else {
             offPavementSec = 0.0;
@@ -418,7 +429,7 @@ var taxiStep = func {
             var doneType = modeType;
             var doneLbl  = activeTargetLbl;
             var doneApt  = activeAptId;
-            var offPaveStop = (offPavementSec > 2.8);
+            var offPaveStop = (offPavementSec > 4.5);
             active      = 0;
             stopping    = 0;
             activeRoute = [];
@@ -432,6 +443,7 @@ var taxiStep = func {
             setprop("/controls/gear/brake-parking", 1);
             setStatus(offPaveStop ? "STOPPED: OFF PAVEMENT" : ("ARRIVED: " ~ doneLbl));
             print(sprintf("autotaxi: COMPLETE %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
+            taxiLog(sprintf("COMPLETE %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
 
             if (offPaveStop) {
                 gui.popupTip("TAXI STOPPED: OFF PAVEMENT (" ~ doneApt ~ ")", 4.0);
@@ -605,7 +617,8 @@ var taxiStep = func {
         var hErrL     = normdeg180(targetAlignHdg - acHdg);
         var ctrCorr   = math.clamp(-rOffM * 1.6, -38.0, 38.0);
         rudCmd        = math.clamp(((hErrL + ctrCorr) * 0.040) - (smoothYawRate * 0.035), -0.65, 0.65);
-        tgtSpd        = math.min(tgtSpd, math.clamp(4.5 + (math.abs(rOffM) * 0.15), 4.0, 7.5));
+        tgtSpd        = (math.abs(hErrL) > 90.0) ? math.min(tgtSpd, 3.0)
+                                                 : math.min(tgtSpd, math.clamp(4.5 + (math.abs(rOffM) * 0.15), 4.0, 7.5));
         hdgErr        = hErrL;
         absErr        = math.abs(hErrL);
 
@@ -646,8 +659,10 @@ var taxiStep = func {
 
     var diffL = 0.0;
     var diffR = 0.0;
-    if (absErr > 22.0 and gsKt > 2.2 and gsKt < 10.0) {
-        var dBrk = math.clamp((absErr - 22.0) / 55.0, 0.0, 0.40);
+    if (absErr > (inLineup ? 35.0 : 22.0) and gsKt > (inLineup ? 1.0 : 2.2) and gsKt < 10.0) {
+        var dBrk = inLineup
+                   ? math.clamp((absErr - 35.0) / 45.0, 0.0, 0.55)
+                   : math.clamp((absErr - 22.0) / 55.0, 0.0, 0.40);
         if (hdgErr < 0.0) diffL = dBrk;
         else              diffR = dBrk;
     }
@@ -704,6 +719,9 @@ var init = func {
     props.globals.initNode(STATUS_PROP, "READY", "STRING");
 
     taxiTimer = maketimer(DT, taxiStep);
+    setlistener("/sim/autoflight/enabled", func(n) {
+        if (!n.getValue()) cancel(1);
+    }, 0, 0);
     setlistener("/sim/signals/reinit", func(n) {
         if (n.getValue()) {
             cancel(1);

@@ -59,7 +59,6 @@ var runInnerLoops = func(c) {
     if (xmlRollClosed) {
         smoothAil = getprop("/controls/flight/aileron") or ailCmd;
     } else {
-        # Smooth BEFORE deadzone/stick curve to avoid 100-145ms FLCS deadzone-smearing lag
         smoothAil  += (ailCmd - smoothAil) * (1.0 - math.exp(-simDt / 0.06));
         var ailOut  = applyStickCurve(smoothAil, effAilDz, effAilDz, ailSqrt);
         setprop("/sim/autoflight/inner/aileron-cmd", ailOut);
@@ -196,7 +195,6 @@ var runInnerLoops = func(c) {
     if (xmlPitchClosed) {
         smoothElev = getprop("/controls/flight/elevator") or elevCmd;
     } else {
-        # Smooth BEFORE deadzone/stick curve to avoid 100-145ms FLCS deadzone-smearing lag
         smoothElev         += (elevCmd - smoothElev) * (1.0 - math.exp(-simDt / 0.07));
         var elevOut         = applyStickCurve(smoothElev, elDzDn, elDzUp, elevSqrt);
         setprop("/sim/autoflight/inner/elevator-cmd", elevOut);

@@ -2,10 +2,10 @@
 # BOLUM B: YUKSEK KALITELI YER / PARK KROKISI (GROUND MODU + AUTOTAXI)
 # ==============================================================================
 
-var GND_BOX_X = 0.0;
-var GND_BOX_Y = 32.0;
-var GND_BOX_W = 316.0;
-var GND_BOX_H = 272.0;
+var GND_BOX_X = 8.0;
+var GND_BOX_Y = 37.0;
+var GND_BOX_W = 300.0;
+var GND_BOX_H = 261.0;
 
 var gndLocalNodes     = {};
 var gndLocalParks     = [];
@@ -42,6 +42,8 @@ var localToMap = func(lx, ly, bm) {
 var scheduleGroundRedraw = func {
     if (gndRedrawTmr == nil) {
         gndRedrawTmr = maketimer(0.04, func {
+            var _afEn = getprop("/sim/autoflight/enabled");
+            if (_afEn != nil and !_afEn) return;
             if (contains(globals, "tactical_radar") and tactical_radar.groundMode) {
                 tactical_radar.drawCompactRadar();
             }
@@ -261,7 +263,8 @@ var drawGroundView = func(ac) {
         sGrp.createChild("path")
             .rect(GND_BOX_X, GND_BOX_Y, GND_BOX_W, GND_BOX_H)
             .setColorFill(0.03, 0.05, 0.05, 0.92)
-            .setStrokeLineWidth(0.0);
+            .setColor(0.46, 0.82, 0.68, 0.42)
+            .setStrokeLineWidth(1.0);
 
         var clipGrp = sGrp.createChild("group");
         clipGrp.set("clip", sprintf("rect(%d, %d, %d, %d)",
@@ -577,7 +580,7 @@ var drawGroundView = func(ac) {
         var msg = isScanNow
             ? sprintf("%s: %d%% (%d stands)", isUrgent ? "Early landing scan" : "10m scan running", scanPct, size(gndData.parkings))
             : ((size(gndData.parkings) > 0)
-                ? "Click free stand or runway end -> Auto-Taxi"
+                ? "Click stand / rwy -> Taxi"
                 : "No groundnet: Select RWY THR or Vacate RWY");
         infoEl.setColor(isUrgent ? 1.0 : 0.76, isUrgent ? 0.62 : 0.96, isUrgent ? 0.32 : 0.90, 0.95).setText(msg);
     }

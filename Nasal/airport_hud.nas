@@ -10,12 +10,12 @@ var MAX_APT_SLOTS       = 4;
 var MAX_RWY_SLOTS       = 4;
 var SCAN_RANGE_NM       = 45.0;
 var OCEAN_MAX_NM        = 65.0;
-var APT_MIN_SHOW_NM     = 1.5;    # Bu mesafeden yakin havaalaninin dis duvari tamamen gizlenir
-var APT_FADE_START_NM   = 3.0;    # Havaalani cercevesi ve etiketi bu mesafede sonmeye baslar
-var APT_PRIO_LBL_HIDE_NM = 4.0;   # Secili havaalani 3D etiketi 4 NM altinda tamamen kapanir
-var APT_PRIO_LBL_FADE_NM = 5.0;   # Secili havaalani 3D etiketi 5 -> 4 NM arasi yumusakca soner
-var RWY_MIN_SHOW_NM     = 0.35;   # Pist cercevesi bu mesafeden yakin tamamen gizlenir (90ft AGL kesintisinden once solar)
-var RWY_FADE_START_NM   = 1.40;   # Pist cercevesi bu mesafede yumusakca sonmeye baslar
+var APT_MIN_SHOW_NM     = 1.5;
+var APT_FADE_START_NM   = 3.0;
+var APT_PRIO_LBL_HIDE_NM = 4.0;
+var APT_PRIO_LBL_FADE_NM = 5.0;
+var RWY_MIN_SHOW_NM     = 0.35;
+var RWY_FADE_START_NM   = 1.40;
 var TAKEOFF_SHOW_AGL_FT = 400.0;  # Kalkista bu irtifayi gecmeden yakin havaalani duvarlari acilmaz
 var LANDING_HIDE_AGL_FT = 90.0;   # Iniste bu irtifanin altinda tamamen gizlenir
 var SCAN_DT             = 0.5;
@@ -42,6 +42,11 @@ var activeAptIds        = {};
 var slotModelNodes      = [];
 
 # --- Yardimci Fonksiyonlar ---
+
+var isStandby = func {
+    var v = getprop("/sim/autoflight/enabled");
+    return (v != nil and !v) ? 1 : 0;
+};
 
 var normdeg180 = func(a) {
     while (a >= 180.0) a -= 360.0;
@@ -77,6 +82,7 @@ var isAirborne = func {
 };
 
 var isEnabled = func {
+    if (isStandby()) return 0;
     var yokeOn = getprop("/sim/yoke-hud/enabled");
     if (yokeOn == nil) yokeOn = 1;
     var cfgOn = getprop(CFG_PROP);
@@ -310,7 +316,6 @@ var rwyMatchesId = func(rw, targetId) {
     if (rw == nil or size(targetId) == 0) return 0;
     var rid = string.uc(rw.id or "");
     if (rid == targetId) return 1;
-    # Reciprocal runway check (e.g. stored 07R vs engaged 25L)
     if (size(rid) >= 2 and size(targetId) >= 2) {
         var n1 = num(substr(rid, 0, 2));
         var n2 = num(substr(targetId, 0, 2));
@@ -519,7 +524,6 @@ var scanStep = func {
             continue;
         }
 
-        # Mesafeye duyarli yukseklik + 3D okunabilir mesafe/ICAO etiketi + yumusak sonumleme
         var distM = ac.distance_to(b.coord);
         var dNM   = distM * M_TO_NM;
         if (dNM >= APT_MIN_SHOW_NM) {
@@ -541,7 +545,6 @@ var scanStep = func {
                 setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
             } elsif (item.isPrio) {
                 if (onGlideslope) {
-                    # Suzulus / glideslope fazina girince dis cerceve yavasca silinir; 3D etiket 4 NM ustunde gorunur kalir
                     applyVisual(base, 0.20, 1.00, 0.50, 0.0, 0.0, prioLblAlpha, wasAptAct ? gsFadeK : 1.0);
                     var remW = getprop(base ~ "/wire-alpha") or 0.0;
                     var remL = getprop(base ~ "/label-alpha") or 0.0;
@@ -558,7 +561,6 @@ var scanStep = func {
                     setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
                 }
             } else {
-                # Diger havaalanlari soluk kehribar/turuncu (yesilden ve gokyuzunden net ayrilir) & etiketsiz
                 applyVisual(base, 0.75, 0.42, 0.12, distFade * 0.018, distFade * 0.26, 0.0, aptK);
                 setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
             }
@@ -638,7 +640,6 @@ var scanStep = func {
                 if (isTargetRwy) {
                     applyVisual(rbase, 0.20, 1.00, 0.50, rwyFade * 0.12, rwyFade * 0.92, nil, rwyK);
                 } else {
-                    # Aktif alanda hedeflenmeyen diger pistler (yesilden net ayrilan ikincil kehribar/turuncu)
                     applyVisual(rbase, 1.00, 0.58, 0.12, rwyFade * 0.032, rwyFade * 0.48, nil, rwyK);
                 }
             } elsif (hasActiveApt and !entry.isPrioApt) {
@@ -646,7 +647,6 @@ var scanStep = func {
             } else {
                 applyVisual(rbase, 0.20, 1.00, 0.52, rwyFade * 0.12, rwyFade * 0.90, nil, rwyK);
             }
-            # Inise yakin slot yeniden kullanildiginda parlama yapmamasi icin alpha'yi tavanla
             var maxWA = rwyFade * 0.12;
             var maxWi = rwyFade * 0.92;
             if ((getprop(rbase ~ "/wall-alpha") or 0.0) > maxWA) setprop(rbase ~ "/wall-alpha", maxWA);
@@ -717,6 +717,7 @@ var init = func {
     scanStep();
 
     setlistener("/sim/yoke-hud/enabled", func { updateVisibility(); }, 0, 0);
+    setlistener("/sim/autoflight/enabled", func { updateVisibility(); }, 0, 0);
     setlistener(CFG_PROP, func { updateVisibility(); }, 0, 0);
     setlistener(LABEL_CFG_PROP, func { updateVisibility(); }, 0, 0);
     setlistener(MANUAL_TARGET_PROP, func { scanStep(); }, 0, 0);

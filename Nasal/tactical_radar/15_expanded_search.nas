@@ -13,7 +13,7 @@ var ensureUi = func {
 
     icaoBtnGrp = radarRoot.createChild("group");
     icaoBtnGrp.createChild("path")
-        .rect(242, 38, 62, 20, {"border-radius": 5})
+        .rect(244, 38, 62, 20, {"border-radius": 5})
         .setColorFill(0.08, 0.18, 0.23, 0.88)
         .setColor(0.50, 0.86, 0.94, 0.72)
         .setStrokeLineWidth(1.0);
@@ -23,7 +23,7 @@ var ensureUi = func {
         .setFont("LiberationFonts/LiberationSans-Bold.ttf")
         .setFontSize(9.0)
         .setColor(0.88, 0.96, 0.98, 0.96)
-        .setTranslation(273, 48);
+        .setTranslation(275, 48);
     icaoBtnGrp.hide();
 };
 
@@ -34,7 +34,8 @@ var hideExpandedUi = func {
 var syncExpandedUi = func {
     ensureUi();
     if (btnMapTxt != nil) {
-        btnMapTxt.setText(expanded ? "MIN" : "MAP");
+        btnMapTxt.setText(expanded ? "SHRINK" : "MAP");
+        btnMapTxt.setFontSize(expanded ? 7.8 : 9.5);
     }
     if (icaoBtnGrp != nil) {
         if (expanded and !krokiMode and !groundMode) {
@@ -162,7 +163,7 @@ var openIcaoSearchDialog = func {
 
 var handleExpandedClick = func(x, y) {
     if (expanded and !krokiMode and !groundMode and
-        x >= 242 and x <= 304 and y >= 38 and y <= 58) {
+        x >= 244 and x <= 306 and y >= 38 and y <= 58) {
         openIcaoSearchDialog();
         return 1;
     }
