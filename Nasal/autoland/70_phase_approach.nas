@@ -257,8 +257,9 @@ var runPhaseApproach = func(c) {
         }
         prevRightOffM = rightOffM;
 
-        # Tek temiz hiz sonumlemesi (cifte turev yok)
-        var effOff   = rightOffM + (rightVelMps * 2.0);
+        # Tek temiz hiz sonumlemesi (hizli jetlerde ve kisa/dar pistlerde S-salinimini onler)
+        var velLead  = isFastJetXtrk ? 3.4 : 2.6;
+        var effOff   = rightOffM + (rightVelMps * velLead);
         var ppAngle  = (math.atan2(-effOff, lookL) * R2D) + xtrackInt;
         var maxInt   = (distNM < 2.0) ? 16.0 : ((math.abs(rightOffM) > 1200.0 and alongM > 4500.0) ? 55.0 : 30.0);
         var intAngle = math.clamp(ppAngle, -maxInt, maxInt);
@@ -270,7 +271,7 @@ var runPhaseApproach = func(c) {
             if ((trkErr * wantSign) < 0.0) trkErr = wantSign * 90.0;
         }
 
-        var rollGain   = (distNM < 2.0) ? 0.78 : 0.85;
+        var rollGain   = (distNM < 2.0) ? 1.10 : 1.00;
         var rawTgtRoll = math.clamp(trkErr * rollGain, -bankLim, bankLim);
         var maxRStep   = ((distNM < 2.0) ? 9.0 : 12.0) * simDt;
         smoothTgtRoll += math.clamp(rawTgtRoll - smoothTgtRoll, -maxRStep, maxRStep);
@@ -349,7 +350,8 @@ var runPhaseApproach = func(c) {
 
     } elsif (phase == "FLARE") {
         if (wheelAgl > 8.0) {
-            var fAng     = math.clamp((math.atan2(-rightOffM, 420.0) * R2D) + xtrackInt, -8.0, 8.0);
+            var fEffOff  = rightOffM + (rightVelMps * 2.5);
+            var fAng     = math.clamp((math.atan2(-fEffOff, 380.0) * R2D) + xtrackInt, -8.0, 8.0);
             var fTrkErr  = normdeg180(normdeg360(targetRwyHdg + fAng) - acTrk);
             var fBankLim = (wheelAgl > 18.0) ? 5.0 : 3.5;
             targetRoll   = math.clamp(fTrkErr * 1.05, -fBankLim, fBankLim);
@@ -357,9 +359,11 @@ var runPhaseApproach = func(c) {
             targetRoll = 0.0;
         }
 
+        var fBase = contains(prof, "flareVsBase") ? prof.flareVsBase : -75.0;
+        var fMin  = contains(prof, "flareVsMin")  ? prof.flareVsMin  : -650.0;
         targetVsFpm = (targetRwyLenM < 1200.0)
-                      ? math.clamp(-(wheelAgl * 10.5 + 135.0), -700.0, -140.0)
-                      : math.clamp(-(wheelAgl * 8.5 + 75.0), -650.0, -85.0);
+                      ? math.clamp(-(wheelAgl * 10.5 + (math.abs(fBase) + 60.0)), fMin - 50.0, -140.0)
+                      : math.clamp(-(wheelAgl * 8.5 + math.abs(fBase)), fMin, -85.0);
         targetSpd   = effVapp - 6.0;
 
         var crabErr      = normdeg180(targetRwyHdg - acHdg);

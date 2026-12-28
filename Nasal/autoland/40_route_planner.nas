@@ -92,7 +92,9 @@ var finishRouteJob = func(job, ac) {
             var idx2  = (r2 * nBrg) + b2;
             var bPrev = (r2 * nBrg) + math.mod(b2 + nBrg - 1, nBrg);
             var bNext = (r2 * nBrg) + math.mod(b2 + 1, nBrg);
-            var maxN  = math.max(rawEl[bPrev], rawEl[bNext]);
+            var maxN  = rwyElFt;
+            if (nodeLoaded[bPrev]) maxN = math.max(maxN, rawEl[bPrev]);
+            if (nodeLoaded[bNext]) maxN = math.max(maxN, rawEl[bNext]);
             effEl[idx2] = math.max(rawEl[idx2], rwyElFt + ((maxN - rwyElFt) * 0.85));
         }
     }

@@ -386,6 +386,10 @@ var startToga = func {
         setprop("/controls/flight/wing-sweep", 1.0);
     }
 
+    active = 1;
+    phase  = "IDLE";
+    setprop(ACTIVE_PROP, 1);
+
     var engReady = isEngineRunning();
     var initPh   = "TOGA_CLIMB";
     if (onGnd) {
@@ -414,9 +418,6 @@ var startToga = func {
         initPh = "TOGA_CLIMB";
     }
 
-    active = 1;
-    phase  = "IDLE";
-    setprop(ACTIVE_PROP, 1);
     logPhase(initPh, 0.0, 0.0, wheelAgl, vsFpm, iasKt, curPitch);
 
     print(sprintf("autoland: [TO/GA ENGAGED] %s %s | hdg=%03.0f° | 30NM-MaxTerr=%.0fft -> Tgt=%.0fft | engReady=%d | ac=%s (vApp=%.0f vInt=%.0f vCrz=%.0f gear=%.1fft)",

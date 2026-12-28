@@ -109,12 +109,10 @@ var saveScanCache = func(st) {
     if (path == nil) return;
     var f = call(func { io.open(path, "w"); }, [], nil, nil, var err = []);
     if (size(err) > 0 or f == nil) return;
-    io.write(f, sprintf("V1 %.2f %.2f %.1f %.1f %.1f %.1f
-",
+    io.write(f, sprintf("V1 %.2f %.2f %.1f %.1f %.1f %.1f\n",
                         st.stepX, st.stepY, st.minX, st.maxX, st.minY, st.maxY));
     foreach (var h; st.hits) {
-        io.write(f, sprintf("%.1f %.1f %.7f %.7f %d %d %d %d
-",
+        io.write(f, sprintf("%.1f %.1f %.7f %.7f %d %d %d %d\n",
                             h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]));
     }
     io.close(f);
@@ -125,8 +123,7 @@ var tryLoadScanCache = func(id, data, ref) {
     if (path == nil or io.stat(path) == nil) return 0;
     var txt = call(func { io.readfile(path); }, [], nil, nil, var err = []);
     if (size(err) > 0 or txt == nil or size(txt) < 16) return 0;
-    var lines = split("
-", txt);
+    var lines = split("\n", txt);
     if (size(lines) < 2) return 0;
     var hdr = split(" ", string.trim(lines[0]));
     if (size(hdr) < 7 or hdr[0] != "V1") return 0;

@@ -224,16 +224,25 @@ var commandGearUp = func {
     gearFallbackDone = 0;
 };
 
-# Evrensel motor calisma kontrolu (JSBSim + YASim + Jet N1/N2 + Piston RPM + active-engine + cutoff kontrolu)
+# Evrensel motor calisma kontrolu (JSBSim + YASim + Jet N1/N2 + Piston RPM + active-engine + 1..4 motor)
 var isEngineRunning = func {
     var actRun = getprop("/engines/active-engine/running");
     var cut0   = getprop("/controls/engines/engine[0]/cutoff");
     if (cut0 == 1 and !actRun) return 0;
     if ((getprop("/engines/throttle-stop[0]") or 0) == 1) return 0;
 
-    var run0 = getprop("/engines/engine[0]/running") or
-               actRun or
-               getprop("/engines/engine[1]/running");
+    var runAny = actRun ? 1 : 0;
+    var hasAnyEng = 0;
+    for (var ei = 0; ei < 4; ei += 1) {
+        if (props.globals.getNode("/engines/engine[" ~ ei ~ "]") == nil) continue;
+        hasAnyEng = 1;
+        if (getprop("/engines/engine[" ~ ei ~ "]/running")) {
+            runAny = 1;
+            break;
+        }
+    }
+    if (!hasAnyEng and getprop("/engines/engine[0]/running")) runAny = 1;
+
     var n2   = getprop("/engines/engine[0]/n2");
     if (n2 == nil) n2 = getprop("/fdm/jsbsim/propulsion/engine[0]/n2");
     var n1   = getprop("/engines/engine[0]/n1");
@@ -243,15 +252,15 @@ var isEngineRunning = func {
         return 0;
     }
     if (n2 != nil and n2 > 0.5) {
-        return (run0 and n2 >= 24.0) ? 1 : 0;
+        return (runAny and n2 >= 24.0) ? 1 : 0;
     }
     if (n1 != nil and n1 > 0.5) {
-        return (run0 and n1 >= 15.0) ? 1 : 0;
+        return (runAny and n1 >= 15.0) ? 1 : 0;
     }
     if (n2 == nil and n1 == nil and rpm != nil and rpm > 5.0) {
-        return (run0 and rpm >= 350.0) ? 1 : 0;
+        return (runAny and rpm >= 350.0) ? 1 : 0;
     }
-    return run0 ? 1 : 0;
+    return runAny ? 1 : 0;
 };
 
 # Aktif ucagin kendi Nasal autostart sureci hala devam ediyor mu?

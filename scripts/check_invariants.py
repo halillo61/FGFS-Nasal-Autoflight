@@ -109,6 +109,11 @@ def main() -> int:
                   "TAKEOFF_SHOW_AGL_FT", "LANDING_HIDE_AGL_FT", "ENGAGED_PROP", "ENGAGED_APT_PROP", "ENGAGED_RWY_PROP"):
         check(const in apt_hud, f"Missing {const} in airport_hud.nas")
     check("var wasAct" in apt_hud and "maxWA" in apt_hud and "maxWi" in apt_hud, "Slot reuse anti-flash guard missing in airport_hud.nas")
+    check("onGlideslope" in apt_hud and "gsFadeK" in apt_hud, "Glideslope airport-perimeter fade missing in airport_hud.nas")
+    check("APT_PRIO_LBL_HIDE_NM" in apt_hud and "prioLblAlpha" in apt_hud, "Priority airport 4 NM label gate missing in airport_hud.nas")
+    check("createDistLabelOverlay" not in apt_hud and "apt-dist-label" not in apt_hud,
+          "2D Canvas distance label overlay must stay removed")
+    check("1.00, 0.58, 0.12" in apt_hud and "0.75, 0.42, 0.12" in apt_hud, "Amber secondary color contrast missing in airport_hud.nas")
     check("rwyMatchesId" in apt_hud, "Reciprocal runway matching missing in airport_hud.nas")
 
     # 8. Yoke HUD, Flight Assist & Alt+P
@@ -157,6 +162,8 @@ def main() -> int:
 
     appr = read("Nasal/autoland/70_phase_approach.nas")
     check("isFastJetXtrk" in appr and "0.0015" in appr, "Fast-jet xtrackInt damping missing")
+    check("var velLead" in appr and "var fEffOff" in appr, "APPROACH/FLARE lateral velocity lead damping missing")
+    check("flareVsBase" in appr and "flareVsMin" in appr, "Taxonomy-based flare VS wiring missing in 70_phase_approach.nas")
 
     sysid = read("Nasal/autoland/25_aircraft_sysid.nas")
     check("!prof.fbw and math.abs(ail)" in sysid and "!prof.fbw and math.abs(elv)" in sysid,

@@ -12,8 +12,10 @@ var SCAN_RANGE_NM       = 45.0;
 var OCEAN_MAX_NM        = 65.0;
 var APT_MIN_SHOW_NM     = 1.5;    # Bu mesafeden yakin havaalaninin dis duvari tamamen gizlenir
 var APT_FADE_START_NM   = 3.0;    # Havaalani cercevesi ve etiketi bu mesafede sonmeye baslar
-var RWY_MIN_SHOW_NM     = 0.15;   # Pist cercevesi bu mesafeden yakin tamamen gizlenir
-var RWY_FADE_START_NM   = 0.90;   # Pist cercevesi bu mesafede sonmeye baslar
+var APT_PRIO_LBL_HIDE_NM = 4.0;   # Secili havaalani 3D etiketi 4 NM altinda tamamen kapanir
+var APT_PRIO_LBL_FADE_NM = 5.0;   # Secili havaalani 3D etiketi 5 -> 4 NM arasi yumusakca soner
+var RWY_MIN_SHOW_NM     = 0.35;   # Pist cercevesi bu mesafeden yakin tamamen gizlenir (90ft AGL kesintisinden once solar)
+var RWY_FADE_START_NM   = 1.40;   # Pist cercevesi bu mesafede yumusakca sonmeye baslar
 var TAKEOFF_SHOW_AGL_FT = 400.0;  # Kalkista bu irtifayi gecmeden yakin havaalani duvarlari acilmaz
 var LANDING_HIDE_AGL_FT = 90.0;   # Iniste bu irtifanin altinda tamamen gizlenir
 var SCAN_DT             = 0.5;
@@ -494,7 +496,12 @@ var scanStep = func {
     var prioApt = getPriorityAirportId();
     var prioRwy = getPriorityRunwayId();
     var hasActiveApt = (size(prioApt) >= 3);
-    var lerpK = 1.0 - math.exp(-SCAN_DT / FADE_LERP_SEC);
+    var alAct = getprop("/sim/autoland/active") ? 1 : 0;
+    var alPh  = getprop("/sim/autoland/phase") or "";
+    var isEng = getprop(ENGAGED_PROP) ? 1 : 0;
+    var onGlideslope = alAct ? (alPh == "APPROACH" or alPh == "FLARE" or alPh == "ROLLOUT") : isEng;
+    var lerpK   = 1.0 - math.exp(-SCAN_DT / FADE_LERP_SEC);
+    var gsFadeK = 1.0 - math.exp(-SCAN_DT / 1.8);
 
     for (var i = 0; i < MAX_APT_SLOTS; i += 1) {
         var base = ROOT_PROP ~ "/apt[" ~ i ~ "]";
@@ -512,32 +519,52 @@ var scanStep = func {
             continue;
         }
 
-        # Mesafeye duyarli yukseklik + 3D okunabilir ICAO etiketi + yumusak sonumleme
+        # Mesafeye duyarli yukseklik + 3D okunabilir mesafe/ICAO etiketi + yumusak sonumleme
         var distM = ac.distance_to(b.coord);
         var dNM   = distM * M_TO_NM;
         if (dNM >= APT_MIN_SHOW_NM) {
             var hgtM = math.clamp(16.0 + (dNM * 2.2), 16.0, 90.0);
             var lblScale = math.clamp(distM / 10500.0, 0.28, 5.5);
             var lblZ = hgtM + 45.0 + (distM * 0.010);
-            var lblTxt = item.isPrio ? sprintf("[%s] %.0fNM", item.apt.id, dNM)
-                                     : sprintf("%s %.0fNM", item.apt.id, dNM);
+            var showPrioLbl = (item.isPrio and dNM > APT_PRIO_LBL_HIDE_NM);
+            var prioLblAlpha = showPrioLbl ? math.clamp((dNM - APT_PRIO_LBL_HIDE_NM) / (APT_PRIO_LBL_FADE_NM - APT_PRIO_LBL_HIDE_NM), 0.0, 1.0) : 0.0;
+            var lblTxt = (item.isPrio and !showPrioLbl) ? "" : sprintf("%s %.0fNM", item.apt.id, dNM);
             var distFade = math.clamp((dNM - APT_MIN_SHOW_NM) / (APT_FADE_START_NM - APT_MIN_SHOW_NM), 0.0, 1.0);
+            var wasAptAct = getprop(base ~ "/active") ? 1 : 0;
+            var aptK = (!wasAptAct) ? 1.0 : lerpK;
             setprop(base ~ "/label", lblTxt);
             setprop(base ~ "/label-scale", lblScale);
             setprop(base ~ "/label-z", lblZ);
             setprop(base ~ "/priority", item.isPrio ? 1 : 0);
             if (!hasActiveApt) {
-                applyVisual(base, 0.20, 1.00, 0.52, distFade * 0.07, distFade * 0.85, distFade, lerpK);
+                applyVisual(base, 0.20, 1.00, 0.52, distFade * 0.07, distFade * 0.85, distFade, aptK);
+                setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
             } elsif (item.isPrio) {
-                applyVisual(base, 0.20, 1.00, 0.50, distFade * 0.08, distFade * 0.90, distFade, lerpK);
+                if (onGlideslope) {
+                    # Suzulus / glideslope fazina girince dis cerceve yavasca silinir; 3D etiket 4 NM ustunde gorunur kalir
+                    applyVisual(base, 0.20, 1.00, 0.50, 0.0, 0.0, prioLblAlpha, wasAptAct ? gsFadeK : 1.0);
+                    var remW = getprop(base ~ "/wire-alpha") or 0.0;
+                    var remL = getprop(base ~ "/label-alpha") or 0.0;
+                    if (remW < 0.01 and remL < 0.01 and !showPrioLbl) {
+                        setprop(base ~ "/wall-alpha", 0.0);
+                        setprop(base ~ "/wire-alpha", 0.0);
+                        setprop(base ~ "/label-alpha", 0.0);
+                        setSlotValues(base, 0, 0, 0, 0, 0, 1000, 600, 30);
+                    } else {
+                        setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
+                    }
+                } else {
+                    applyVisual(base, 0.20, 1.00, 0.50, distFade * 0.08, distFade * 0.90, prioLblAlpha, aptK);
+                    setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
+                }
             } else {
-                # Diger havaalanlari cok soluk mavi (duvar 0.02, cizgi 0.24) & etiketsiz
-                applyVisual(base, 0.10, 0.24, 0.42, distFade * 0.02, distFade * 0.24, 0.0, lerpK);
+                # Diger havaalanlari soluk kehribar/turuncu (yesilden ve gokyuzunden net ayrilir) & etiketsiz
+                applyVisual(base, 0.75, 0.42, 0.12, distFade * 0.018, distFade * 0.26, 0.0, aptK);
+                setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
             }
-            setSlotValues(base, 1, b.lat, b.lon, b.elevM, b.hdg, b.lenM, b.widM, hgtM);
         } else {
             setprop(base ~ "/priority", 0);
-            applyVisual(base, 0.20, 1.00, 0.52, 0.0, 0.0, 0.0, lerpK);
+            applyVisual(base, 0.20, 1.00, 0.52, 0.0, 0.0, 0.0, 1.0);
             setSlotValues(base, 0, 0, 0, 0, 0, 1000, 600, 30);
         }
 
@@ -572,7 +599,15 @@ var scanStep = func {
     for (var j = 0; j < MAX_RWY_SLOTS; j += 1) {
         var rbase = ROOT_PROP ~ "/rwy[" ~ j ~ "]";
         if (j >= size(rwyQueue)) {
-            setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
+            if (getprop(rbase ~ "/active")) {
+                smoothTo(rbase ~ "/wall-alpha", 0.0, lerpK);
+                smoothTo(rbase ~ "/wire-alpha", 0.0, lerpK);
+                if ((getprop(rbase ~ "/wire-alpha") or 0.0) < 0.01) {
+                    setprop(rbase ~ "/wall-alpha", 0.0);
+                    setprop(rbase ~ "/wire-alpha", 0.0);
+                    setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
+                }
+            }
             continue;
         }
 
@@ -603,11 +638,11 @@ var scanStep = func {
                 if (isTargetRwy) {
                     applyVisual(rbase, 0.20, 1.00, 0.50, rwyFade * 0.12, rwyFade * 0.92, nil, rwyK);
                 } else {
-                    # Aktif alanda hedeflenmeyen diger pistler cok soluk mavi (aktif yesilden net ayrilir)
-                    applyVisual(rbase, 0.10, 0.24, 0.42, rwyFade * 0.015, rwyFade * 0.20, nil, rwyK);
+                    # Aktif alanda hedeflenmeyen diger pistler (yesilden net ayrilan ikincil kehribar/turuncu)
+                    applyVisual(rbase, 1.00, 0.58, 0.12, rwyFade * 0.032, rwyFade * 0.48, nil, rwyK);
                 }
             } elsif (hasActiveApt and !entry.isPrioApt) {
-                applyVisual(rbase, 0.10, 0.24, 0.42, rwyFade * 0.02, rwyFade * 0.22, nil, rwyK);
+                applyVisual(rbase, 0.75, 0.42, 0.12, rwyFade * 0.018, rwyFade * 0.24, nil, rwyK);
             } else {
                 applyVisual(rbase, 0.20, 1.00, 0.52, rwyFade * 0.12, rwyFade * 0.90, nil, rwyK);
             }
@@ -618,8 +653,18 @@ var scanStep = func {
             if ((getprop(rbase ~ "/wire-alpha") or 0.0) > maxWi) setprop(rbase ~ "/wire-alpha", maxWi);
             setSlotValues(rbase, 1, pMid.lat(), pMid.lon(), elevM, hdg, lenM, widM, rwyHgtM);
         } else {
-            applyVisual(rbase, 0.20, 1.00, 0.52, 0.0, 0.0, nil, 1.0);
-            setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
+            if (getprop(rbase ~ "/active")) {
+                smoothTo(rbase ~ "/wall-alpha", 0.0, lerpK);
+                smoothTo(rbase ~ "/wire-alpha", 0.0, lerpK);
+                if ((getprop(rbase ~ "/wire-alpha") or 0.0) < 0.01) {
+                    setprop(rbase ~ "/wall-alpha", 0.0);
+                    setprop(rbase ~ "/wire-alpha", 0.0);
+                    setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
+                }
+            } else {
+                applyVisual(rbase, 0.20, 1.00, 0.52, 0.0, 0.0, nil, 1.0);
+                setSlotValues(rbase, 0, 0, 0, 0, 0, 1500, 45, 4);
+            }
         }
     }
 };

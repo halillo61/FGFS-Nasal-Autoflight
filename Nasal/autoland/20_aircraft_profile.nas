@@ -554,6 +554,56 @@ var applyMassCgAdaptations = func(p) {
                   p.name, wtStr, wtScale, cgStr, noseHeavy, iyyStr, pitchInertiaScale, p.togaTrim, p.rotPitchKpBoost, p.vApp));
 };
 
+var applyUnifiedTaxonomy = func(p) {
+    var engCnt = 0;
+    for (var ei = 0; ei < 4; ei += 1) {
+        if (props.globals.getNode("/engines/engine[" ~ ei ~ "]") != nil) engCnt += 1;
+    }
+    if (engCnt < 1) engCnt = 1;
+
+    var hasRotor = (props.globals.getNode("/rotors/main/rpm") != nil);
+    var hasJetN  = (props.globals.getNode("/engines/engine[0]/n2") != nil or
+                    props.globals.getNode("/fdm/jsbsim/propulsion/engine[0]/n2") != nil or
+                    props.globals.getNode("/engines/engine[0]/n1") != nil);
+    var hasProp  = (props.globals.getNode("/engines/engine[0]/rpm") != nil or
+                    props.globals.getNode("/engines/engine[0]/prop-thrust") != nil);
+
+    var cls = "piston";
+    if (hasRotor) {
+        cls = "heli";
+    } elsif (hasJetN and p.vCruise >= 420.0) {
+        cls = (p.vApp >= 132.0 and (p.fbw or p.maxPitchUp >= 13.5)) ? "fighter" : "heavy";
+    } elsif (hasJetN) {
+        cls = (p.vCruise >= 340.0 and p.grossWtLbs != nil and p.grossWtLbs > 45000.0) ? "heavy" : "light_jet";
+    } elsif (hasProp and p.vCruise >= 190.0) {
+        cls = "turboprop";
+    }
+
+    var gNode = props.globals.getNode("/controls/gear/gear-down");
+    var fixedGear = (cls == "piston" and p.vCruise < 140.0 and engCnt == 1 and gNode == nil);
+    var retractGear = fixedGear ? 0 : 1;
+
+    var flareBase = -75.0;
+    var flareMin  = -650.0;
+    if (cls == "heli") {
+        flareBase = -55.0; flareMin = -420.0;
+    } elsif (cls == "piston") {
+        flareBase = -65.0; flareMin = -500.0;
+    } elsif (cls == "turboprop") {
+        flareBase = -75.0; flareMin = -580.0;
+    } elsif (cls == "heavy") {
+        flareBase = -105.0; flareMin = -720.0;
+    } else {
+        flareBase = -85.0; flareMin = -650.0;
+    }
+
+    p.engineCount = engCnt;
+    p.acClass     = cls;
+    p.retractGear = retractGear;
+    p.flareVsBase = flareBase;
+    p.flareVsMin  = flareMin;
+};
+
     p.gearHgtFt = getEffectiveGearHeight(p.gearHgtFt);
     if (xmlInfo.highDragSpoiler and !contains(p, "noAirSpoiler")) p.noAirSpoiler = 1;
     if (hasSweepProp and !contains(p, "sweepFwd")) p.sweepFwd = 1;
@@ -561,6 +611,7 @@ var applyMassCgAdaptations = func(p) {
     if (hasChuteProp and !contains(p, "hasChute")) p.hasChute = 1;
     if (hasRevProp) p.hasRev = 1;
     applyMassCgAdaptations(p);
+    applyUnifiedTaxonomy(p);
 
     return p;
 };

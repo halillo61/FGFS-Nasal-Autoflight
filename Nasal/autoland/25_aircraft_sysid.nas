@@ -250,11 +250,16 @@ var sysidRecordTouchdown = func(vsFpm) {
 
 var sysidFinishLanding = func {
     if (sysid.tdCount >= 2) {
-        # Zipladiysa bir dahaki iniste burun kaldirmayi azalt
-        sysid.flareBias = math.clamp(sysid.flareBias - 0.45, -2.5, 2.5);
-        sysid.dirty = 1;
-        print(sprintf("autoland: [SYSID] bounced landing (%d contacts) detected -> flareBias=%+.2f°",
-                      sysid.tdCount, sysid.flareBias));
+        if (sysid.tdMinVs > -320.0) {
+            # Yumusak/hizli ziplamada burun kaldirmayi hafifce azalt (sert burun-asagi temasi onle)
+            sysid.flareBias = math.clamp(sysid.flareBias - 0.25, -1.0, 2.5);
+            sysid.dirty = 1;
+            print(sprintf("autoland: [SYSID] soft bounced landing (%d contacts, %.0f fpm) -> flareBias=%+.2f°",
+                          sysid.tdCount, sysid.tdMinVs, sysid.flareBias));
+        } else {
+            print(sprintf("autoland: [SYSID] hard bounce (%d contacts, %.0f fpm) -> flareBias kept %+.2f°",
+                          sysid.tdCount, sysid.tdMinVs, sysid.flareBias));
+        }
     } elsif (sysid.tdCount == 1 and sysid.tdMinVs < -420.0) {
         # Cok sert oturduysa hafifce daha fazla flare ver
         sysid.flareBias = math.clamp(sysid.flareBias + 0.30, -2.5, 2.5);

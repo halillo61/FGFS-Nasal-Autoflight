@@ -64,9 +64,9 @@
   - `hud_apt_0..3.xml`: `wall-alpha`, `wire-alpha`, `label-alpha` ayrı.
   - `hud_rwy_0..3.xml`: `wall-alpha`, `wire-alpha` ayrı.
   - `hud_tunnel.xml`: `tunnel-wall-alpha`, `tunnel-line-alpha` ayrı.
-  - Aktif alan: parlak yeşil `(0.20, 1.00, 0.50)`, `wall=0.08*f`, `wire=0.90*f`, etiket açık.
-  - Diğer alanlar (aktif varken): koyu soluk mavi `(0.10, 0.24, 0.42)`, `wall=0.02*f`, `wire=0.24*f`, `label-alpha=0.0`.
-  - Aktif alanda hedef pist: parlak yeşil (`wall=0.12*f`, `wire=0.92*f`); diğer pistler: çok soluk mavi (`wall=0.015*f`, `wire=0.20*f`).
+  - Aktif alan: parlak yeşil `(0.20, 1.00, 0.50)`, `wall=0.08*f`, `wire=0.90*f`, 3D etiket `ICAO XXNM` `dNM > 4.0` iken genel uçuşla aynı şekilde görünür (`5.0→4.0 NM` arası yumuşak sönüp `<= 4.0 NM`'de kapanır); serbest uçuşta (`!hasActiveApt`) tüm alanların orijinal 3D ICAO+NM etiketleri açıktır; süzülüş fazına (`APPROACH`/`FLARE`/`ROLLOUT` veya manuel `engaged == 1`) girince dış çerçeve yavaşça (`tau=1.8s`) sönüp kapanır; pist çerçeveleri `1.40→0.35 NM` arası yumuşak söner (90ft AGL kesintisinden önce `alpha→0`).
+  - Diğer alanlar (aktif varken): soluk kehribar/turuncu `(0.75, 0.42, 0.12)`, `wall=0.018*f`, `wire=0.26*f`, `label-alpha=0.0`.
+  - Aktif alanda hedef pist: parlak yeşil (`wall=0.12*f`, `wire=0.92*f`); diğer yan pistler: ikincil kehribar/turuncu `(1.00, 0.58, 0.12)` (`wall=0.032*f`, `wire=0.48*f`).
 - **Slot yeniden kullanımı / anti-flash (`0→1`):** `wasAct == 0` → `rwyK = 1.0` (eski değerden lerp etmez). Gizli slotta `alpha = 0.0`. Aktif pistte `wall <= rwyFade * 0.12`, `wire <= rwyFade * 0.92` tavanlı.
 - **Reciprocal eşleşme:** `rwyMatchesId` ters pist numarasını (`mod(n+17,36)+1` ve `L↔R`, `C↔C`) eşler.
 
@@ -133,18 +133,4 @@
 ---
 
 ## 9. Sınav Bulguları & Bilinen Gerçek Eksikler (Henüz Düzeltilmemiş)
-Bu bölüm, kod tabanı taramasında gerçek olarak tespit edilen ve kullanıcı onayı bekleyen açık kusurlardır:
-1. **`approach_hud` `reinit` bug'ı (`20_canvas_hud.nas:750-757`):** `lockedAptId = ""` atanıyor (`nil` değil); `"" != nil` doğru döndüğü için eski koordinat/angajman kalabilir.
-2. **`airport_hud` & `flight_assist` `reinit` eksikliği:** `reachedClimbAgl`, `wasAirborne`, `cardTimer` `reinit`'te sıfırlanmıyor.
-3. **`approach_hud.setEnabled(0)` `manualPin` sıfırlamıyor** (`yoke_hud` sıfırlıyor).
-4. **`mouse_settings.nas`:** `yoke-hud-scale` UI tavanı `1.60` (`yoke_hud.nas` `1.65`); unset property'lerde `minV`'den adım atıyor.
-5. **`autotaxi` timer sızıntısı (`40_controller_api.nas:366-386`):** Varışta `active=0` yapılıyor ama `taxiTimer.stop()` çağrılmıyor (20 Hz boş döngü).
-6. **`autotaxi` acil çim duruşu `"TAXI COMPLETE"` diyor** (`40_controller_api.nas:347-386`).
-7. **`autotaxi/20_grid_scanner.nas:110-127`:** Cache yazma/okumada literal newline karakterleri (`\n` yerine).
-8. **`addon_mouse/10_modes_input.nas:585-586`:** `mode 2 → mode 3` geçişinde `rmbFromYoke` güncellenmiyor (eski değeri taşıyabilir).
-9. **`autoland/40_route_planner.nas:451-505`:** `initControlState()` `smoothTgtRoll`'u sıfırlamıyor; `triggerGoAround()` `smoothTgtPitch`/`pitchInt`'i sıfırlamıyor.
-10. **`autoland/25_aircraft_sysid.nas:137`:** `sysidObserve()` içinde `prof == nil` koruması yok; ayrıca `flareBias` zıplamada otomatik `-0.45°` basıyor (düz/burun-aşağı teması ağırlaştırabilir).
-11. **`autoland/10_aircraft_systems.nas:236-260`:** `isEngineRunning()` yalnızca `engine[0/1]` kontrol ediyor (3/4 motorlu uçaklarda eksik).
-12. **`autoland/50_vnav_starts.nas:397`:** `startToga()`, `active = 1` yapmadan önce `triggerUniversalAutostart(0)` çağırıyor → `togaMenuTriggered` `0` kalıyor (toggle autostart uçaklarda 2. çağrıda kapatma riski).
-13. **`autoland/40_route_planner.nas:76-93`:** Yüklenmemiş karoya verilen `+900ft`, komşu yüklü düğüme `0.85` oranında (`+765ft`) sızıyor.
-14. **Ertelenen Paket B (2026-12-23):** Birleşik uçak taksonomisi (`piston/turboprop/jet`, motor sayısı, iniş takımı, sınıfa göre flare VS) ve #11–#12 düzeltmeleri.
+Bölüm 9'da tespit edilen tüm bilinen bulgular ve **Paket B** (birleşik uçak taksonomisi: `piston/turboprop/light_jet/fighter/heavy/heli`, `engineCount`, `retractGear`, sınıfa göre `flareVsBase`/`flareVsMin`) kapatıldı. Yeni regresyon veya sınav bulguları bu bölüme eklenecektir.

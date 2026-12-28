@@ -143,7 +143,7 @@ var openDialog = func {
                                func(v) sprintf("%.1fx", v));
     var lblTau = addStepperRow("Hydraulic Smoothing (ms):", "smoothing-tau", 0.005, 0.010, 0.090,
                                func(v) sprintf("%.0f ms", v * 1000.0));
-    var lblSc  = addStepperRow("Yoke HUD Scale:", "yoke-hud-scale", 0.10, 0.80, 1.60,
+    var lblSc  = addStepperRow("Yoke HUD Scale:", "yoke-hud-scale", 0.10, 0.80, 1.65,
                                func(v) sprintf("%.0f%%", v * 100.0));
 
     # --- 3) OZELLIK ANAHTARLARI ---

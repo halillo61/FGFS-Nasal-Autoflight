@@ -433,7 +433,9 @@ var taxiStep = func {
             setStatus(offPaveStop ? "STOPPED: OFF PAVEMENT" : ("ARRIVED: " ~ doneLbl));
             print(sprintf("autotaxi: COMPLETE %s %s | offPave=%.1fs | hdg=%.1f", doneApt, doneLbl, offPavementSec, acHdg));
 
-            if (doneType == "RUNWAY") {
+            if (offPaveStop) {
+                gui.popupTip("TAXI STOPPED: OFF PAVEMENT (" ~ doneApt ~ ")", 4.0);
+            } elsif (doneType == "RUNWAY") {
                 gui.popupTip("TAXI COMPLETE: " ~ doneApt ~ " " ~ doneLbl ~ " — [TO/GA] READY!", 4.0);
             } else {
                 gui.popupTip("TAXI COMPLETE: " ~ doneApt ~ " " ~ doneLbl ~ " (Parking brake set)", 3.5);
