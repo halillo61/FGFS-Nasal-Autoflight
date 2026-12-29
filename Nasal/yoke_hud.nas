@@ -751,7 +751,9 @@ var init = func {
     }
     scNode.setAttribute("userarchive", 1);
 
-    props.globals.initNode("/sim/yoke-hud/enabled", 1, "BOOL");
+    var ykEnNode = props.globals.initNode("/sim/yoke-hud/enabled", 1, "BOOL");
+    ykEnNode.setAttribute("userarchive", 0);
+    ykEnNode.setBoolValue(1);
     enabled = getprop("/sim/yoke-hud/enabled") ? 1 : 0;
     lastNonGlanceMode = getprop("/devices/status/mice/mouse[0]/mode") or 0;
     if (lastNonGlanceMode == 3) lastNonGlanceMode = 0;

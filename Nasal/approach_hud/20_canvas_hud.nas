@@ -720,7 +720,9 @@ var init = func {
         modelPath = (size(fgHome) > 0) ? (fgHome ~ "/Models/hud_tunnel.xml") : "";
     }
 
-    props.globals.initNode("/sim/approach-assist/enabled", 1, "BOOL");
+    var appEnNode = props.globals.initNode("/sim/approach-assist/enabled", 1, "BOOL");
+    appEnNode.setAttribute("userarchive", 0);
+    appEnNode.setBoolValue(1);
     props.globals.initNode("/sim/approach-assist/tunnel-visible", 0, "BOOL");
     props.globals.initNode("/sim/approach-assist/tunnel-r", 0.16, "DOUBLE");
     props.globals.initNode("/sim/approach-assist/tunnel-g", 0.96, "DOUBLE");
