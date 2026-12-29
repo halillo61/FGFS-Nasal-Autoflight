@@ -379,11 +379,9 @@ var updateHudVisibility = func {
     setprop("/sim/approach-assist/tunnel-visible", showTunnel ? 1 : 0);
     if (hudWin == nil) return;
     var wantShow = showPanel ? 1 : 0;
-    if (wantShow != lastHudShown) {
-        lastHudShown = wantShow;
-        if (wantShow) hudWin.show();
-        else          hudWin.hide();
-    }
+    lastHudShown = wantShow;
+    if (wantShow) hudWin.show();
+    else          hudWin.hide();
 };
 
 var setPapiColor = func(idx, isWhite) {
@@ -752,7 +750,10 @@ var init = func {
     createWarnBanner();
     updateHudVisibility();
 
-    setlistener("/devices/status/mice/mouse[0]/mode", func { updateHudVisibility(); }, 0, 0);
+    setlistener("/devices/status/mice/mouse[0]/mode", func {
+        updateHudVisibility();
+        if (isPanelShown()) hudStep();
+    }, 0, 0);
     setlistener("/sim/current-view/internal", func { updateHudVisibility(); }, 0, 0);
     setlistener("/sim/current-view/view-number", func { updateHudVisibility(); }, 0, 0);
     setlistener("/sim/autoflight/enabled", onMasterChanged, 0, 0);
